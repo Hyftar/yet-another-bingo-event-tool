@@ -26,7 +26,12 @@ defmodule Yabet.MixProject do
       {:ecto_sql, "~> 3.14"},
       {:postgrex, "~> 0.22"},
       {:oban, "~> 2.23"},
-      {:jason, "~> 1.4"}
+      {:jason, "~> 1.4"},
+      {:req, "~> 0.7"},
+      {:memoize, "~> 1.4"},
+      {:dotenvy, "~> 1.1"},
+      # Req.Test needs Plug to stub HTTP responses in tests.
+      {:plug, "~> 1.16", only: :test}
     ]
   end
 
