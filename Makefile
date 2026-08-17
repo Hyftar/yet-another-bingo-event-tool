@@ -7,7 +7,6 @@ setup: deps create-db ## Initial project setup (deps + database)
 .PHONY: deps
 deps: ## Install project dependencies
 	mix deps.get
-	npm install --prefix assets
 
 .PHONY: boot-db
 boot-db:
@@ -45,7 +44,7 @@ migrate: boot-db ## Run the database migrations (after booting the database if n
 
 .PHONY: start-server
 start-server: ## Start the development server
-	iex --sname clan_events --cookie livebook_cookie -S mix phx.server
+	iex --sname yabet --cookie livebook_cookie -S mix phx.server
 
 .PHONY: deploy-start
 deploy-start:
@@ -74,5 +73,5 @@ format: ## Format code
 
 .PHONY: check-for-warnings
 check-for-warnings: ## Check for warnings in the codebase
-	rm -rf _build/dev/lib/clan_events/
+	rm -rf _build/dev/lib/yabet/
 	mix compile --warnings-as-errors
