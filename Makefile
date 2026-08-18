@@ -47,9 +47,9 @@ start-server: ## Start the development server
 	iex --sname yabet --cookie livebook_cookie -S mix phx.server
 
 .PHONY: deploy-start
-deploy-start:
+deploy-start: ## Migrate then boot the release (run inside the container)
 	/app/bin/migrate
-	/app/bin/server
+	exec /app/bin/yabet start
 
 .PHONY: i18n-sync
 i18n-sync: ## Extract and merge command combined for gettext

@@ -19,6 +19,11 @@ services:
     links:
       - db
     env_file: ".env"
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
 
   db:
     build:
@@ -36,11 +41,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-yabet}",
-        ]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-yabet}"]
       interval: 10s
       retries: 5
       start_period: 30s
