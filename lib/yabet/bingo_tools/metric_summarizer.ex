@@ -10,11 +10,11 @@ defmodule Yabet.BingoTools.MetricSummarizer do
 
   alias Yabet.Repo
   alias Yabet.Schemas.Team
+  alias Yabet.WOM
   alias Yabet.WOM.Competitions
 
   require IEx
 
-  @competition_id_var "WOM_COMPETITION_ID"
   @top_earners 5
 
   @type earner :: %{name: String.t(), gained: integer()}
@@ -34,25 +34,12 @@ defmodule Yabet.BingoTools.MetricSummarizer do
   @spec summarize(Team.t(), atom() | String.t(), integer()) ::
           {:ok, String.t()} | {:error, term()}
   def summarize(team, metric, target) do
-    with {:ok, competition_id} <- competition_id(),
+    with {:ok, competition_id} <- WOM.competition_id(),
          {:ok, details} <- Competitions.details(competition_id, metric: metric) do
       team = Repo.preload(team, :players)
       earners = earners(team, details)
 
       {:ok, render(metric, target, earners)}
-    end
-  end
-
-  defp competition_id do
-    case System.get_env(@competition_id_var) do
-      nil ->
-        {:error, {:missing_env, @competition_id_var}}
-
-      value ->
-        case Integer.parse(value) do
-          {id, ""} -> {:ok, id}
-          _otherwise -> {:error, {:invalid_env, @competition_id_var, value}}
-        end
     end
   end
 

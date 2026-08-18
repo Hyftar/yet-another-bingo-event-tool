@@ -25,6 +25,8 @@ defmodule Yabet.Workers.DaySummaryDispatchWorker do
 
   @impl Oban.Worker
   def perform(%Oban.Job{}) do
+    Logger.info("DaySummaryDispatchWorker: scheduling summary jobs ...")
+
     {notifiable, skipped} =
       from(t in Team, select: {t.id, t.webhook_url})
       |> Repo.all()

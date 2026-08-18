@@ -13,7 +13,8 @@ config :yabet, Oban,
     {
       Oban.Plugins.Cron,
       crontab: [
-        {"0 0 * * *", Yabet.Workers.DaySummaryDispatchWorker}
+        {"15,35 * * * *", Yabet.Workers.UpdateCompetitionWorker},
+        {"0 0 * * *", Yabet.Workers.DaySummaryDispatchWorker},
       ]
     }
   ]
