@@ -9,6 +9,8 @@ defmodule Yabet.Workers.DaySummaryDispatchWorker do
   It posts nothing itself. Splitting the work this way means a team whose WOM
   lookup or Discord post fails is retried on its own, rather than re-sending the
   summaries of every team that already succeeded.
+
+  Teams without a `webhook_url` have nowhere to be notified and are skipped.
   """
 
   use Oban.Worker, queue: :default, max_attempts: 3
@@ -19,18 +21,30 @@ defmodule Yabet.Workers.DaySummaryDispatchWorker do
 
   import Ecto.Query
 
+  require Logger
+
   @impl Oban.Worker
   def perform(%Oban.Job{}) do
-    # Checked up front so a missing webhook fails this one job, instead of
-    # fanning out into a job per team that is guaranteed to fail three times.
-    with {:ok, _webhook_url} <- DaySummaryWorker.webhook_url() do
-      Team
-      |> select([t], t.id)
+    {notifiable, skipped} =
+      from(t in Team, select: {t.id, t.webhook_url})
       |> Repo.all()
-      |> Enum.map(&DaySummaryWorker.new(%{team_id: &1}))
-      |> Oban.insert_all()
+      |> Enum.split_with(fn {_id, webhook_url} -> notifiable?(webhook_url) end)
 
-      :ok
+    # Logged rather than dropped silently, so a team missing its webhook does not
+    # quietly stop receiving summaries.
+    if skipped != [] do
+      Logger.info(
+        "DaySummaryDispatchWorker: skipping #{length(skipped)} team(s) without a webhook_url: " <>
+          "#{inspect(Enum.map(skipped, &elem(&1, 0)))}"
+      )
     end
+
+    notifiable
+    |> Enum.map(fn {id, _webhook_url} -> DaySummaryWorker.new(%{team_id: id}) end)
+    |> Oban.insert_all()
+
+    :ok
   end
+
+  defp notifiable?(webhook_url), do: is_binary(webhook_url) and webhook_url != ""
 end

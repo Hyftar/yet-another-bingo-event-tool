@@ -8,13 +8,8 @@ defmodule Yabet.Workers.DaySummaryDispatchWorkerTest do
   alias Yabet.Workers.DaySummaryDispatchWorker
   alias Yabet.Workers.DaySummaryWorker
 
-  @webhook "https://discord.example/api/webhooks/test"
-
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-
-    System.put_env("DISCORD_WEBHOOK_URL", @webhook)
-    on_exit(fn -> System.delete_env("DISCORD_WEBHOOK_URL") end)
 
     # Any post attempt is a failure: the dispatcher must only enqueue.
     Req.Test.stub(DaySummaryWorker, fn _conn ->
@@ -24,16 +19,16 @@ defmodule Yabet.Workers.DaySummaryDispatchWorkerTest do
     :ok
   end
 
-  defp insert_team(name, usernames) do
-    team = Repo.insert!(%Team{team_name: name})
+  defp insert_team(name, usernames, webhook_url) do
+    team = Repo.insert!(%Team{team_name: name, webhook_url: webhook_url})
     Enum.each(usernames, &Repo.insert!(%Player{username: &1, team_id: team.id}))
     team
   end
 
-  test "enqueues one summary job per team" do
-    a = insert_team("Team A", ["zezima"])
-    b = insert_team("Team B", ["lynx titan"])
-    c = insert_team("Team C", [])
+  test "enqueues one summary job per team with a webhook url" do
+    a = insert_team("Team A", ["zezima"], "https://discord.example/api/webhooks/a")
+    b = insert_team("Team B", ["lynx titan"], "https://discord.example/api/webhooks/b")
+    c = insert_team("Team C", [], "https://discord.example/api/webhooks/c")
 
     assert :ok = perform_job(DaySummaryDispatchWorker, %{})
 
@@ -45,18 +40,28 @@ defmodule Yabet.Workers.DaySummaryDispatchWorkerTest do
     refute_enqueued(worker: DaySummaryDispatchWorker)
   end
 
-  test "enqueues nothing when there are no teams" do
+  test "skips teams without a webhook url" do
+    notified = insert_team("Team A", ["zezima"], "https://discord.example/api/webhooks/a")
+    no_webhook = insert_team("Team B", ["lynx titan"], nil)
+    blank_webhook = insert_team("Team C", ["woox"], "")
+
+    assert :ok = perform_job(DaySummaryDispatchWorker, %{})
+
+    assert_enqueued(worker: DaySummaryWorker, args: %{team_id: notified.id})
+    refute_enqueued(worker: DaySummaryWorker, args: %{team_id: no_webhook.id})
+    refute_enqueued(worker: DaySummaryWorker, args: %{team_id: blank_webhook.id})
+    assert length(all_enqueued(worker: DaySummaryWorker)) == 1
+  end
+
+  test "enqueues nothing when no team has a webhook url" do
+    insert_team("Team A", ["zezima"], nil)
+
     assert :ok = perform_job(DaySummaryDispatchWorker, %{})
     assert all_enqueued() == []
   end
 
-  test "does not enqueue anything when the webhook is missing" do
-    System.delete_env("DISCORD_WEBHOOK_URL")
-    insert_team("Team A", ["zezima"])
-
-    assert {:error, {:missing_env, "DISCORD_WEBHOOK_URL"}} =
-             perform_job(DaySummaryDispatchWorker, %{})
-
+  test "enqueues nothing when there are no teams" do
+    assert :ok = perform_job(DaySummaryDispatchWorker, %{})
     assert all_enqueued() == []
   end
 end

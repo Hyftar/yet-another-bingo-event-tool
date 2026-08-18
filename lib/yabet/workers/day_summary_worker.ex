@@ -3,8 +3,9 @@ defmodule Yabet.Workers.DaySummaryWorker do
   Posts the day's bingo standings for a single team to Discord.
 
   The message is the team name followed by that team's summary for every metric
-  on the board, split across several messages if it does not fit in one. The
-  webhook is read from the `DISCORD_WEBHOOK_URL` environment variable.
+  on the board, split across several messages if it does not fit in one. It is
+  posted to the team's own `webhook_url` so each team is notified in its own
+  channel; a team without one is skipped.
 
   Jobs take the team to summarize as `%{team_id: id}` and are normally enqueued
   by `Yabet.Workers.DaySummaryDispatchWorker`, which inserts one per team.
@@ -17,16 +18,14 @@ defmodule Yabet.Workers.DaySummaryWorker do
   alias Yabet.Schemas.Metric
   alias Yabet.Schemas.Team
 
-  @webhook_url_var "DISCORD_WEBHOOK_URL"
-
   # Discord rejects any message whose content is longer than 2000 characters, so
   # a team with enough metrics is split over several messages.
   @content_limit 2000
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"team_id" => team_id}}) do
-    with {:ok, webhook_url} <- webhook_url(),
-         {:ok, team} <- fetch_team(team_id) do
+    with {:ok, team} <- fetch_team(team_id),
+         {:ok, webhook_url} <- webhook_url(team) do
       send_summary(webhook_url, team.team_name, summaries(team))
     end
   end
@@ -56,14 +55,16 @@ defmodule Yabet.Workers.DaySummaryWorker do
     end)
   end
 
-  @doc false
-  # Public so the dispatch worker can fail fast on the same variable rather than
-  # keeping its own copy of the name.
-  def webhook_url do
-    case System.get_env(@webhook_url_var) do
-      url when is_binary(url) and url != "" -> {:ok, url}
-      _missing -> {:error, {:missing_env, @webhook_url_var}}
-    end
+  # A team with no webhook has nowhere to be notified, and no number of retries
+  # will give it one, so the job is cancelled rather than failed. The dispatcher
+  # already filters these out; this is the guard for a job enqueued by hand or
+  # for a webhook cleared after the fan-out.
+  defp webhook_url(%Team{webhook_url: url}) when is_binary(url) and url != "" do
+    {:ok, url}
+  end
+
+  defp webhook_url(%Team{id: id}) do
+    {:cancel, {:missing_webhook_url, id}}
   end
 
   defp send_summary(webhook_url, team_name, summaries) do

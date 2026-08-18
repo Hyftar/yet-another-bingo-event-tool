@@ -26,7 +26,7 @@ defmodule Yabet.BingoTools.MetricSummarizer do
   yet, count as zero.
 
       iex> Yabet.BingoTools.MetricSummarizer.summarize(team, :zulrah, 500)
-      {:ok, "Rum Runners — Zulrah\\nProgress: 314 / 500 (62.8%)\\n..."}
+      {:ok, "Zulrah\\nProgress: 314 / 500 (62.8%)\\n..."}
 
   Returns `{:error, reason}` if `WOM_COMPETITION_ID` is unset or malformed, or
   if the WOM request fails (see `t:Yabet.WOM.Client.error/0`).

@@ -9,7 +9,13 @@ config :yabet, Oban,
     # Delete jobs that finished more than a week ago.
     {Oban.Plugins.Pruner, max_age: 60 * 60 * 24 * 7},
     # Rescue orphaned jobs left behind by a crashed or restarted node.
-    {Oban.Plugins.Lifeline, rescue_after: :timer.minutes(30)}
+    {Oban.Plugins.Lifeline, rescue_after: :timer.minutes(30)},
+    {
+      Oban.Plugins.Cron,
+      crontab: [
+        {"0 0 * * *", Yabet.Workers.DaySummaryDispatchWorker}
+      ]
+    }
   ]
 
 config :yabet, Yabet.WOM,

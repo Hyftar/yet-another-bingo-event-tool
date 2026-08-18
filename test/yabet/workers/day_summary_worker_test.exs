@@ -14,12 +14,10 @@ defmodule Yabet.Workers.DaySummaryWorkerTest do
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
 
-    System.put_env("DISCORD_WEBHOOK_URL", @webhook)
     System.put_env("WOM_COMPETITION_ID", "12345")
     Yabet.WOM.invalidate_cache()
 
     on_exit(fn ->
-      System.delete_env("DISCORD_WEBHOOK_URL")
       System.delete_env("WOM_COMPETITION_ID")
       Yabet.WOM.invalidate_cache()
     end)
@@ -52,20 +50,24 @@ defmodule Yabet.Workers.DaySummaryWorkerTest do
 
     Req.Test.stub(DaySummaryWorker, fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
-      send(test_pid, {:discord, conn.request_path, Jason.decode!(body)["content"]})
+      send(test_pid, {:discord, conn.host <> conn.request_path, Jason.decode!(body)["content"]})
       Plug.Conn.send_resp(conn, 204, "")
     end)
   end
 
-  defp insert_team(name, usernames) do
-    team = Repo.insert!(%Team{team_name: name})
+  defp insert_team(name, usernames, webhook_url \\ @webhook) do
+    team = Repo.insert!(%Team{team_name: name, webhook_url: webhook_url})
     Enum.each(usernames, &Repo.insert!(%Player{username: &1, team_id: team.id}))
     team
   end
 
   defp received_messages do
+    Enum.map(received_posts(), fn {_url, content} -> content end)
+  end
+
+  defp received_posts do
     receive do
-      {:discord, _path, content} -> [content | received_messages()]
+      {:discord, url, content} -> [{url, content} | received_posts()]
     after
       0 -> []
     end
@@ -111,7 +113,7 @@ defmodule Yabet.Workers.DaySummaryWorkerTest do
       team = insert_team("Rum Runners", ["zezima"])
 
       assert :ok = perform_job(DaySummaryWorker, %{team_id: team.id})
-      assert received_messages() == ["**Rum Runners**"]
+      assert received_messages() == ["# **Rum Runners**"]
     end
 
     test "splits into several messages when the summaries exceed Discord's limit" do
@@ -148,16 +150,42 @@ defmodule Yabet.Workers.DaySummaryWorkerTest do
       assert received_messages() == []
     end
 
-    test "fails without posting when the webhook is missing" do
-      System.delete_env("DISCORD_WEBHOOK_URL")
+    test "posts to the team's own webhook url" do
+      stub_wom([{"Zezima", 30}])
       stub_discord()
 
-      team = insert_team("Rum Runners", ["zezima"])
+      team = insert_team("Rum Runners", ["zezima"], "https://discord.example/api/webhooks/theirs")
+      Repo.insert!(%Metric{metric_name: "zulrah", target: 200})
 
-      assert {:error, {:missing_env, "DISCORD_WEBHOOK_URL"}} =
+      assert :ok = perform_job(DaySummaryWorker, %{team_id: team.id})
+
+      assert [{"discord.example/api/webhooks/theirs", _content}] = received_posts()
+    end
+
+    test "cancels without posting when the team has no webhook url" do
+      stub_wom([{"Zezima", 30}])
+      stub_discord()
+
+      team = insert_team("Rum Runners", ["zezima"], nil)
+      Repo.insert!(%Metric{metric_name: "zulrah", target: 200})
+
+      assert {:cancel, {:missing_webhook_url, id}} =
                perform_job(DaySummaryWorker, %{team_id: team.id})
 
-      assert received_messages() == []
+      assert id == team.id
+      assert received_posts() == []
+    end
+
+    test "cancels without posting when the team's webhook url is blank" do
+      stub_wom([{"Zezima", 30}])
+      stub_discord()
+
+      team = insert_team("Rum Runners", ["zezima"], "")
+
+      assert {:cancel, {:missing_webhook_url, _id}} =
+               perform_job(DaySummaryWorker, %{team_id: team.id})
+
+      assert received_posts() == []
     end
   end
 end
