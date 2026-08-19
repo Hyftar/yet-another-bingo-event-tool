@@ -1,6 +1,3 @@
-# Development targets
-# -------------------
-
 .PHONY: setup
 setup: deps create-db ## Initial project setup (deps + database)
 
@@ -34,6 +31,11 @@ drop-db: boot-db
 
 .PHONY: reset-db ## Reset the local database
 reset-db: drop-db create-db
+
+.PHONY: deploy
+deploy:
+	docker compose build
+	docker stack deploy -c docker-compose.yml --resolve-image never yabet
 
 .PHONY: start
 start: start-server ## Boot the database and start dev server
