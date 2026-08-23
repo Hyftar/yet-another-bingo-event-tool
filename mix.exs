@@ -28,7 +28,6 @@ defmodule Yabet.MixProject do
       {:oban, "~> 2.23"},
       {:jason, "~> 1.4"},
       {:req, "~> 0.7"},
-      {:memoize, "~> 1.4"},
       {:dotenvy, "~> 1.1"},
       # Req.Test needs Plug to stub HTTP responses in tests.
       {:plug, "~> 1.16", only: :test}

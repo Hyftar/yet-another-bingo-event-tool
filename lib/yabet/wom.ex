@@ -18,23 +18,11 @@ defmodule Yabet.WOM do
 
   ## Rate limits
 
-  WOM allows 20 requests per 60 seconds, or 100 with a `WOM_API_KEY`. Reads are
-  memoized for `:cache_ttl` (5 minutes by default) to stay under that, and
-  concurrent callers requesting the same thing share a single request. Prefer
-  the bulk endpoints (`Yabet.WOM.Groups.bulk_gained/2`,
-  `Yabet.WOM.Groups.bulk_hiscores/2`) over looping per player.
-
-  Caching is configured per call via `:ttl`, `:cache` and `:force`, all
-  documented on `Yabet.WOM.Client`.
+  WOM allows 20 requests per 60 seconds, or 100 with a `WOM_API_KEY`. Nothing is
+  cached, so every call counts against that budget: prefer the bulk endpoints
+  (`Yabet.WOM.Groups.bulk_gained/2`, `Yabet.WOM.Groups.bulk_hiscores/2`) over
+  looping per player.
   """
-
-  @doc """
-  Drops every cached WOM response.
-
-  See `Yabet.WOM.Client.invalidate_cache/0`.
-  """
-  @spec invalidate_cache() :: integer()
-  defdelegate invalidate_cache, to: Yabet.WOM.Client
 
   @competition_id_var "WOM_COMPETITION_ID"
   @verification_code_var "WOM_VERIFICATION_CODE"

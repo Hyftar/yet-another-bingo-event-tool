@@ -132,7 +132,7 @@ defmodule Yabet.WOM.Groups do
   @doc """
   Asks WOM to update every outdated member of a group.
 
-  Uncached, and requires the group's `verification_code`. WOM queues the updates
+  Requires the group's `verification_code`. WOM queues the updates
   and returns immediately, so members trickle in over the following minutes
   rather than being fresh when this returns.
   """

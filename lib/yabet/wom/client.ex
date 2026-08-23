@@ -4,26 +4,12 @@ defmodule Yabet.WOM.Client do
 
   Endpoint modules (`Yabet.WOM.Players`, `Yabet.WOM.Groups`, ...) are built on
   top of this and are what callers should reach for. This module only handles
-  the transport concerns: base URL, headers, query encoding, caching and turning
+  the transport concerns: base URL, headers, query encoding and turning
   responses into `{:ok, body} | {:error, reason}`.
 
-  ## Caching
-
-  WOM allows 20 requests per 60 seconds, or 100 with an API key. Every `GET`
-  therefore goes through `Memoize`: identical requests inside the configured
-  `:cache_ttl` window are served from ETS instead of hitting the API, and
-  concurrent callers asking for the same thing at the same time collapse into a
-  single request rather than a thundering herd.
-
-  Failures are never cached, so a blip does not get pinned for the whole TTL.
-
-  Per call overrides:
-
-    * `ttl: 0` (or `cache: false`) skips the cache entirely
-    * `ttl: :timer.hours(1)` caches this request for longer than the default
-    * `force: true` drops the cached entry and refetches, caching the new value
-
-  `POST` requests are never cached.
+  Nothing is cached: every call hits the API, so a read always reflects WOM's
+  current state. WOM allows 20 requests per 60 seconds, or 100 with an API key,
+  so prefer the bulk endpoints over looping per player.
 
   ## Configuration
 
@@ -31,7 +17,6 @@ defmodule Yabet.WOM.Client do
         base_url: "https://api.wiseoldman.net/v2",
         user_agent: "yabet (...)",
         api_key: System.get_env("WOM_API_KEY"),
-        cache_ttl: :timer.minutes(5),
         receive_timeout: :timer.seconds(15)
   """
 
@@ -47,63 +32,29 @@ defmodule Yabet.WOM.Client do
   @type result :: {:ok, term()} | {:error, error()}
 
   @doc """
-  Performs a cached `GET` against `path` (relative to the API base URL).
+  Performs a `GET` against `path` (relative to the API base URL).
 
   `params` are given as snake_case atoms and converted to the camelCase the API
   expects, so `[start_date: ~U[2026-08-01 00:00:00Z]]` is sent as
   `startDate=2026-08-01T00:00:00Z`. `nil` values are dropped.
+
+  `opts` is accepted for the endpoint modules to pass their leftover options
+  through and is currently unused.
   """
   @spec get(String.t(), params(), opts()) :: result()
-  def get(path, params \\ [], opts \\ []) do
-    params = encode_params(params)
-    key = {__MODULE__, :get, [path, params]}
-    ttl = ttl(opts)
-
-    cond do
-      ttl <= 0 ->
-        request(:get, path, params: params)
-
-      Keyword.get(opts, :force, false) ->
-        Memoize.Cache.invalidate(key)
-        cache(key, ttl, fn -> request(:get, path, params: params) end)
-
-      true ->
-        cache(key, ttl, fn -> request(:get, path, params: params) end)
-    end
+  def get(path, params \\ [], _opts \\ []) do
+    request(:get, path, params: encode_params(params))
   end
 
   @doc """
-  Performs an uncached `POST` against `path`, sending `body` as JSON.
+  Performs a `POST` against `path`, sending `body` as JSON.
 
   Used for the endpoints that mutate WOM state (forcing a player update,
-  asserting a player type, ...), which must never be served from cache.
+  asserting a player type, ...).
   """
   @spec post(String.t(), map(), opts()) :: result()
   def post(path, body \\ %{}, _opts \\ []) do
     request(:post, path, json: body)
-  end
-
-  @doc """
-  Drops every cached WOM response.
-
-  Mostly useful from IEx or tests; day to day the TTL and `force: true` are the
-  better tools.
-  """
-  @spec invalidate_cache() :: integer()
-  def invalidate_cache, do: Memoize.invalidate(__MODULE__, :get)
-
-  # Memoize caches whatever the function returns, including error tuples, so an
-  # error is evicted right away to keep a transient failure from sticking around
-  # for the rest of the TTL.
-  defp cache(key, ttl, fun) do
-    case Memoize.Cache.get_or_run(key, fun, expires_in: ttl) do
-      {:ok, _body} = ok ->
-        ok
-
-      {:error, _reason} = error ->
-        Memoize.Cache.invalidate(key)
-        error
-    end
   end
 
   defp request(method, path, req_opts) do
@@ -163,27 +114,16 @@ defmodule Yabet.WOM.Client do
   defp message(body) when is_binary(body), do: body
   defp message(body), do: inspect(body)
 
-  defp ttl(opts) do
-    cond do
-      Keyword.get(opts, :cache) == false -> 0
-      ttl = Keyword.get(opts, :ttl) -> ttl
-      true -> config(:cache_ttl, :timer.minutes(5))
-    end
-  end
-
   defp config(key, default) do
     :yabet
     |> Application.get_env(Yabet.WOM, [])
     |> Keyword.get(key, default)
   end
 
-  # Params are sorted so that two calls passing the same options in a different
-  # order share a cache entry.
   defp encode_params(params) do
     params
     |> Enum.reject(fn {_key, value} -> is_nil(value) end)
     |> Enum.map(fn {key, value} -> {camelize(key), encode_value(value)} end)
-    |> Enum.sort()
   end
 
   defp camelize(key) do

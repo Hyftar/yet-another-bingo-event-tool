@@ -1,9 +1,6 @@
 defmodule Yabet.WOM.Players do
   @moduledoc """
   [Players API](https://docs.wiseoldman.net/api/players/player-endpoints) helpers.
-
-  Every read is cached, see `Yabet.WOM.Client` for the caching options each
-  function accepts as its trailing `opts`.
   """
 
   alias Yabet.WOM.Client
@@ -143,12 +140,9 @@ defmodule Yabet.WOM.Players do
   @doc """
   Asks WOM to pull a fresh hiscores snapshot for a player.
 
-  Uncached, and rate limited harder than the reads on WOM's side: a player can
-  only be updated once every 60 seconds. Returns the updated `PlayerDetails`, so
-  there is no need to follow it up with `details/2`.
-
-  Cached reads for this player are *not* invalidated; pass `force: true` to the
-  read that needs to see the new snapshot.
+  Rate limited harder than the reads on WOM's side: a player can only be updated
+  once every 60 seconds. Returns the updated `PlayerDetails`, so there is no need
+  to follow it up with `details/2`.
   """
   @spec update(username()) :: Client.result()
   def update(username) do
@@ -158,7 +152,7 @@ defmodule Yabet.WOM.Players do
   @doc """
   Asks WOM to re-check a player's account type (regular, ironman, hardcore, ...).
 
-  Uncached. Returns `%{"player" => player, "changed" => boolean}`.
+  Returns `%{"player" => player, "changed" => boolean}`.
   """
   @spec assert_type(username()) :: Client.result()
   def assert_type(username) do

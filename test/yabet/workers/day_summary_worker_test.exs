@@ -1,5 +1,5 @@
 defmodule Yabet.Workers.DaySummaryWorkerTest do
-  # Memoize's cache and the WOM/Discord stubs are global, so these run serially.
+  # The WOM/Discord stubs are global, so these run serially.
   use ExUnit.Case, async: false
   use Oban.Testing, repo: Yabet.Repo
 
@@ -15,12 +15,8 @@ defmodule Yabet.Workers.DaySummaryWorkerTest do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
 
     System.put_env("WOM_COMPETITION_ID", "12345")
-    Yabet.WOM.invalidate_cache()
 
-    on_exit(fn ->
-      System.delete_env("WOM_COMPETITION_ID")
-      Yabet.WOM.invalidate_cache()
-    end)
+    on_exit(fn -> System.delete_env("WOM_COMPETITION_ID") end)
 
     :ok
   end

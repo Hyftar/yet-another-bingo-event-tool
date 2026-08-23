@@ -105,7 +105,7 @@ defmodule Yabet.BingoTools.MetricSummarizer do
 
   defp percentage(_total, target) when target <= 0, do: "no target"
 
-  defp percentage(total, target) when total > target, do: "COMPLETED!"
+  defp percentage(total, target) when total >= target, do: "COMPLETED!"
 
   defp percentage(total, target) do
     percentage = total / target * 100

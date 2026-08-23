@@ -1,5 +1,5 @@
 defmodule Yabet.Workers.UpdateCompetitionWorkerTest do
-  # The WOM stub and the cache are global, so these run serially.
+  # The WOM stub is global, so these run serially.
   use ExUnit.Case, async: false
   use Oban.Testing, repo: Yabet.Repo
 
@@ -15,12 +15,10 @@ defmodule Yabet.Workers.UpdateCompetitionWorkerTest do
   setup do
     System.put_env("WOM_COMPETITION_ID", @competition_id)
     System.put_env("WOM_VERIFICATION_CODE", @verification_code)
-    Yabet.WOM.invalidate_cache()
 
     on_exit(fn ->
       System.delete_env("WOM_COMPETITION_ID")
       System.delete_env("WOM_VERIFICATION_CODE")
-      Yabet.WOM.invalidate_cache()
     end)
 
     :ok
