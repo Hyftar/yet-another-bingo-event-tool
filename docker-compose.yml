@@ -13,6 +13,12 @@ services:
       DB_PORT: 5432
       DB_HOST: db
       DATABASE_URL: postgres://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_NAME:-yabet}
+      # A release does not start the web server unless this is set.
+      PHX_SERVER: "true"
+      PORT: 4000
+      # TODO: set PHX_HOST to the real domain. It is what absolute URLs are built
+      # from, so links posted to Discord point at "example.com" until it is set.
+      PHX_HOST: ${PHX_HOST:-localhost}
     depends_on:
       - db
     env_file: .env

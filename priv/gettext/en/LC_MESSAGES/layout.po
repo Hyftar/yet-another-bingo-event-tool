@@ -1,0 +1,68 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/yabet_web/components/layouts.ex:60
+#, elixir-autogen, elixir-format
+msgid "Admin sign in"
+msgstr ""
+
+#: lib/yabet_web/components/layouts.ex:201
+#: lib/yabet_web/components/layouts.ex:216
+#, elixir-autogen, elixir-format
+msgid "Attempting to reconnect"
+msgstr ""
+
+#: lib/yabet_web/components/layouts.ex:120
+#, elixir-autogen, elixir-format
+msgid "Dashboard"
+msgstr ""
+
+#: lib/yabet_web/components/layouts.ex:157
+#, elixir-autogen, elixir-format
+msgid "Placeholder authentication is enabled: these pages are not actually protected."
+msgstr ""
+
+#: lib/yabet_web/components/layouts.ex:74
+#, elixir-autogen, elixir-format
+msgid "Progress tracking powered by Wise Old Man"
+msgstr ""
+
+#: lib/yabet_web/components/layouts.ex:143
+#, elixir-autogen, elixir-format
+msgid "Sign out"
+msgstr ""
+
+#: lib/yabet_web/components/layouts.ex:208
+#, elixir-autogen, elixir-format
+msgid "Something went wrong!"
+msgstr ""
+
+#: lib/yabet_web/components/layouts.ex:54
+#, elixir-autogen, elixir-format
+msgid "Source"
+msgstr ""
+
+#: lib/yabet_web/components/layouts.ex:128
+#, elixir-autogen, elixir-format
+msgid "Submissions"
+msgstr ""
+
+#: lib/yabet_web/components/layouts.ex:193
+#, elixir-autogen, elixir-format
+msgid "We can't find the internet"
+msgstr ""
+
+#: lib/yabet_web/components/layouts.ex:73
+#, elixir-autogen, elixir-format
+msgid "YABET - Yet Another Bingo Event Tool"
+msgstr ""

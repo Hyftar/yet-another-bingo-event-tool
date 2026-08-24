@@ -38,12 +38,21 @@ COPY priv priv
 
 COPY lib lib
 
+COPY assets assets
+
 # rel/overlays/bin/migrate is copied into the release root by `mix release`,
 # which is what creates /app/bin/migrate.
 COPY rel rel
 
 # Compile the release
 RUN mix compile
+
+# Build the asset bundles. This has to run after `mix compile`: colocated
+# JS/CSS is written into _build during compilation and Tailwind reads it from
+# there. `assets.deploy` minifies both bundles and then digests priv/static,
+# which is what `cache_static_manifest` in config/prod.exs points at.
+RUN mix assets.setup
+RUN mix assets.deploy
 
 # Changes to config/runtime.exs don't require recompiling the code
 COPY config/runtime.exs config/

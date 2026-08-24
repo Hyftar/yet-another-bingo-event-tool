@@ -1,6 +1,73 @@
+# This file is responsible for configuring your application
+# and its dependencies with the aid of the Config module.
+#
+# This configuration file is loaded before any dependency and
+# is restricted to this project.
 import Config
 
-config :yabet, ecto_repos: [Yabet.Repo]
+config :yabet,
+  ecto_repos: [Yabet.Repo],
+  # Every Ash domain has to be listed here or its resources are invisible to
+  # `mix ash.codegen`, the formatter and the compile-time validations.
+  # TODO: register new domains here as they are introduced.
+  ash_domains: [Yabet.Accounts, Yabet.Bingo],
+  generators: [timestamp_type: :utc_datetime]
+
+# Configure the endpoint
+config :yabet, YabetWeb.Endpoint,
+  url: [host: "localhost"],
+  adapter: Bandit.PhoenixAdapter,
+  render_errors: [
+    formats: [html: YabetWeb.ErrorHTML, json: YabetWeb.ErrorJSON],
+    layout: false
+  ],
+  pubsub_server: Yabet.PubSub,
+  live_view: [signing_salt: "jwGiTt4I"]
+
+# Configure LiveView
+config :phoenix_live_view,
+  # the attribute set on all root tags. Used for Phoenix.LiveView.ColocatedCSS.
+  root_tag_attribute: "phx-r"
+
+# Configure esbuild (the version is required)
+config :esbuild,
+  version: "0.25.4",
+  yabet: [
+    args:
+      ~w(js/app.js --bundle --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=.),
+    cd: Path.expand("../assets", __DIR__),
+    env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
+  ]
+
+# Configure tailwind (the version is required)
+config :tailwind,
+  version: "4.3.0",
+  yabet: [
+    args: ~w(
+      --input=assets/css/app.css
+      --output=priv/static/assets/css/app.css
+    ),
+    cd: Path.expand("..", __DIR__),
+    env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
+  ]
+
+# Opt into the current (rather than legacy) Ash behaviours. These are the
+# defaults new Ash projects get; changing them later is a breaking change.
+config :ash,
+  allow_forbidden_field_for_relationships_by_default?: true,
+  include_embedded_source_by_default?: false,
+  show_keysets_for_all_actions?: false,
+  default_page_type: :keyset,
+  policies: [no_filter_static_forbidden_reads?: false],
+  keep_read_action_loads_when_loading?: false,
+  default_actions_require_atomic?: true,
+  read_action_after_action_hooks_in_order?: true,
+  bulk_actions_default_to_errors?: true
+
+# Keeps `mix format` from rewriting Ash/Spark DSL sections into something the
+# DSL no longer accepts.
+config :spark,
+  formatter: [remove_parens?: true]
 
 config :yabet, Oban,
   repo: Yabet.Repo,
@@ -26,4 +93,24 @@ config :yabet, Yabet.WOM,
   user_agent: "yabet (https://github.com/rumandcode/yet-another-bingo-event-tool)",
   receive_timeout: :timer.seconds(15)
 
+# Configure Elixir's Logger
+config :logger, :default_formatter,
+  format: "$time $metadata[$level] $message\n",
+  metadata: [:request_id]
+
+# Use Jason for JSON parsing in Phoenix
+config :phoenix, :json_library, Jason
+
+# Gettext. Every user-facing string goes through a domain (`dgettext/3`) so the
+# .pot files stay split per page instead of piling up in default.pot.
+# TODO: nothing selects the locale per request yet. Add a plug that reads it from
+# the admin's account (once `Yabet.Accounts` exists) falling back to the
+# Accept-Language header, and wrap LiveViews with an `on_mount` that restores it
+# from the session.
+config :yabet, YabetWeb.Gettext,
+  default_locale: "en",
+  locales: ~w(en fr)
+
+# Import environment specific config. This must remain at the bottom
+# of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"

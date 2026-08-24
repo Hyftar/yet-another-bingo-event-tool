@@ -1,9 +1,14 @@
 .PHONY: setup
-setup: deps create-db ## Initial project setup (deps + database)
+setup: deps assets create-db ## Initial project setup (deps + assets + database)
 
 .PHONY: deps
 deps: ## Install project dependencies
 	mix deps.get
+
+.PHONY: assets
+assets: ## Install the tailwind/esbuild binaries and build the bundles
+	mix assets.setup
+	mix assets.build
 
 .PHONY: boot-db
 boot-db:

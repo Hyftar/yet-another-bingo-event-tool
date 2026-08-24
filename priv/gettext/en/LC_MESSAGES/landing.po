@@ -1,0 +1,142 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:94
+#, elixir-autogen, elixir-format
+msgid "A player posts the screenshot with a command, picks the tile it claims, and the submission lands in the review queue with the message it came from."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:190
+#, elixir-autogen, elixir-format
+msgid "A summary of the day's progress delivered every night."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:19
+#, elixir-autogen, elixir-format
+msgid "Admin sign in"
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:109
+#, elixir-autogen, elixir-format
+msgid "Admins approve, boards update"
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:55
+#, elixir-autogen, elixir-format
+msgid "An admin builds the board"
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:112
+#, elixir-autogen, elixir-format
+msgid "Approve or reject from one queue. Tiles flip, points move, and the daily summary is posted back to the Discord channel."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:58
+#, elixir-autogen, elixir-format
+msgid "Create the event here, lay out the tiles, set the points and the dates, and connect the Discord server it runs in."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:146
+#, elixir-autogen, elixir-format
+msgid "Drop submissions as screenshots, attached to the tile they claim."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:91
+#, elixir-autogen, elixir-format
+msgid "Drops are submitted in Discord"
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:131
+#, elixir-autogen, elixir-format
+msgid "Every player-facing interaction is a Discord command, so a player's Discord account is their identity. There is nothing to sign up for, no password to forget, and no link to chase down mid-raid."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Four steps, and three of them happen without anyone leaving Discord."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:38
+#, elixir-autogen, elixir-format
+msgid "How it works"
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:181
+#, elixir-autogen, elixir-format
+msgid "Metric gains polled through the event and rolled up per team."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:6
+#, elixir-autogen, elixir-format
+msgid "Old School RuneScape bingo events"
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:76
+#, elixir-autogen, elixir-format
+msgid "One slash command with their RuneScape name puts a player on a team and enters them into the Wise Old Man competition for the event."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:128
+#, elixir-autogen, elixir-format
+msgid "Only admins register"
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:29
+#, elixir-autogen, elixir-format
+msgid "Only event organisers need an account."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:175
+#, elixir-autogen, elixir-format
+msgid "Participants synced to the Wise Old Man competition."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:73
+#, elixir-autogen, elixir-format
+msgid "Players register in Discord"
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:25
+#, elixir-autogen, elixir-format
+msgid "Read the source"
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:140
+#, elixir-autogen, elixir-format
+msgid "Registration and team assignment through a slash command."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:9
+#, elixir-autogen, elixir-format
+msgid "Run your bingo entirely from Discord"
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:155
+#, elixir-autogen, elixir-format
+msgid "Standings and daily summaries posted back into the channel."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:166
+#, elixir-autogen, elixir-format
+msgid "Tiles that are really just numbers going up do not need a screenshot at all. YABET creates a Wise Old Man competition for the event and polls it, so XP, kill counts and collection log slots take care of themselves."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:163
+#, elixir-autogen, elixir-format
+msgid "Tracked automatically"
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:12
+#, elixir-autogen, elixir-format
+msgid "YABET keeps the whole event where your clan already lives. Players sign up and submit their drops with a Discord command. Progress on skilling and boss tiles is pulled from Wise Old Man on its own. No spreadsheets, no forms, no accounts for players to create."
+msgstr ""

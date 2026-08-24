@@ -6,40 +6,112 @@ defmodule Yabet.MixProject do
       app: :yabet,
       version: "0.1.0",
       elixir: "~> 1.18",
+      elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
-      deps: deps()
+      deps: deps(),
+      compilers: [:phoenix_live_view] ++ Mix.compilers(),
+      listeners: [Phoenix.CodeReloader],
+      # Ash builds a lot of protocol implementations at compile time; skipping
+      # consolidation in dev keeps incremental recompiles fast.
+      consolidate_protocols: Mix.env() != :dev
     ]
   end
 
   # Run "mix help compile.app" to learn about applications.
   def application do
     [
-      extra_applications: [:logger],
+      extra_applications: [:logger, :runtime_tools],
       mod: {Yabet.Application, []}
     ]
   end
 
-  # Run "mix help deps" to learn about dependencies.
-  defp deps do
+  def cli do
     [
-      {:ecto_sql, "~> 3.14"},
-      {:postgrex, "~> 0.22"},
-      {:oban, "~> 2.23"},
-      {:jason, "~> 1.4"},
-      {:req, "~> 0.7"},
-      {:dotenvy, "~> 1.1"},
-      # Req.Test needs Plug to stub HTTP responses in tests.
-      {:plug, "~> 1.16", only: :test}
+      preferred_envs: [precommit: :test]
     ]
   end
 
+  # Specifies which paths to compile per environment.
+  defp elixirc_paths(:test), do: ["lib", "test/support"]
+  defp elixirc_paths(_), do: ["lib"]
+
+  # Run "mix help deps" to learn about dependencies.
+  defp deps do
+    [
+      # Web
+      {:phoenix, "~> 1.8.12"},
+      {:phoenix_ecto, "~> 4.5"},
+      {:phoenix_html, "~> 4.1"},
+      {:phoenix_live_reload, "~> 1.2", only: :dev},
+      {:phoenix_live_view, "~> 1.2"},
+      {:phoenix_live_dashboard, "~> 0.8.3"},
+      {:bandit, "~> 1.5"},
+      {:lazy_html, ">= 0.1.0", only: :test},
+
+      # Assets: Tailwind v4 + daisyUI 5 + heroicons, all vendored through mix.
+      {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
+      {:tailwind, "~> 0.5", runtime: Mix.env() == :dev},
+      {:heroicons,
+       github: "tailwindlabs/heroicons",
+       tag: "v2.2.0",
+       sparse: "optimized",
+       app: false,
+       compile: false,
+       depth: 1},
+      {:daisyui,
+       github: "saadeghi/daisyui",
+       tag: "v5.5.20",
+       sparse: "packages/bundle",
+       app: false,
+       compile: false,
+       depth: 1},
+
+      # Ash: the resource/domain layer the bingo model will be built on.
+      # TODO: add `:ash_authentication` and `:ash_authentication_phoenix` once the
+      # admin account resource exists; see `Yabet.Accounts` and `YabetWeb.AdminAuth`.
+      {:ash, "~> 3.32"},
+      {:ash_phoenix, "~> 2.3"},
+      {:ash_postgres, "~> 2.12"},
+      # `Spark.Formatter` (see .formatter.exs) needs sourceror to sort the DSL
+      # sections of a resource; without it `mix format` raises.
+      {:sourceror, "~> 1.7", only: [:dev, :test]},
+
+      # Persistence and background jobs
+      {:ecto_sql, "~> 3.14"},
+      {:postgrex, "~> 0.22"},
+      {:oban, "~> 2.23"},
+
+      # Misc
+      {:telemetry_metrics, "~> 1.0"},
+      {:telemetry_poller, "~> 1.0"},
+      {:gettext, "~> 1.0"},
+      {:dns_cluster, "~> 0.2.0"},
+      {:jason, "~> 1.4"},
+      {:req, "~> 0.7"},
+      {:dotenvy, "~> 1.1"}
+      # `:plug` used to be declared here for `Req.Test`; it now comes in through
+      # Phoenix in every environment, so declaring it again would only conflict.
+    ]
+  end
+
+  # Aliases are shortcuts or tasks specific to the current project.
   defp aliases do
     [
-      setup: ["deps.get", "ecto.setup"],
+      setup: ["deps.get", "ecto.setup", "assets.setup", "assets.build"],
+      # TODO: swap `ecto.migrate` for `ash.setup`/`ash.codegen` once the first Ash
+      # resource with a Postgres data layer lands, so snapshots drive migrations.
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
-      test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"]
+      test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
+      "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
+      "assets.build": ["compile", "tailwind yabet", "esbuild yabet"],
+      "assets.deploy": [
+        "tailwind yabet --minify",
+        "esbuild yabet --minify",
+        "phx.digest"
+      ],
+      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
     ]
   end
 end

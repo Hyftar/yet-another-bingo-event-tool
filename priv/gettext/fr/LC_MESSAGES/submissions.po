@@ -1,0 +1,87 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n>1);\n"
+
+#: lib/yabet_web/live/submission_review_live.ex:66
+#, elixir-autogen, elixir-format
+msgid "All events"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:167
+#, elixir-autogen, elixir-format
+msgid "Approve"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:44
+#, elixir-autogen, elixir-format
+msgid "Approving is not implemented yet."
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:59
+#, elixir-autogen, elixir-format
+msgid "Drop submissions posted in Discord, oldest first."
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:81
+#, elixir-autogen, elixir-format
+msgid "New submissions show up here as soon as a player posts one in Discord."
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:155
+#, elixir-autogen, elixir-format
+msgid "Open the Discord message"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:130
+#, elixir-autogen, elixir-format
+msgid "Pending"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:78
+#, elixir-autogen, elixir-format
+msgid "Queue is empty"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:164
+#, elixir-autogen, elixir-format
+msgid "Reject"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:49
+#, elixir-autogen, elixir-format
+msgid "Rejecting is not implemented yet."
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:57
+#, elixir-autogen, elixir-format
+msgid "Review queue"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:142
+#, elixir-autogen, elixir-format
+msgid "Screenshot goes here"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:153
+#, elixir-autogen, elixir-format
+msgid "Source"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:23
+#, elixir-autogen, elixir-format
+msgid "Submissions"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:150
+#, elixir-autogen, elixir-format
+msgid "Submitted"
+msgstr ""

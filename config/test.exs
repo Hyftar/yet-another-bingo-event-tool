@@ -11,6 +11,17 @@ config :yabet, Yabet.Repo,
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: System.schedulers_online() * 2
 
+# We don't run a server during test. If one is required,
+# you can enable the server option below.
+config :yabet, YabetWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4002],
+  secret_key_base: "8jWBgXsLwsLzWg5+0yrrJRs4tKKMcHaJVJBx5msbXIv8N4jQvmb7TUu3b54OJ/Br",
+  server: false
+
+# Lets the admin-only pages render without a real login. See `YabetWeb.AdminAuth`.
+# TODO: drop this once admin sessions exist and log a real admin in from `ConnCase`.
+config :yabet, :placeholder_admin_auth, true
+
 # Jobs are never executed in tests; use Oban.Testing helpers to assert on them
 # or drain queues explicitly with Oban.drain_queue/2.
 config :yabet, Oban, testing: :manual
@@ -21,5 +32,14 @@ config :yabet, Yabet.WOM,
 
 # Keeps the day summary from ever posting to a real Discord webhook in tests.
 config :yabet, Yabet.Workers.DaySummaryWorker, plug: {Req.Test, Yabet.Workers.DaySummaryWorker}
+
+# Initialize plugs at runtime for faster test compilation
+config :phoenix, :plug_init_mode, :runtime
+
+# Enable helpful, but potentially expensive runtime checks
+config :phoenix_live_view, enable_expensive_runtime_checks: true
+
+# Sort query params output of verified routes for robust url comparisons
+config :phoenix, sort_verified_routes_query_params: true
 
 config :logger, level: :warning

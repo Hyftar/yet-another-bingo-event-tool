@@ -13,8 +13,6 @@ defmodule Yabet.BingoTools.MetricSummarizer do
   alias Yabet.WOM
   alias Yabet.WOM.Competitions
 
-  require IEx
-
   @top_earners 5
 
   @type earner :: %{name: String.t(), gained: integer()}

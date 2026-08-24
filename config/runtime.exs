@@ -1,5 +1,11 @@
 import Config
 
+# config/runtime.exs is executed for all environments, including
+# during releases. It is executed after compilation and before the
+# system starts, so it is typically used to load production configuration
+# and secrets from environment variables or elsewhere. Do not define
+# any compile-time configuration in here, as it won't be applied.
+
 # Loads `.env` before anything else reads the environment, so `mix run`,
 # `iex -S mix` and `mix test` pick it up without having to `source .env` first.
 #
@@ -18,9 +24,39 @@ Dotenvy.source!([Path.absname(".env", env_dir), System.get_env()],
   side_effect: &System.put_env/1
 )
 
+# ## Using releases
+#
+# If you use `mix release`, you need to explicitly enable the server
+# by passing the PHX_SERVER=true when you start it:
+#
+#     PHX_SERVER=true bin/yabet start
+#
+if System.get_env("PHX_SERVER") do
+  config :yabet, YabetWeb.Endpoint, server: true
+end
+
+config :yabet, YabetWeb.Endpoint, http: [port: String.to_integer(System.get_env("PORT", "4000"))]
+
 # Optional: raises the WOM rate limit from 20 to 100 requests per 60 seconds.
 if api_key = System.get_env("WOM_API_KEY") do
   config :yabet, Yabet.WOM, api_key: api_key
+end
+
+if config_env() == :dev do
+  # Reload browser tabs when matching files change.
+  config :yabet, YabetWeb.Endpoint,
+    live_reload: [
+      web_console_logger: true,
+      patterns: [
+        # Static assets, except user uploads
+        ~r"priv/static/(?!uploads/).*\.(js|css|png|jpeg|jpg|gif|svg)$",
+        # Gettext translations
+        ~r"priv/gettext/.*\.po$",
+        # Router, Controllers, LiveViews and LiveComponents
+        ~r"lib/yabet_web/router\.ex$",
+        ~r"lib/yabet_web/(controllers|live|components)/.*\.(ex|heex)$"
+      ]
+    ]
 end
 
 if config_env() == :prod do
@@ -34,4 +70,29 @@ if config_env() == :prod do
   config :yabet, Yabet.Repo,
     url: database_url,
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10")
+
+  # The secret key base is used to sign/encrypt cookies and other secrets.
+  # A default value is used in config/dev.exs and config/test.exs but you
+  # want to use a different value for prod and you most likely don't want
+  # to check this value into version control, so we use an environment
+  # variable instead.
+  secret_key_base =
+    System.get_env("SECRET_KEY_BASE") ||
+      raise """
+      environment variable SECRET_KEY_BASE is missing.
+      You can generate one by calling: mix phx.gen.secret
+      """
+
+  config :yabet, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
+
+  config :yabet, YabetWeb.Endpoint,
+    # TODO: point PHX_HOST at the real domain; it is what URLs in emails, Discord
+    # messages and redirects are built from.
+    url: [host: System.get_env("PHX_HOST") || "example.com", port: 443, scheme: "https"],
+    http: [
+      # Enable IPv6 and bind on all interfaces.
+      # Set it to {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
+      ip: {0, 0, 0, 0, 0, 0, 0, 0}
+    ],
+    secret_key_base: secret_key_base
 end

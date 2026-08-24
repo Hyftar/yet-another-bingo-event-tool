@@ -1,0 +1,115 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/yabet_web/components/bingo_components.ex:204
+#, elixir-autogen, elixir-format
+msgid "%b %-d"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components.ex:196
+#, elixir-autogen, elixir-format
+msgid "%b %-d, %H:%M UTC"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components.ex:205
+#, elixir-autogen, elixir-format
+msgid "%b %-d, %Y"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components.ex:183
+#, elixir-autogen, elixir-format
+msgid "%{completed}/%{total} tiles"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components.ex:126
+#, elixir-autogen, elixir-format
+msgid "%{count} player"
+msgid_plural "%{count} players"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/yabet_web/components/bingo_components.ex:125
+#, elixir-autogen, elixir-format
+msgid "%{count} team"
+msgid_plural "%{count} teams"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/yabet_web/components/bingo_components.ex:203
+#, elixir-autogen, elixir-format
+msgid "%{from} to %{to}"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components.ex:116
+#, elixir-autogen, elixir-format
+msgid "1 submission to review"
+msgid_plural "%{count} submissions to review"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/yabet_web/components/bingo_components.ex:200
+#, elixir-autogen, elixir-format
+msgid "Dates not set"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components.ex:41
+#, elixir-autogen, elixir-format
+msgid "Draft"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components.ex:44
+#, elixir-autogen, elixir-format
+msgid "Finished"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components.ex:42
+#, elixir-autogen, elixir-format
+msgid "Open for registration"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:148
+#, elixir-autogen, elixir-format
+msgid "Player"
+msgstr ""
+
+#: lib/yabet_web/live/event_live/show.ex:83
+#, elixir-autogen, elixir-format
+msgid "Players"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components.ex:43
+#, elixir-autogen, elixir-format
+msgid "Running"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:149
+#, elixir-autogen, elixir-format
+msgid "Team"
+msgstr ""
+
+#: lib/yabet_web/live/event_live/show.ex:82
+#, elixir-autogen, elixir-format
+msgid "Teams"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components.ex:45
+#, elixir-autogen, elixir-format
+msgid "Unknown"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:104
+#, elixir-autogen, elixir-format
+msgid "%{count} pt"
+msgid_plural "%{count} pts"
+msgstr[0] ""
+msgstr[1] ""
