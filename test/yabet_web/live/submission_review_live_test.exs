@@ -2,6 +2,12 @@ defmodule YabetWeb.SubmissionReviewLiveTest do
   use YabetWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
+  import Yabet.AccountsFixtures
+
+  # These pages are behind authentication, so every test needs a session.
+  setup %{conn: conn} do
+    %{conn: sign_in(conn, bootstrap_admin())}
+  end
 
   test "lists the pending queue and selects the first submission", %{conn: conn} do
     {:ok, _live, html} = live(conn, ~p"/app/submissions")

@@ -4,11 +4,21 @@ This is a web application written using the Phoenix web framework, backed by Ash
 
 - **Run every mix command through direnv**: `direnv exec . mix <task>`. The project needs the OTP/Elixir pair pinned in `nix/flake.nix`; the OTP on the default PATH is a different major version and mixing them corrupts `_build`
 - **No emojis** anywhere: not in code, comments, commit messages, or user-facing copy
-- **Every user-facing string goes through Gettext with a domain**: `dgettext("<domain>", "...")`, never bare `gettext/1`. Domains are one per page or concern -- `landing`, `layout`, `auth`, `dashboard`, `submissions`, `events`, `bingo` (shared vocabulary: statuses, teams, tiles, dates), `components` (core_components), `errors` (changeset/error copy). Interpolate with `%{binding}`, never `#{}`; gettext needs a literal msgid. Never put translated copy in a module attribute -- it would freeze at compile time; use a function clause instead. Run `make i18n-sync` after adding strings
-- The data layer is **Ash** (`Yabet.Bingo`, `Yabet.Accounts`). New models are Ash resources, not bare Ecto schemas; migrations come from `mix ash.codegen <name>`, not hand-written files. The pre-Ash schemas in `lib/yabet/schemas/` are legacy and are being migrated
+- **Every user-facing string goes through Gettext with a domain**: `dgettext("<domain>", "...")`, never bare `gettext/1`. Domains are one per page or concern -- `landing`, `layout`, `auth`, `admins`, `dashboard`, `submissions`, `events`, `bingo` (shared vocabulary: statuses, teams, tiles, dates), `components` (core_components), `errors` (changeset/error copy). Interpolate with `%{binding}`, never `#{}`; gettext needs a literal msgid. Never put translated copy in a module attribute -- it would freeze at compile time; use a function clause instead. Run `make i18n-sync` after adding strings
+- The data layer is **Ash**: `Yabet.Bingo` (events, teams, participants), `Yabet.Osrs` (the Wise Old Man mirror: accounts, name history, stat snapshots), `Yabet.Accounts` (admin auth, still empty). New models are Ash resources, not bare Ecto schemas; migrations come from `mix ash.codegen <name>`, not hand-written files. **Always read a generated migration before running it** -- the generator has no snapshot for the pre-Ash tables and will happily try to `CREATE TABLE teams` over live data
+- The pre-Ash schemas in `lib/yabet/schemas/` are legacy. `Team` still backs the summary workers; `Player` is superseded by `Yabet.Bingo.Participant` plus `Yabet.Osrs.Account`
+- `osrs_account_names` and `osrs_account_snapshots` are **temporal tables**: `[valid_from, valid_to)` with a null `valid_to` on the current row, and a GiST exclusion constraint forbidding overlaps. Use `tsrange`, not `tstzrange` -- Ecto's `:utc_datetime_usec` is `timestamp WITHOUT time zone`, and `tstzrange` over it is not IMMUTABLE so Postgres rejects the index. Any write that opens an interval must close the previous one in the same transaction
+- **WOM sends `-1` as a sentinel id** on records it has not persisted (snapshots read live from the hiscores, for one). Never store one as an identifier: it is not unique, and treating it as one makes the first row to arrive claim it globally and every later row look already-recorded
+- Accounts are keyed on `wom_player_id`, never on a name. That is what keeps history continuous across renames, and keeps two accounts apart when one takes over the other's RSN
+- **Admin auth is `ash_authentication`, username and password, no email.** `Yabet.Accounts.User` has no email attribute and must not gain one: the app sends no mail, so password reset and confirmation do not exist. Someone who forgets their password gets a fresh invitation
+- **The app is invite-only.** `registration_enabled? false` means the password strategy generates no register action, so there is nothing a register page could call -- do not add one. Accounts are created only by `:accept_invitation`, or by `:bootstrap_admin` on a completely empty database
+- **Sign in through `Yabet.Accounts.sign_in/2`**, never by calling the sign-in action directly. Going direct skips the authentication-interaction context (so the read policy filters the query to nothing and every attempt fails) and skips minting the session token (so the session ends up holding nothing)
+- Creating a user does not produce a session token; only signing in does. After `:accept_invitation`, sign in with the credentials just chosen rather than passing the returned record to `store_in_session/2`
 - `Yabet.Repo` is an `AshPostgres.Repo`; plain Ecto queries still work through it
 - Players never see the web app. Everything player-facing happens in Discord, so the web UI is admin-only
 - Background work is Oban (`lib/yabet/workers/`); Wise Old Man access goes through `Yabet.WOM`
+- Try to keep modules small and focused on a single responsibility. Avoid monolithic modules that do too much.
+- Avoid adding utility functions to modules; create new modules to encapsulate the utility logic.
 
 ## Phoenix guidelines
 
@@ -26,7 +36,7 @@ This is a web application written using the Phoenix web framework, backed by Ash
 - Out of the box, `core_components.ex` imports an `<.icon name="hero-x-mark" class="w-5 h-5"/>` component for hero icons. **Always** use the `<.icon>` component for icons, **never** use `Heroicons` modules or similar
 - **Always** use the imported `<.input>` component for form inputs from `core_components.ex` when available. `<.input>` is imported and using it will save steps and prevent errors
 - If you override the default input classes (`<.input class="myclass px-2 py-1 rounded-lg">)`) class with your own values, no default classes are inherited, so your
-custom classes must fully style the input
+  custom classes must fully style the input
 
 ### JS and CSS guidelines
 
@@ -53,10 +63,10 @@ custom classes must fully style the input
 - Ensure **clean typography, spacing, and layout balance** for a refined, premium look
 - Focus on **delightful details** like hover effects, loading states, and smooth page transitions
 
-
 <!-- usage-rules-start -->
 
 <!-- phoenix:elixir-start -->
+
 ## Elixir guidelines
 
 - Elixir lists **do not support index based access via the access syntax**
@@ -74,7 +84,7 @@ custom classes must fully style the input
       Enum.at(mylist, i)
 
 - Elixir variables are immutable, but can be rebound, so for block expressions like `if`, `case`, `cond`, etc
-  you *must* bind the result of the expression to a variable if you want to use it and you CANNOT rebind the result inside the expression, ie:
+  you _must_ bind the result of the expression to a variable if you want to use it and you CANNOT rebind the result inside the expression, ie:
 
       # INVALID: we are rebinding inside the `if` and the result never gets assigned
       if connected?(socket) do
@@ -107,13 +117,15 @@ custom classes must fully style the input
 - **Avoid** `Process.sleep/1` and `Process.alive?/1` in tests
   - Instead of sleeping to wait for a process to finish, **always** use `Process.monitor/1` and assert on the DOWN message:
 
-      ref = Process.monitor(pid)
-      assert_receive {:DOWN, ^ref, :process, ^pid, :normal}
+    ref = Process.monitor(pid)
+    assert_receive {:DOWN, ^ref, :process, ^pid, :normal}
 
-   - Instead of sleeping to synchronize before the next call, **always** use `_ = :sys.get_state/1` to ensure the process has handled prior messages
+  - Instead of sleeping to synchronize before the next call, **always** use `_ = :sys.get_state/1` to ensure the process has handled prior messages
+
 <!-- phoenix:elixir-end -->
 
 <!-- phoenix:phoenix-start -->
+
 ## Phoenix guidelines
 
 - Remember Phoenix router `scope` blocks include an optional alias which is prefixed for all routes within the scope. **Always** be mindful of this when creating routes within a scope to avoid duplicate module prefixes.
@@ -129,9 +141,11 @@ custom classes must fully style the input
   the UserLive route would point to the `AppWeb.Admin.UserLive` module
 
 - `Phoenix.View` no longer is needed or included with Phoenix, don't use it
+
 <!-- phoenix:phoenix-end -->
 
 <!-- phoenix:ecto-start -->
+
 ## Ecto Guidelines
 
 - **Always** preload Ecto associations in queries when they'll be accessed in templates, ie a message that needs to reference the `message.user.email`
@@ -141,9 +155,11 @@ custom classes must fully style the input
 - You **must** use `Ecto.Changeset.get_field(changeset, :field)` to access changeset fields
 - Fields which are set programmatically, such as `user_id`, must not be listed in `cast` calls or similar for security purposes. Instead they must be explicitly set when creating the struct
 - **Always** invoke `mix ecto.gen.migration migration_name_using_underscores` when generating migration files, so the correct timestamp and conventions are applied
+
 <!-- phoenix:ecto-end -->
 
 <!-- phoenix:html-start -->
+
 ## Phoenix HTML guidelines
 
 - Phoenix templates **always** use `~H` or .html.heex files (known as HEEx), **never** use `~E`
@@ -173,7 +189,7 @@ custom classes must fully style the input
           ...
       <% end %>
 
-- HEEx require special tag annotation if you want to insert literal curly's like `{` or `}`. If you want to show a textual code snippet on the page in a `<pre>` or `<code>` block you *must* annotate the parent tag with `phx-no-curly-interpolation`:
+- HEEx require special tag annotation if you want to insert literal curly's like `{` or `}`. If you want to show a textual code snippet on the page in a `<pre>` or `<code>` block you _must_ annotate the parent tag with `phx-no-curly-interpolation`:
 
       <code phx-no-curly-interpolation>
         let obj = {key: "val"}
@@ -220,12 +236,14 @@ custom classes must fully style the input
         {if @invalid_block_construct do}
         {end}
       </div>
+
 <!-- phoenix:html-end -->
 
 <!-- phoenix:liveview-start -->
+
 ## Phoenix LiveView guidelines
 
-- **Never** use the deprecated `live_redirect` and `live_patch` functions, instead **always** use the `<.link navigate={href}>` and  `<.link patch={href}>` in templates, and `push_navigate` and `push_patch` functions LiveViews
+- **Never** use the deprecated `live_redirect` and `live_patch` functions, instead **always** use the `<.link navigate={href}>` and `<.link patch={href}>` in templates, and `push_navigate` and `push_patch` functions LiveViews
 - **Avoid LiveComponent's** unless you have a strong, specific need for them
 - LiveViews should be named like `AppWeb.WeatherLive`, with a `Live` suffix. When you go to add LiveView routes to the router, the default `:browser` scope is **already aliased** with the `AppWeb` module, so you can just do `live "/weather", WeatherLive`
 
@@ -245,7 +263,7 @@ custom classes must fully style the input
         </div>
       </div>
 
-- LiveView streams are *not* enumerable, so you cannot use `Enum.filter/2` or `Enum.reject/2` on them. Instead, if you want to filter, prune, or refresh a list of items on the UI, you **must refetch the data and re-stream the entire stream collection, passing reset: true**:
+- LiveView streams are _not_ enumerable, so you cannot use `Enum.filter/2` or `Enum.reject/2` on them. Instead, if you want to filter, prune, or refresh a list of items on the UI, you **must refetch the data and re-stream the entire stream collection, passing reset: true**:
 
       def handle_event("filter", %{"filter" => filter}, socket) do
         # re-fetch the messages based on the filter
@@ -258,7 +276,7 @@ custom classes must fully style the input
          |> stream(:messages, messages, reset: true)}
       end
 
-- LiveView streams *do not support counting or empty states*. If you need to display a count, you must track it using a separate assign. For empty states, you can use Tailwind classes:
+- LiveView streams _do not support counting or empty states_. If you need to display a count, you must track it using a separate assign. For empty states, you can use Tailwind classes:
 
       <div id="tasks" phx-update="stream">
         <div class="hidden only:block">No tasks yet</div>
@@ -454,6 +472,7 @@ And **never** do this:
 
 - You are FORBIDDEN from accessing the changeset in the template as it will cause errors
 - **Never** use `<.form let={f} ...>` in the template, instead **always use `<.form for={@form} ...>`**, then drive all form references from the form assign as in `@form[:field]`. The UI should **always** be driven by a `to_form/2` assigned in the LiveView module that is derived from a changeset
+
 <!-- phoenix:liveview-end -->
 
 <!-- usage-rules-end -->

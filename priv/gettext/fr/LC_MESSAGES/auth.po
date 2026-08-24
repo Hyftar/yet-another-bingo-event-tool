@@ -11,39 +11,138 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/yabet_web/controllers/session_controller.ex:13
-#: lib/yabet_web/controllers/session_html/login.html.heex:5
-#, elixir-autogen, elixir-format
-msgid "Admin sign in"
-msgstr ""
-
-#: lib/yabet_web/admin_auth.ex:53
-#: lib/yabet_web/admin_auth.ex:69
-#, elixir-autogen, elixir-format
-msgid "Admin sign-in is not available yet."
-msgstr ""
-
-#: lib/yabet_web/controllers/session_html/login.html.heex:14
-#, elixir-autogen, elixir-format
-msgid "Authentication is not wired up yet."
-msgstr ""
-
-#: lib/yabet_web/controllers/session_html/login.html.heex:34
-#, elixir-autogen, elixir-format
-msgid "Available while placeholder authentication is enabled in dev and test."
-msgstr ""
-
-#: lib/yabet_web/controllers/session_html/login.html.heex:31
-#, elixir-autogen, elixir-format
-msgid "Continue to the dashboard"
-msgstr ""
-
-#: lib/yabet_web/controllers/session_html/login.html.heex:7
+#: lib/yabet_web/controllers/session_html/new.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "Organiser accounts only. Players do not need one."
 msgstr ""
 
-#: lib/yabet_web/controllers/session_controller.ex:19
+#: lib/yabet_web/controllers/session_controller.ex:49
 #, elixir-autogen, elixir-format
 msgid "Signed out."
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_controller.ex:62
+#: lib/yabet_web/controllers/invitation_html/new.html.heex:5
+#, elixir-autogen, elixir-format
+msgid "Accept your invitation"
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_html/unusable.html.heex:10
+#, elixir-autogen, elixir-format
+msgid "Ask an admin to send you a new one."
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_html/unusable.html.heex:13
+#, elixir-autogen, elixir-format
+msgid "Back to the start"
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_html/new.html.heex:42
+#, elixir-autogen, elixir-format
+msgid "Confirm password"
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_html/new.html.heex:47
+#, elixir-autogen, elixir-format
+msgid "Create my account"
+msgstr ""
+
+#: lib/yabet_web/controllers/session_controller.ex:42
+#, elixir-autogen, elixir-format
+msgid "Enter a username and a password."
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_controller.ex:72
+#: lib/yabet_web/controllers/invitation_html/unusable.html.heex:6
+#, elixir-autogen, elixir-format
+msgid "Invitation"
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_controller.ex:124
+#: lib/yabet_web/controllers/invitation_html/new.html.heex:35
+#: lib/yabet_web/controllers/session_html/new.html.heex:29
+#, elixir-autogen, elixir-format
+msgid "Password"
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_controller.ex:125
+#, elixir-autogen, elixir-format
+msgid "Password confirmation"
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_html/new.html.heex:7
+#, elixir-autogen, elixir-format
+msgid "Pick a username and a password. That is the whole account."
+msgstr ""
+
+#: lib/yabet_web/controllers/session_controller.ex:15
+#: lib/yabet_web/controllers/session_controller.ex:30
+#: lib/yabet_web/controllers/session_controller.ex:41
+#: lib/yabet_web/controllers/session_html/new.html.heex:5
+#: lib/yabet_web/controllers/session_html/new.html.heex:34
+#, elixir-autogen, elixir-format
+msgid "Sign in"
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_controller.ex:98
+#, elixir-autogen, elixir-format
+msgid "Something was wrong with that."
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_controller.ex:88
+#, elixir-autogen, elixir-format
+msgid "That did not work. Check the form and retry."
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_controller.ex:126
+#, elixir-autogen, elixir-format
+msgid "That invitation"
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_controller.ex:19
+#, elixir-autogen, elixir-format
+msgid "That invitation has expired."
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_controller.ex:29
+#, elixir-autogen, elixir-format
+msgid "That invitation link is not valid any more."
+msgstr ""
+
+#: lib/yabet_web/controllers/session_html/new.html.heex:39
+#, elixir-autogen, elixir-format
+msgid "There is no sign-up. Accounts are created from an invitation sent by an existing admin."
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_html/new.html.heex:52
+#, elixir-autogen, elixir-format
+msgid "This link works once, and only for the account you create now."
+msgstr ""
+
+#: lib/yabet_web/controllers/session_controller.ex:31
+#, elixir-autogen, elixir-format
+msgid "Those credentials do not match an account."
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_controller.ex:123
+#: lib/yabet_web/controllers/invitation_html/new.html.heex:26
+#: lib/yabet_web/controllers/session_html/new.html.heex:20
+#, elixir-autogen, elixir-format
+msgid "Username"
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_controller.ex:50
+#, elixir-autogen, elixir-format
+msgid "Welcome. Your admin account is ready."
+msgstr ""
+
+#: lib/yabet_web/admin_auth.ex:44
+#: lib/yabet_web/admin_auth.ex:122
+#, elixir-autogen, elixir-format
+msgid "You have to sign in to see that."
+msgstr ""
+
+#: lib/yabet_web/controllers/invitation_controller.ex:121
+#, elixir-autogen, elixir-format
+msgid "was not accepted"
 msgstr ""

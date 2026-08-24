@@ -4,7 +4,7 @@ config :yabet, Yabet.Repo,
   username: System.get_env("DB_USER", "postgres"),
   password: System.get_env("DB_PASSWORD", "postgres"),
   hostname: System.get_env("DB_HOST", "localhost"),
-  port: String.to_integer(System.get_env("DB_PORT", "5432")),
+  port: String.to_integer(System.get_env("DB_PORT", "5433")),
   database: System.get_env("DB_NAME", "yabet"),
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
@@ -32,9 +32,9 @@ config :yabet, YabetWeb.Endpoint,
 # Enable dev routes for the LiveDashboard
 config :yabet, dev_routes: true
 
-# Lets the admin-only pages render without a real login. See `YabetWeb.AdminAuth`.
-# This must never be enabled outside of dev/test.
-config :yabet, :placeholder_admin_auth, true
+# Signs the session tokens AshAuthentication issues. Fixed in dev so sessions
+# survive a restart; `config/runtime.exs` demands a real one in production.
+config :yabet, token_signing_secret: "dev_only_token_signing_secret_do_not_use_in_prod"
 
 # Do not include metadata nor timestamps in development logs
 config :logger, :default_formatter, format: "[$level] $message\n"

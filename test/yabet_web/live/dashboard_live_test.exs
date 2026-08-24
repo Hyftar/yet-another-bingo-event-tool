@@ -2,6 +2,12 @@ defmodule YabetWeb.DashboardLiveTest do
   use YabetWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
+  import Yabet.AccountsFixtures
+
+  # These pages are behind authentication, so every test needs a session.
+  setup %{conn: conn} do
+    %{conn: sign_in(conn, bootstrap_admin())}
+  end
 
   # TODO: these assert against `YabetWeb.PlaceholderData`. Once `Yabet.Bingo` has
   # resources, set up real events here instead and drop the placeholder module.

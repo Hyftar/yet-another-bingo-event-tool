@@ -16,8 +16,6 @@ defmodule Yabet.Osrs.Account do
     domain: Yabet.Osrs,
     data_layer: AshPostgres.DataLayer
 
-  alias Yabet.Osrs.Username
-
   postgres do
     table "osrs_accounts"
     repo Yabet.Repo
@@ -89,7 +87,23 @@ defmodule Yabet.Osrs.Account do
     end
 
     attribute :last_synced_at, :utc_datetime_usec do
-      description "When we last pulled this account. Ours, not WOM's."
+      description "When we last pulled this account from WOM. Ours, not WOM's."
+      public? true
+    end
+
+    attribute :names_synced_at, :utc_datetime_usec do
+      description """
+      When we last rebuilt this account's name history.
+
+      Tracked separately from `last_synced_at` on purpose. Deciding "might this
+      account have renamed?" means comparing what WOM knows against what we last
+      read, and `last_synced_at` cannot answer that: every account sync sets it to
+      now *and* refreshes `wom_last_changed_at`, so the former is always the later
+      of the two and `wom_last_changed_at > last_synced_at` would never be true.
+      Comparing against this column instead does work, because only a name resync
+      moves it. See `Yabet.Workers.SyncNameChangesWorker`.
+      """
+
       public? true
     end
 
@@ -118,14 +132,16 @@ defmodule Yabet.Osrs.Account do
     defaults [:read, :destroy]
 
     read :by_username do
-      description "Looks an account up by its *current* name. For historical names, use `Yabet.Osrs.AccountName`."
+      description """
+      Looks an account up by its *current* name. For a name it used to hold, go
+      through `Yabet.Osrs.AccountName` instead.
+      """
+
       argument :username, :string, allow_nil?: false
       get? true
 
-      prepare fn query, _context ->
-        normalized = query |> Ash.Query.get_argument(:username) |> Username.normalize()
-        Ash.Query.filter(query, username == ^normalized)
-      end
+      prepare {Yabet.Osrs.Preparations.NormalizeUsernameArg, []}
+      filter expr(username == ^arg(:username))
     end
 
     create :upsert_from_wom do
@@ -157,10 +173,10 @@ defmodule Yabet.Osrs.Account do
       change {Yabet.Osrs.Changes.NormalizeUsername, []}
     end
 
-    update :touch_synced_at do
+    update :mark_names_synced do
+      description "Records that the name history was just rebuilt from WOM."
       accept []
-      require_atomic? false
-      change set_attribute(:last_synced_at, &DateTime.utc_now/0)
+      change set_attribute(:names_synced_at, &DateTime.utc_now/0)
     end
   end
 end

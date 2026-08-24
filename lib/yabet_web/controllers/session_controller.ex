@@ -1,22 +1,49 @@
 defmodule YabetWeb.SessionController do
   @moduledoc """
-  Placeholder sign-in / sign-out.
+  Signing an admin in and out.
 
-  TODO: delete this controller. `ash_authentication_phoenix` provides
-  `sign_in_route/1`, `sign_out_route/1` and `reset_route/1`, which render and
-  handle the real forms. See `Yabet.Accounts` for what has to exist first.
+  A plain controller rather than a LiveView. Setting a session cookie needs a real
+  HTTP response, and a LiveView would have to redirect through one anyway.
   """
 
   use YabetWeb, :controller
 
+  alias Yabet.Accounts
+  alias YabetWeb.AdminAuth
+
   def new(conn, _params) do
-    render(conn, :login, page_title: dgettext("auth", "Admin sign in"))
+    render(conn, :new, page_title: dgettext("auth", "Sign in"), error: nil, username: "")
+  end
+
+  def create(conn, %{"admin" => %{"username" => username, "password" => password}}) do
+    case Accounts.sign_in(username, password) do
+      {:ok, user} ->
+        AdminAuth.sign_in(conn, user)
+
+      _invalid ->
+        conn
+        |> put_status(:unauthorized)
+        |> render(:new,
+          page_title: dgettext("auth", "Sign in"),
+          error: dgettext("auth", "Those credentials do not match an account."),
+          username: username
+        )
+    end
+  end
+
+  def create(conn, _params) do
+    conn
+    |> put_status(:unauthorized)
+    |> render(:new,
+      page_title: dgettext("auth", "Sign in"),
+      error: dgettext("auth", "Enter a username and a password."),
+      username: ""
+    )
   end
 
   def delete(conn, _params) do
-    # TODO: clear the session and revoke the token once sessions are real.
     conn
     |> put_flash(:info, dgettext("auth", "Signed out."))
-    |> redirect(to: ~p"/")
+    |> AdminAuth.sign_out()
   end
 end

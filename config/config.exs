@@ -10,7 +10,7 @@ config :yabet,
   # Every Ash domain has to be listed here or its resources are invisible to
   # `mix ash.codegen`, the formatter and the compile-time validations.
   # TODO: register new domains here as they are introduced.
-  ash_domains: [Yabet.Accounts, Yabet.Bingo],
+  ash_domains: [Yabet.Accounts, Yabet.Bingo, Yabet.Osrs],
   generators: [timestamp_type: :utc_datetime]
 
 # Configure the endpoint
@@ -51,6 +51,11 @@ config :tailwind,
     env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
   ]
 
+# Bcrypt's work factor. The default of 12 is right for production; `config/test.exs`
+# drops it, because hashing at full cost in every auth test would be most of the
+# suite's runtime for no added confidence.
+config :bcrypt_elixir, log_rounds: 12
+
 # Opt into the current (rather than legacy) Ash behaviours. These are the
 # defaults new Ash projects get; changing them later is a breaking change.
 config :ash,
@@ -81,7 +86,13 @@ config :yabet, Oban,
       Oban.Plugins.Cron,
       crontab: [
         {"15,35 * * * *", Yabet.Workers.UpdateCompetitionWorker},
-        {"0 0 * * *", Yabet.Workers.DaySummaryDispatchWorker}
+        {"0 0 * * *", Yabet.Workers.DaySummaryDispatchWorker},
+        # Snapshots only back the review page, not scoring, so half-hourly is
+        # plenty and it stays clear of the competition update above.
+        {"5,35 * * * *", Yabet.Workers.SyncAccountsDispatchWorker},
+        # Renames are rare, and this only looks at accounts WOM says have
+        # changed, so daily is enough. Runs after the nightly summary.
+        {"30 0 * * *", Yabet.Workers.SyncNameChangesWorker}
       ]
     }
   ]
@@ -90,7 +101,7 @@ config :yabet, Yabet.WOM,
   base_url: "https://api.wiseoldman.net/v2",
   # WOM asks that every consumer identifies itself; they use this to reach out
   # before rate limiting or banning a misbehaving client.
-  user_agent: "yabet (https://github.com/rumandcode/yet-another-bingo-event-tool)",
+  user_agent: "yabet (https://github.com/hyftar/yet-another-bingo-event-tool)",
   receive_timeout: :timer.seconds(15)
 
 # Configure Elixir's Logger

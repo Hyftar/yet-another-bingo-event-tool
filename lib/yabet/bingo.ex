@@ -1,39 +1,129 @@
 defmodule Yabet.Bingo do
   @moduledoc """
-  Events, boards, tiles, teams and drop submissions.
+  Events, teams and the participants entered into them.
 
-  This is the core domain: an *event* owns a board, a board is made of *tiles*,
-  *teams* race to complete them, and completion is evidenced by *submissions*
-  that players post in Discord.
+  Everything here is scoped to one event. What is not -- OSRS accounts, their
+  name history, their stat snapshots -- lives in `Yabet.Osrs`, because those
+  outlive any single bingo and are shared across all of them.
+
+  ## Registering
+
+  Two phases, deliberately, so no HTTP call happens inside a database
+  transaction:
+
+      {:ok, account} = Yabet.Osrs.register_from_wom("Zezima")
+      {:ok, _}       = Yabet.Bingo.register_account(participant.id, account.id)
+
+  `Yabet.Osrs.register_from_wom/1` refuses a name WOM has never heard of, which
+  is the "must be found on WOM" rule. `register_account/3` enforces the event's
+  `max_accounts_per_participant`.
 
   ## Skeleton
 
-  This domain has no resources yet. What goes here:
+  Still to come:
 
-  TODO: `Yabet.Bingo.Event` -- name, description, starts_at, ends_at, status
-    (`:draft | :open | :running | :finished`), the Discord guild it belongs to,
-    and the WOM competition/group it is tracked against. `Yabet.WOM` already
-    knows how to talk to Wise Old Man; the event resource is what gives those
-    calls something to hang off.
   TODO: `Yabet.Bingo.Board` and `Yabet.Bingo.Tile` -- the grid itself. A tile
     needs a requirement (drop name, metric threshold, or free-form), points, and
     a position on the board.
   TODO: `Yabet.Bingo.Submission` -- a screenshot URL plus the Discord message,
     channel and author it came from, the tile it claims, and a review state
     (`:pending | :approved | :rejected`) with the reviewing admin and a note.
-    This is what the review page in `YabetWeb.SubmissionReviewLive` lists.
-  TODO: migrate the existing Ecto schemas in `lib/yabet/schemas/` (`Team`,
-    `Player`, `Metric`) into Ash resources in this domain, or relate to them.
-    Doing it in one move avoids two sources of truth for what a team is.
-  TODO: add Ash policies. Read access is effectively public (the Discord bot
-    reads boards), writes are admin-only, and submission review is admin-only.
-  TODO: expose the actions the Discord bot needs (create submission, fetch board
-    state) as a code interface on this domain so the bot never builds changesets
-    by hand.
+    This is what the review page in `YabetWeb.SubmissionReviewLive` lists. It is
+    also what makes the temporal tables pay off: resolve the claimed RSN through
+    `Yabet.Osrs.resolve_name/3` and the submission time through
+    `Yabet.Osrs.snapshot_at/2`.
+  TODO: retire `Yabet.Schemas.Player`. It is superseded by `Participant` plus
+    `Yabet.Osrs.Account`, and only survives until the summary workers move over.
+  TODO: add Ash policies. Reads are effectively public (the Discord bot reads
+    boards), writes and submission review are admin-only.
   """
 
   use Ash.Domain
 
   resources do
+    resource Yabet.Bingo.Event do
+      define :create_event, action: :create
+      define :update_event, action: :update
+      define :get_event, action: :read, get_by: [:id]
+      define :list_events, action: :read
+      define :list_running_events, action: :running
+      define :list_active_events, action: :active
+    end
+
+    resource Yabet.Bingo.Team do
+      define :create_team, action: :create
+      define :update_team, action: :update
+      define :get_team, action: :read, get_by: [:id]
+      define :list_teams_for_event, action: :for_event, args: [:event_id]
+    end
+
+    resource Yabet.Bingo.Participant do
+      define :create_participant, action: :create
+      define :get_participant, action: :read, get_by: [:id]
+      define :list_participants_for_event, action: :for_event, args: [:event_id]
+      # `nil` rather than an error: the bot asks this on every command to decide
+      # whether the player has registered yet.
+      define :find_participant,
+        action: :by_discord_user,
+        args: [:event_id, :discord_user_id],
+        not_found_error?: false
+
+      define :assign_team, action: :assign_team, args: [:team_id]
+      define :withdraw_participant, action: :withdraw
+    end
+
+    resource Yabet.Bingo.ParticipantAccount do
+      define :list_accounts_for_participant, action: :for_participant, args: [:participant_id]
+      define :list_accounts_for_event, action: :for_event, args: [:event_id]
+    end
   end
+
+  @doc """
+  Registers an OSRS account for a participant.
+
+  Enforces the event's `max_accounts_per_participant` under a lock on the
+  participant row; see `Yabet.Bingo.Changes.EnforceAccountCap`.
+
+  Returns `{:error, %Ash.Error.Invalid{}}` when the cap is met, when the account
+  already plays for someone else in this event, or when the account is already
+  registered to this participant.
+  """
+  @spec register_account(Ash.UUID.t(), Ash.UUID.t(), keyword()) ::
+          {:ok, Yabet.Bingo.ParticipantAccount.t()} | {:error, term()}
+  def register_account(participant_id, osrs_account_id, opts \\ []) do
+    Yabet.Bingo.ParticipantAccount
+    |> Ash.Changeset.for_create(
+      :register,
+      %{participant_id: participant_id, osrs_account_id: osrs_account_id},
+      opts
+    )
+    |> Ash.create()
+  end
+
+  @doc """
+  Folds `source_ids` into `target_id`, so one human stops being several participants.
+
+  The legacy backfill creates a participant per OSRS account, because the old
+  `players` table had no way to say two rows were the same person. This is how an
+  admin puts them back together.
+
+  Moves every registration onto the target and deletes the sources, all in one
+  transaction.
+
+  Deliberately ignores `max_accounts_per_participant`: the result should be every
+  account the human actually owns, and the returned participant's
+  `account_count` is there for the caller to warn on.
+
+  ## Options
+
+    * `:team_id` - which team the merged participant lands on. Required when the
+      participants disagree, because guessing would silently move someone's
+      points to another team.
+
+  """
+  @spec merge_participants(Ash.UUID.t(), [Ash.UUID.t()], keyword()) ::
+          {:ok, Yabet.Bingo.Participant.t()} | {:error, term()}
+  defdelegate merge_participants(target_id, source_ids, opts \\ []),
+    to: Yabet.Bingo.MergeParticipants,
+    as: :run
 end

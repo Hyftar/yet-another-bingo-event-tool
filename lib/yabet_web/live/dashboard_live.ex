@@ -13,7 +13,7 @@ defmodule YabetWeb.DashboardLive do
 
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do
-    # TODO: replace with `Yabet.Bingo.list_events!(actor: socket.assigns.current_admin)`
+    # TODO: replace with `Yabet.Bingo.list_events!(actor: socket.assigns.current_user)`
     # and load the pending-submission count as an aggregate on the event resource
     # rather than counting in the view.
     events = PlaceholderData.events()
@@ -24,16 +24,16 @@ defmodule YabetWeb.DashboardLive do
     #
     #     if connected?(socket), do: Phoenix.PubSub.subscribe(Yabet.PubSub, "submissions")
 
-    {:ok,
-     socket
-     |> assign(:page_title, dgettext("dashboard", "Dashboard"))
-     |> assign(:events, events)}
+    socket
+    |> assign(:page_title, dgettext("dashboard", "Dashboard"))
+    |> assign(:events, events)
+    |> wrap(:ok)
   end
 
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
-    <Layouts.admin flash={@flash} current_admin={@current_admin} active={:dashboard}>
+    <Layouts.admin flash={@flash} current_user={@current_user} active={:dashboard}>
       <.header>
         {dgettext("dashboard", "Dashboard")}
         <:subtitle>

@@ -18,9 +18,11 @@ config :yabet, YabetWeb.Endpoint,
   secret_key_base: "8jWBgXsLwsLzWg5+0yrrJRs4tKKMcHaJVJBx5msbXIv8N4jQvmb7TUu3b54OJ/Br",
   server: false
 
-# Lets the admin-only pages render without a real login. See `YabetWeb.AdminAuth`.
-# TODO: drop this once admin sessions exist and log a real admin in from `ConnCase`.
-config :yabet, :placeholder_admin_auth, true
+config :yabet, token_signing_secret: "test_only_token_signing_secret"
+
+# The lowest cost bcrypt accepts. Auth tests hash and verify constantly, and at
+# the production work factor that alone would dominate the suite.
+config :bcrypt_elixir, log_rounds: 4
 
 # Jobs are never executed in tests; use Oban.Testing helpers to assert on them
 # or drain queues explicitly with Oban.drain_queue/2.

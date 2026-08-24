@@ -9,17 +9,19 @@
         {dgettext("landing", "Run your bingo entirely from Discord")}
       </h1>
       <p class="mt-6 text-lg leading-8 text-base-content/70 text-balance">
-        {dgettext(
-          "landing",
-          "YABET keeps the whole event where your clan already lives. Players sign up and submit their drops with a Discord command. Progress on skilling and boss tiles is pulled from Wise Old Man on its own. No spreadsheets, no forms, no accounts for players to create."
-        )}
+        {
+          dgettext(
+            "landing",
+            "YABET keeps the whole event where your clan already lives. Players sign up and submit their drops with a Discord command. Progress on skilling and boss tiles is pulled from Wise Old Man on its own. No spreadsheets, no forms, no accounts for players to create."
+          )
+        }
       </p>
       <div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <.link navigate={~p"/log-in"} class="btn btn-primary">
           {dgettext("landing", "Admin sign in")}
         </.link>
         <a
-          href="https://github.com/rumandcode/yet-another-bingo-event-tool"
+          href="https://github.com/hyftar/yet-another-bingo-event-tool"
           class="btn btn-ghost"
         >
           {dgettext("landing", "Read the source")}
@@ -111,7 +113,7 @@
             <p class="text-sm text-base-content/70">
               {dgettext(
                 "landing",
-                "Approve or reject from one queue. Tiles flip, points move, and the daily summary is posted back to the Discord channel."
+                "Approve or reject from one queue. Tiles are complete, points are awarded, and a daily summary is posted back to the Discord channel."
               )}
             </p>
           </div>
@@ -130,7 +132,7 @@
         <p class="mt-3 text-base-content/70">
           {dgettext(
             "landing",
-            "Every player-facing interaction is a Discord command, so a player's Discord account is their identity. There is nothing to sign up for, no password to forget, and no link to chase down mid-raid."
+            "Every player-facing interaction is a Discord command, so a player's Discord account is their identity. There is no sign-up required, no password to forget, and no link to chase down."
           )}
         </p>
         <ul class="mt-6 space-y-3 text-sm">
@@ -165,7 +167,7 @@
         <p class="mt-3 text-base-content/70">
           {dgettext(
             "landing",
-            "Tiles that are really just numbers going up do not need a screenshot at all. YABET creates a Wise Old Man competition for the event and polls it, so XP, kill counts and collection log slots take care of themselves."
+            "Tiles that are really just numbers going up do not need a screenshot at all. YABET creates a Wise Old Man competition for the event and polls it, so XP and kill counts tiles take care of themselves."
           )}
         </p>
         <ul class="mt-6 space-y-3 text-sm">
@@ -194,12 +196,4 @@
       </div>
     </div>
   </section>
-
-  <%!--
-  TODO: this landing page is copy only. Worth adding once the model exists:
-    - a screenshot or live preview of a real board
-    - the actual command names, read from the bot's registered commands
-    - a public standings page per event, linkable from Discord
-    - an "invite the bot to your server" flow with the right OAuth scopes
-  --%>
 </Layouts.app>

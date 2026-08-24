@@ -48,7 +48,7 @@ defmodule YabetWeb.Layouts do
         <ul class="flex items-center gap-2 px-1">
           <li>
             <a
-              href="https://github.com/rumandcode/yet-another-bingo-event-tool"
+              href="https://github.com/hyftar/yet-another-bingo-event-tool"
               class="btn btn-ghost btn-sm"
             >
               {dgettext("layout", "Source")}
@@ -84,20 +84,20 @@ defmodule YabetWeb.Layouts do
 
   ## Examples
 
-      <Layouts.admin flash={@flash} current_admin={@current_admin} active={:dashboard}>
+      <Layouts.admin flash={@flash} current_user={@current_user} active={:dashboard}>
         <h1>Content</h1>
       </Layouts.admin>
 
   """
   attr :flash, :map, required: true, doc: "the map of flash messages"
 
-  attr :current_admin, :map,
+  attr :current_user, :map,
     default: nil,
-    doc: "the signed-in admin; a placeholder map until `Yabet.Accounts` exists"
+    doc: "the signed-in admin, a `Yabet.Accounts.User`"
 
   attr :active, :atom,
     default: nil,
-    values: [nil, :dashboard, :submissions, :events],
+    values: [nil, :dashboard, :submissions, :events, :admins],
     doc: "which top-level nav entry to highlight"
 
   slot :inner_block, required: true
@@ -105,40 +105,44 @@ defmodule YabetWeb.Layouts do
   def admin(assigns) do
     ~H"""
     <header class="navbar bg-base-100 border-b border-base-200 px-4 sm:px-6 lg:px-8">
-      <div class="flex-1 items-center gap-6">
-        <.link navigate={~p"/app"} class="flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="28" alt="" />
-          <span class="text-sm font-semibold tracking-tight">YABET</span>
-        </.link>
-        <nav class="hidden sm:block">
-          <ul class="flex items-center gap-1">
-            <li>
-              <.link
-                navigate={~p"/app"}
-                class={["btn btn-ghost btn-sm", @active == :dashboard && "btn-active"]}
-              >
-                {dgettext("layout", "Dashboard")}
-              </.link>
-            </li>
-            <li>
-              <.link
-                navigate={~p"/app/submissions"}
-                class={["btn btn-ghost btn-sm", @active == :submissions && "btn-active"]}
-              >
-                {dgettext("layout", "Submissions")}
-              </.link>
-            </li>
-          </ul>
-        </nav>
-      </div>
+      <nav class="flex-1">
+        <ul class="flex items-center gap-2">
+          <.link navigate={~p"/app"} class="hidden sm:block mr-2">
+            <span class="text-sm font-semibold tracking-tight">YABET</span>
+          </.link>
+          <li>
+            <.link
+              navigate={~p"/app"}
+              class={["btn btn-ghost btn-sm", @active == :dashboard && "btn-active"]}
+            >
+              {dgettext("layout", "Dashboard")}
+            </.link>
+          </li>
+          <li>
+            <.link
+              navigate={~p"/app/submissions"}
+              class={["btn btn-ghost btn-sm", @active == :submissions && "btn-active"]}
+            >
+              {dgettext("layout", "Submissions")}
+            </.link>
+          </li>
+          <li>
+            <.link
+              navigate={~p"/app/admins"}
+              class={["btn btn-ghost btn-sm", @active == :admins && "btn-active"]}
+            >
+              {dgettext("layout", "Admins")}
+            </.link>
+          </li>
+        </ul>
+      </nav>
       <div class="flex-none">
         <ul class="flex items-center gap-2 px-1">
           <li><.theme_toggle /></li>
-          <li :if={@current_admin} class="hidden text-xs text-base-content/60 sm:block">
-            {@current_admin.email}
+          <li :if={@current_user} class="hidden text-xs text-base-content/60 sm:block">
+            {@current_user.username}
           </li>
           <li>
-            <%!-- TODO: point at the real sign-out route once sessions exist. --%>
             <.link href={~p"/log-out"} method="delete" class="btn btn-ghost btn-sm">
               {dgettext("layout", "Sign out")}
             </.link>
@@ -146,20 +150,6 @@ defmodule YabetWeb.Layouts do
         </ul>
       </div>
     </header>
-
-    <%!-- TODO: the placeholder auth banner goes away with `:placeholder_admin_auth`. --%>
-    <div
-      :if={Application.get_env(:yabet, :placeholder_admin_auth, false)}
-      class="alert alert-warning rounded-none justify-start"
-    >
-      <.icon name="hero-exclamation-triangle" class="size-5" />
-      <span class="text-sm">
-        {dgettext(
-          "layout",
-          "Placeholder authentication is enabled: these pages are not actually protected."
-        )}
-      </span>
-    </div>
 
     <main class="px-4 py-8 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-6xl space-y-8">

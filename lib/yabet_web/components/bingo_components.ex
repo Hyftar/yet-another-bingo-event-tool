@@ -26,7 +26,8 @@ defmodule YabetWeb.BingoComponents do
 
   def status_badge(assigns) do
     assigns =
-      assign(assigns,
+      assign(
+        assigns,
         label: status_label(assigns.status),
         badge_class: status_class(assigns.status)
       )

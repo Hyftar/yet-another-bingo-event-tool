@@ -8,10 +8,13 @@ defmodule Yabet.BingoTools.MetricSummarizer do
   can back every tile on the board.
   """
 
+  alias Yabet.Osrs.Username
   alias Yabet.Repo
   alias Yabet.Schemas.Team
   alias Yabet.WOM
   alias Yabet.WOM.Competitions
+
+  import Yabet.Utils.Wrap
 
   @top_earners 5
 
@@ -32,26 +35,31 @@ defmodule Yabet.BingoTools.MetricSummarizer do
   @spec summarize(Team.t(), atom() | String.t(), integer()) ::
           {:ok, String.t()} | {:error, term()}
   def summarize(team, metric, target) do
-    with {:ok, competition_id} <- WOM.competition_id(),
-         {:ok, details} <- Competitions.details(competition_id, metric: metric) do
-      team = Repo.preload(team, :players)
-      earners = earners(team, details)
+    details =
+      WOM.competition_id()
+      |> unwrap(:ok)
+      |> Competitions.details(metric: metric)
+      |> unwrap(:ok)
 
-      {:ok, render(metric, target, earners)}
-    end
+    team = Repo.preload(team, :players)
+
+    earners(team, details)
+    |> then(&render(metric, target, &1))
+    |> wrap(:ok)
   end
 
-  # WOM stores usernames lowercased and space separated, so both sides are
-  # normalized before matching rather than compared as typed.
+  # WOM stores usernames lowercased and space separated, so both sides go through
+  # `Yabet.Osrs.Username.normalize/1` before matching rather than being compared
+  # as typed.
   @spec earners(Team.t(), map()) :: [earner()]
   defp earners(team, details) do
     participations =
       details
       |> Map.get("participations", [])
-      |> Map.new(fn data -> {normalize(data["player"]["displayName"]), data} end)
+      |> Map.new(fn data -> {Username.normalize(data["player"]["displayName"]), data} end)
 
     Enum.map(team.players, fn player ->
-      case Map.fetch(participations, normalize(player.username)) do
+      case Map.fetch(participations, Username.normalize(player.username)) do
         {:ok, participation} ->
           %{
             name: participation["player"]["displayName"],
@@ -62,13 +70,6 @@ defmodule Yabet.BingoTools.MetricSummarizer do
           %{name: player.username, gained: 0}
       end
     end)
-  end
-
-  defp normalize(username) do
-    username
-    |> String.replace("_", " ")
-    |> String.trim()
-    |> String.downcase()
   end
 
   defp render(metric, target, earners) do

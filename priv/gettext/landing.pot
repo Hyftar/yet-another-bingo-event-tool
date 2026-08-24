@@ -36,11 +36,6 @@ msgstr ""
 msgid "An admin builds the board"
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:112
-#, elixir-autogen, elixir-format
-msgid "Approve or reject from one queue. Tiles flip, points move, and the daily summary is posted back to the Discord channel."
-msgstr ""
-
 #: lib/yabet_web/controllers/page_html/home.html.heex:58
 #, elixir-autogen, elixir-format
 msgid "Create the event here, lay out the tiles, set the points and the dates, and connect the Discord server it runs in."
@@ -54,11 +49,6 @@ msgstr ""
 #: lib/yabet_web/controllers/page_html/home.html.heex:91
 #, elixir-autogen, elixir-format
 msgid "Drops are submitted in Discord"
-msgstr ""
-
-#: lib/yabet_web/controllers/page_html/home.html.heex:131
-#, elixir-autogen, elixir-format
-msgid "Every player-facing interaction is a Discord command, so a player's Discord account is their identity. There is nothing to sign up for, no password to forget, and no link to chase down mid-raid."
 msgstr ""
 
 #: lib/yabet_web/controllers/page_html/home.html.heex:41
@@ -126,11 +116,6 @@ msgstr ""
 msgid "Standings and daily summaries posted back into the channel."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:166
-#, elixir-autogen, elixir-format
-msgid "Tiles that are really just numbers going up do not need a screenshot at all. YABET creates a Wise Old Man competition for the event and polls it, so XP, kill counts and collection log slots take care of themselves."
-msgstr ""
-
 #: lib/yabet_web/controllers/page_html/home.html.heex:163
 #, elixir-autogen, elixir-format
 msgid "Tracked automatically"
@@ -139,4 +124,19 @@ msgstr ""
 #: lib/yabet_web/controllers/page_html/home.html.heex:12
 #, elixir-autogen, elixir-format
 msgid "YABET keeps the whole event where your clan already lives. Players sign up and submit their drops with a Discord command. Progress on skilling and boss tiles is pulled from Wise Old Man on its own. No spreadsheets, no forms, no accounts for players to create."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:112
+#, elixir-autogen, elixir-format
+msgid "Approve or reject from one queue. Tiles are complete, points are awarded, and a daily summary is posted back to the Discord channel."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:131
+#, elixir-autogen, elixir-format
+msgid "Every player-facing interaction is a Discord command, so a player's Discord account is their identity. There is no sign-up required, no password to forget, and no link to chase down."
+msgstr ""
+
+#: lib/yabet_web/controllers/page_html/home.html.heex:166
+#, elixir-autogen, elixir-format
+msgid "Tiles that are really just numbers going up do not need a screenshot at all. YABET creates a Wise Old Man competition for the event and polls it, so XP and kill counts tiles take care of themselves."
 msgstr ""

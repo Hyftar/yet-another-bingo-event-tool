@@ -18,41 +18,43 @@ defmodule YabetWeb.EventLive.Show do
     # check. A 404 here should render the error page, not a flash.
     case PlaceholderData.event(id) do
       nil ->
-        {:ok,
-         socket
-         |> put_flash(:error, dgettext("events", "That event does not exist."))
-         |> push_navigate(to: ~p"/app")}
+        socket
+        |> put_flash(:error, dgettext("events", "That event does not exist."))
+        |> push_navigate(to: ~p"/app")
+        |> wrap(:ok)
 
       event ->
-        {:ok,
-         socket
-         |> assign(:page_title, event.name)
-         |> assign(:event, event)
-         |> assign(:tab, :board)}
+        socket
+        |> assign(:page_title, event.name)
+        |> assign(:event, event)
+        |> assign(:tab, :board)
+        |> wrap(:ok)
     end
   end
 
   @impl Phoenix.LiveView
   def handle_event("select-tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :tab, String.to_existing_atom(tab))}
+    socket
+    |> assign(tab: String.to_existing_atom(tab))
+    |> wrap(:noreply)
   end
 
   # TODO: each of these maps onto an Ash action on `Yabet.Bingo.Event`:
   # `open_registration`, `start`, `finish`. Guard them with a state machine so an
   # event cannot go from :draft straight to :finished.
   def handle_event("transition", %{"to" => _to}, socket) do
-    {:noreply,
-     put_flash(
-       socket,
-       :error,
-       dgettext("events", "Changing event status is not implemented yet.")
-     )}
+    socket
+    |> put_flash(
+      :error,
+      dgettext("events", "Changing event status is not implemented yet.")
+    )
+    |> wrap(:noreply)
   end
 
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
-    <Layouts.admin flash={@flash} current_admin={@current_admin} active={:events}>
+    <Layouts.admin flash={@flash} current_user={@current_user} active={:events}>
       <div class="space-y-2">
         <.link navigate={~p"/app"} class="inline-flex items-center gap-1 text-sm link link-hover">
           <.icon name="hero-arrow-left" class="size-4" /> {dgettext("events", "Dashboard")}

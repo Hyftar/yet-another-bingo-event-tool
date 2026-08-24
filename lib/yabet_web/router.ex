@@ -1,6 +1,8 @@
 defmodule YabetWeb.Router do
   use YabetWeb, :router
+  use AshAuthentication.Phoenix.Router
 
+  import Phoenix.LiveDashboard.Router
   import YabetWeb.AdminAuth
 
   pipeline :browser do
@@ -10,20 +12,31 @@ defmodule YabetWeb.Router do
     plug :put_root_layout, html: {YabetWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
-    plug :fetch_current_admin
+    # Verifies the session token and assigns `:current_user`, or leaves it nil.
+    plug :load_from_session
   end
 
   pipeline :api do
     plug :accepts, ["json"]
   end
 
-  # Public side: the landing page explaining how events work, plus sign-in.
+  # Public side: the landing page, signing in, and redeeming an invitation.
   scope "/", YabetWeb do
     pipe_through :browser
 
     get "/", PageController, :home
-    get "/log-in", SessionController, :new
     delete "/log-out", SessionController, :delete
+  end
+
+  # Reachable only while signed out. There is no register route: the app is
+  # invite-only, and `Yabet.Accounts.User` has no action that would serve one.
+  scope "/", YabetWeb do
+    pipe_through [:browser, :redirect_if_signed_in]
+
+    get "/log-in", SessionController, :new
+    post "/log-in", SessionController, :create
+    get "/invite/:token", InvitationController, :new
+    post "/invite/:token", InvitationController, :create
   end
 
   # Admin side. Everything here needs an account; there is no player-facing UI
@@ -31,11 +44,24 @@ defmodule YabetWeb.Router do
   scope "/app", YabetWeb do
     pipe_through [:browser, :require_admin]
 
-    live_session :admin, on_mount: [{YabetWeb.AdminAuth, :require_admin}] do
+    ash_authentication_live_session :admin,
+      on_mount: [{YabetWeb.AdminAuth, :require_admin}] do
       live "/", DashboardLive, :index
       live "/submissions", SubmissionReviewLive, :index
       live "/events/:id", EventLive.Show, :show
+      live "/admins", AdminLive, :index
     end
+
+    # `live_dashboard` opens a `live_session` of its own with a hardcoded `session`
+    # MFA, so the auth token cannot be threaded into it and there is no `on_mount`
+    # equivalent of `:require_admin` available here.
+    #
+    # The `:require_admin` plug above is what protects it, and that is enough for
+    # the initial mount: `live_session` hands out a server-signed session, and only
+    # a request that got through the pipeline ever receives one. What is missing is
+    # the re-check on reconnect, so an admin deleted mid-session keeps this page
+    # until they reload.
+    live_dashboard "/dashboard", metrics: YabetWeb.Telemetry
   end
 
   # TODO: the Discord bot needs an API surface here -- registering a player for an
@@ -45,17 +71,4 @@ defmodule YabetWeb.Router do
   #     scope "/api", YabetWeb.Api do
   #       pipe_through :api
   #     end
-
-  # Enable LiveDashboard in development
-  if Application.compile_env(:yabet, :dev_routes) do
-    # If you want to use the LiveDashboard in production, you should put
-    # it behind authentication and allow only admins to access it.
-    import Phoenix.LiveDashboard.Router
-
-    scope "/dev" do
-      pipe_through :browser
-
-      live_dashboard "/dashboard", metrics: YabetWeb.Telemetry
-    end
-  end
 end

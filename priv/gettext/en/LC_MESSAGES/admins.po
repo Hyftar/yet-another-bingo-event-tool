@@ -1,0 +1,140 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/yabet_web/live/admin_live.ex:134
+#, elixir-autogen, elixir-format
+msgid "A name, so you remember later"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:147
+#, elixir-autogen, elixir-format
+msgid "Accounts"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:19
+#: lib/yabet_web/live/admin_live.ex:94
+#, elixir-autogen, elixir-format
+msgid "Admins"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:41
+#, elixir-autogen, elixir-format
+msgid "Could not create an invitation."
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:60
+#, elixir-autogen, elixir-format
+msgid "Could not revoke that."
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:140
+#, elixir-autogen, elixir-format
+msgid "Create invitation"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:199
+#: lib/yabet_web/live/admin_live.ex:225
+#, elixir-autogen, elixir-format
+msgid "Delete my account"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:115
+#, elixir-autogen, elixir-format
+msgid "Done"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:96
+#, elixir-autogen, elixir-format
+msgid "Everyone who can sign in. Invite-only, so this list only grows by invitation."
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:182
+#, elixir-autogen, elixir-format
+msgid "Expires %{date}"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:56
+#, elixir-autogen, elixir-format
+msgid "Invitation revoked."
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:121
+#, elixir-autogen, elixir-format
+msgid "Invite an admin"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:160
+#, elixir-autogen, elixir-format
+msgid "Joined %{date}"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:234
+#, elixir-autogen, elixir-format
+msgid "Keep it"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:179
+#, elixir-autogen, elixir-format
+msgid "No note"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:169
+#, elixir-autogen, elixir-format
+msgid "Pending invitations"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:231
+#, elixir-autogen, elixir-format
+msgid "Really delete it?"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:191
+#, elixir-autogen, elixir-format
+msgid "Revoke"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:108
+#, elixir-autogen, elixir-format
+msgid "Send this link to the new admin. It is shown only once."
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:277
+#: lib/yabet_web/live/admin_live.ex:281
+#, elixir-autogen, elixir-format
+msgid "That did not work."
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:205
+#, elixir-autogen, elixir-format
+msgid "This removes your own account and signs you out. Events, teams and submissions are untouched. It cannot be undone, and only another admin can invite you back."
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:127
+#, elixir-autogen, elixir-format
+msgid "Who is it for? (optional)"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:237
+#, elixir-autogen, elixir-format
+msgid "Yes, delete it"
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:212
+#, elixir-autogen, elixir-format
+msgid "You are the only admin. Invite someone else first, or nobody would be able to sign in."
+msgstr ""
+
+#: lib/yabet_web/live/admin_live.ex:156
+#, elixir-autogen, elixir-format
+msgid "you"
+msgstr ""

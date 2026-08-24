@@ -89,6 +89,8 @@ defmodule YabetWeb do
       # Components specific to bingo events
       import YabetWeb.BingoComponents
 
+      unquote(utils())
+
       # Common modules used in templates
       alias Phoenix.LiveView.JS
       alias YabetWeb.Layouts
@@ -104,6 +106,13 @@ defmodule YabetWeb do
         endpoint: YabetWeb.Endpoint,
         router: YabetWeb.Router,
         statics: YabetWeb.static_paths()
+    end
+  end
+
+  def utils do
+    quote do
+      import Yabet.Utils.Wrap
+      import Yabet.Utils.Env
     end
   end
 

@@ -68,11 +68,17 @@ defmodule Yabet.MixProject do
        depth: 1},
 
       # Ash: the resource/domain layer the bingo model will be built on.
-      # TODO: add `:ash_authentication` and `:ash_authentication_phoenix` once the
-      # admin account resource exists; see `Yabet.Accounts` and `YabetWeb.AdminAuth`.
       {:ash, "~> 3.32"},
       {:ash_phoenix, "~> 2.3"},
       {:ash_postgres, "~> 2.12"},
+      # Admin accounts. Username and password only: the app sends no email, so
+      # there is no confirmation or password-reset strategy to configure.
+      {:ash_authentication, "~> 4.14"},
+      {:ash_authentication_phoenix, "~> 2.17"},
+      {:bcrypt_elixir, "~> 3.3"},
+      # Ash policies compile to a boolean formula and need a solver to decide
+      # them. A NIF, but the image already builds one for bcrypt.
+      {:picosat_elixir, "~> 0.2"},
       # `Spark.Formatter` (see .formatter.exs) needs sourceror to sort the DSL
       # sections of a resource; without it `mix format` raises.
       {:sourceror, "~> 1.7", only: [:dev, :test]},

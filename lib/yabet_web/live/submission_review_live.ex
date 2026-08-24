@@ -18,21 +18,25 @@ defmodule YabetWeb.SubmissionReviewLive do
     # the whole queue.
     submissions = PlaceholderData.pending_submissions()
 
-    {:ok,
-     socket
-     |> assign(:page_title, dgettext("submissions", "Submissions"))
-     |> assign(:submissions, submissions)
-     |> assign(:event_filter, "all")
-     |> assign(:selected, List.first(submissions))}
+    socket
+    |> assign(:page_title, dgettext("submissions", "Submissions"))
+    |> assign(:submissions, submissions)
+    |> assign(:event_filter, "all")
+    |> assign(:selected, List.first(submissions))
+    |> wrap(:ok)
   end
 
   @impl Phoenix.LiveView
   def handle_event("select", %{"id" => id}, socket) do
-    {:noreply, assign(socket, :selected, find(socket.assigns.submissions, id))}
+    socket
+    |> assign(:selected, find(socket.assigns.submissions, id))
+    |> wrap(:noreply)
   end
 
   def handle_event("filter", %{"event_id" => event_id}, socket) do
-    {:noreply, assign(socket, :event_filter, event_id)}
+    socket
+    |> assign(:event_filter, event_id)
+    |> wrap(:noreply)
   end
 
   # TODO: call `Yabet.Bingo.approve_submission/2` (an Ash update action with a
@@ -40,19 +44,21 @@ defmodule YabetWeb.SubmissionReviewLive do
   # counts and the event page follow along. Same for "reject", which also needs
   # a reason so the bot can tell the player why.
   def handle_event("approve", %{"id" => _id}, socket) do
-    {:noreply,
-     put_flash(socket, :error, dgettext("submissions", "Approving is not implemented yet."))}
+    socket
+    |> put_flash(:error, dgettext("submissions", "Approving is not implemented yet."))
+    |> wrap(:noreply)
   end
 
   def handle_event("reject", %{"id" => _id}, socket) do
-    {:noreply,
-     put_flash(socket, :error, dgettext("submissions", "Rejecting is not implemented yet."))}
+    socket
+    |> put_flash(:error, dgettext("submissions", "Rejecting is not implemented yet."))
+    |> wrap(:noreply)
   end
 
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
-    <Layouts.admin flash={@flash} current_admin={@current_admin} active={:submissions}>
+    <Layouts.admin flash={@flash} current_user={@current_user} active={:submissions}>
       <.header>
         {dgettext("submissions", "Review queue")}
         <:subtitle>
