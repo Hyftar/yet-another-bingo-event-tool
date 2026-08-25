@@ -208,11 +208,19 @@ defmodule YabetWeb.EventLive.Show do
         />
 
         <%!--
-        TODO: build this out:
+        TODO: build this out. The attributes already exist on `Yabet.Bingo.Event`
+        and the bot reads them; there is just no form yet:
           - name, description and dates, editable while the event is a draft
-          - the guild, submission channel and summary webhook
-          - which Discord roles count as organisers for this event
+          - `discord_guild_id`, which is how a slash command finds its event, and
+            `discord_channel_id`, where the registration announcement is posted
+          - `registration_closes_at` and `prize_pool`, both shown in that announcement
+          - the summary webhook, still per team on `Yabet.Bingo.Team`
+          - a button for the `:open_registration` action, which is what actually
+            posts the announcement
           - a destructive section: cancel the event, delete the board
+
+        Organiser permissions are deliberately not here: `Yabet.Discord.Permissions`
+        reads Manage Guild off the invoking member, so there is nothing to configure.
         --%>
       </div>
     </Layouts.admin>

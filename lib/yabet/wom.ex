@@ -25,7 +25,6 @@ defmodule Yabet.WOM do
   """
 
   import Yabet.Utils.Env
-  import Yabet.Utils.Wrap
 
   @competition_id_var "WOM_COMPETITION_ID"
   @verification_code_var "WOM_VERIFICATION_CODE"
@@ -35,15 +34,25 @@ defmodule Yabet.WOM do
   """
   @spec competition_id() :: {:ok, pos_integer()} | {:error, term()}
   def competition_id do
-    fetch_env(@competition_id_var)
-    |> unwrap(:ok)
-    |> Integer.parse()
-    |> then(
-      fn
-        {id, ""} -> {:ok, id}
-        value -> {:error, {:invalid_env, @competition_id_var, value}}
-      end
-    )
+    # `unwrap/2` cannot carry this one: it has no clause for `{:error, _}`, so a
+    # missing variable raised instead of coming back as an error, and whatever it
+    # returned went on to `Integer.parse/1` regardless. Short-circuiting on the
+    # first failure is exactly what `with` is for.
+    with {:ok, value} <- fetch_env(@competition_id_var) do
+      parse_competition_id(value)
+    end
+  end
+
+  defp parse_competition_id(value) do
+    case Integer.parse(value) do
+      {id, ""} ->
+        {:ok, id}
+
+      # `Integer.parse/1` answers a bare `:error`, which says nothing about what
+      # was wrong; the error names the value that was actually configured.
+      _not_an_integer ->
+        {:error, {:invalid_env, @competition_id_var, value}}
+    end
   end
 
   @doc """

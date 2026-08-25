@@ -97,6 +97,13 @@ config :yabet, Oban,
     }
   ]
 
+# The bot never joins a voice channel, so nostrum should not look for the
+# executables it would need to and warn about each one it cannot find.
+config :nostrum,
+  ffmpeg: nil,
+  youtubedl: nil,
+  streamlink: nil
+
 config :yabet, Yabet.WOM,
   base_url: "https://api.wiseoldman.net/v2",
   # WOM asks that every consumer identifies itself; they use this to reach out

@@ -41,6 +41,28 @@ defmodule Yabet.Bingo.Event do
     attribute :starts_at, :utc_datetime_usec, public?: true
     attribute :ends_at, :utc_datetime_usec, public?: true
 
+    attribute :registration_closes_at, :utc_datetime_usec do
+      description """
+      When `/register` stops being accepted. `nil` means registration stays open
+      for as long as the event's status says it is, which is the common case for
+      a bingo that lets people join late.
+      """
+
+      public? true
+    end
+
+    attribute :prize_pool, :integer do
+      constraints min: 0
+
+      description """
+      The pot, in gp. Stored as a plain integer so it sorts and compares; it is
+      `Yabet.Utils.Gp.format/1` that turns it into the "50M" the announcement
+      shows. OSRS wealth fits comfortably in a 64-bit integer.
+      """
+
+      public? true
+    end
+
     attribute :max_accounts_per_participant, :integer do
       default 1
       constraints min: 1
@@ -59,6 +81,17 @@ defmodule Yabet.Bingo.Event do
       constraints max_length: 32
 
       description "Discord snowflake of the server this event runs in. A string, because snowflakes are 64-bit."
+
+      public? true
+    end
+
+    attribute :discord_channel_id, :string do
+      constraints max_length: 32
+
+      description """
+      Where the bot announces that registration is open. A string for the same
+      reason `discord_guild_id` is: snowflakes are 64-bit.
+      """
 
       public? true
     end
@@ -99,8 +132,11 @@ defmodule Yabet.Bingo.Event do
       :status,
       :starts_at,
       :ends_at,
+      :registration_closes_at,
+      :prize_pool,
       :max_accounts_per_participant,
       :discord_guild_id,
+      :discord_channel_id,
       :wom_competition_id
     ]
 
@@ -117,12 +153,59 @@ defmodule Yabet.Bingo.Event do
       filter expr(status in [:open, :running])
       prepare build(sort: [starts_at: :asc])
     end
+
+    read :for_discord_guild do
+      description """
+      The live events running in one Discord server, which is all the bot knows
+      about the context a slash command arrived in.
+
+      Returns a list rather than a single event on purpose: a server running two
+      bingos at once is ambiguous, and the bot says so instead of guessing which
+      one a player meant. See `Yabet.Discord.EventLookup`.
+      """
+
+      argument :discord_guild_id, :string, allow_nil?: false
+
+      filter expr(discord_guild_id == ^arg(:discord_guild_id) and status in [:open, :running])
+      prepare build(sort: [starts_at: :asc])
+    end
+
+    update :open_registration do
+      description """
+      Marks the event open and announces it in its Discord channel.
+
+      The announcement is enqueued rather than sent inline: posting to Discord is
+      a network call, and an event that opened but failed to announce should be
+      retried, not rolled back.
+      """
+
+      accept []
+      require_atomic? false
+
+      change set_attribute(:status, :open)
+      change {Yabet.Bingo.Changes.AnnounceRegistration, []}
+    end
+  end
+
+  calculations do
+    calculate :registration_open?,
+              :boolean,
+              expr(
+                status == :open and
+                  (is_nil(registration_closes_at) or registration_closes_at > now())
+              ),
+              description: "Whether `/register` should still be accepted for this event."
   end
 
   validations do
     validate compare(:ends_at, greater_than: :starts_at) do
       where [present(:starts_at), present(:ends_at)]
       message "must be after the start"
+    end
+
+    validate compare(:registration_closes_at, less_than_or_equal_to: :ends_at) do
+      where [present(:registration_closes_at), present(:ends_at)]
+      message "must not be after the event ends"
     end
   end
 end

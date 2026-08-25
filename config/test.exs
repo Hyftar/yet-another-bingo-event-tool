@@ -32,6 +32,11 @@ config :yabet, Yabet.WOM,
   max_retries: 0,
   plug: {Req.Test, Yabet.WOM.Client}
 
+# No bot token is configured in test, so nostrum never starts and there is no
+# gateway. The stub answers for it and records what the bot tried to send, which
+# is what the command tests assert on.
+config :yabet, Yabet.Discord.Api, adapter: Yabet.Discord.Api.Stub
+
 # Keeps the day summary from ever posting to a real Discord webhook in tests.
 config :yabet, Yabet.Workers.DaySummaryWorker, plug: {Req.Test, Yabet.Workers.DaySummaryWorker}
 

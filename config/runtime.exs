@@ -37,6 +37,24 @@ end
 
 config :yabet, YabetWeb.Endpoint, http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
+# The Discord bot. Without a token nostrum is never started at all, which is
+# what makes a tokenless dev shell work; see `Yabet.Discord`.
+#
+# Never in test, whatever the shell or `.env` holds. A suite that connected would
+# be a live bot: it would overwrite the real server's slash commands on connect
+# and answer real players' interactions from a test run.
+#
+# `:guilds` is the only intent needed and is not privileged. It keeps the guild
+# and role cache current, which is how `Yabet.Discord.Permissions` decides who
+# counts as an organiser; interactions arrive regardless of intents.
+discord_token = if config_env() != :test, do: System.get_env("DISCORD_BOT_TOKEN")
+
+if discord_token do
+  config :nostrum,
+    token: discord_token,
+    gateway_intents: [:guilds]
+end
+
 # Optional: raises the WOM rate limit from 20 to 100 requests per 60 seconds.
 if api_key = System.get_env("WOM_API_KEY") do
   config :yabet, Yabet.WOM, api_key: api_key

@@ -48,6 +48,14 @@ defmodule Yabet.Bingo do
       define :list_events, action: :read
       define :list_running_events, action: :running
       define :list_active_events, action: :active
+
+      # The bot only ever knows which Discord server a command came from, so this
+      # is how an invocation finds its event. See `Yabet.Discord.EventLookup`.
+      define :list_events_for_discord_guild,
+        action: :for_discord_guild,
+        args: [:discord_guild_id]
+
+      define :open_registration, action: :open_registration
     end
 
     resource Yabet.Bingo.Team do
@@ -99,6 +107,29 @@ defmodule Yabet.Bingo do
     )
     |> Ash.create()
   end
+
+  @doc """
+  Registers an OSRS account for a Discord user, creating the participant if needed.
+
+  This is `/register`. See `Yabet.Bingo.Registration` for the rules and for why
+  the WOM lookup happens outside the transaction.
+  """
+  @spec register_participant(Yabet.Bingo.Event.t(), Yabet.Bingo.Registration.attrs(), keyword()) ::
+          {:ok, map()} | {:error, Yabet.Bingo.Registration.error()}
+  defdelegate register_participant(event, attrs, opts \\ []),
+    to: Yabet.Bingo.Registration,
+    as: :register
+
+  @doc """
+  Withdraws a Discord user from an event and releases the accounts they registered.
+
+  This is `/unregister`.
+  """
+  @spec unregister_participant(Yabet.Bingo.Event.t(), String.t(), keyword()) ::
+          {:ok, map()} | {:error, Yabet.Bingo.Registration.error()}
+  defdelegate unregister_participant(event, discord_user_id, opts \\ []),
+    to: Yabet.Bingo.Registration,
+    as: :unregister
 
   @doc """
   Folds `source_ids` into `target_id`, so one human stops being several participants.

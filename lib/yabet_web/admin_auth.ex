@@ -56,7 +56,8 @@ defmodule YabetWeb.AdminAuth do
   Otherwise the form offers to log you in as someone else while you are logged in,
   which is only ever a mistake.
   """
-  def redirect_if_signed_in(%{ assigns: %{ current_user: _user }} = conn, _opts) do
+  def redirect_if_signed_in(%{assigns: %{current_user: user}} = conn, _opts)
+      when not is_nil(user) do
     conn
     |> redirect(to: ~p"/app")
     |> halt()

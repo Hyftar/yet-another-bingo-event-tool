@@ -26,7 +26,7 @@ msgstr ""
 msgid "Create an event to open registration."
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:29
+#: lib/yabet_web/live/dashboard_live.ex:28
 #: lib/yabet_web/live/dashboard_live.ex:38
 #, elixir-autogen, elixir-format
 msgid "Dashboard"

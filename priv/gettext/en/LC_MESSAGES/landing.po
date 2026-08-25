@@ -11,57 +11,57 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:94
+#: lib/yabet_web/controllers/page_html/home.html.heex:96
 #, elixir-autogen, elixir-format
 msgid "A player posts the screenshot with a command, picks the tile it claims, and the submission lands in the review queue with the message it came from."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:190
+#: lib/yabet_web/controllers/page_html/home.html.heex:192
 #, elixir-autogen, elixir-format
 msgid "A summary of the day's progress delivered every night."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:19
+#: lib/yabet_web/controllers/page_html/home.html.heex:21
 #, elixir-autogen, elixir-format
 msgid "Admin sign in"
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:109
+#: lib/yabet_web/controllers/page_html/home.html.heex:111
 #, elixir-autogen, elixir-format
 msgid "Admins approve, boards update"
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:55
+#: lib/yabet_web/controllers/page_html/home.html.heex:57
 #, elixir-autogen, elixir-format
 msgid "An admin builds the board"
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:58
+#: lib/yabet_web/controllers/page_html/home.html.heex:60
 #, elixir-autogen, elixir-format
 msgid "Create the event here, lay out the tiles, set the points and the dates, and connect the Discord server it runs in."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:146
+#: lib/yabet_web/controllers/page_html/home.html.heex:148
 #, elixir-autogen, elixir-format
 msgid "Drop submissions as screenshots, attached to the tile they claim."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:91
+#: lib/yabet_web/controllers/page_html/home.html.heex:93
 #, elixir-autogen, elixir-format
 msgid "Drops are submitted in Discord"
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:41
+#: lib/yabet_web/controllers/page_html/home.html.heex:43
 #, elixir-autogen, elixir-format
 msgid "Four steps, and three of them happen without anyone leaving Discord."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:38
+#: lib/yabet_web/controllers/page_html/home.html.heex:40
 #, elixir-autogen, elixir-format
 msgid "How it works"
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:181
+#: lib/yabet_web/controllers/page_html/home.html.heex:183
 #, elixir-autogen, elixir-format
 msgid "Metric gains polled through the event and rolled up per team."
 msgstr ""
@@ -71,37 +71,37 @@ msgstr ""
 msgid "Old School RuneScape bingo events"
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:76
+#: lib/yabet_web/controllers/page_html/home.html.heex:78
 #, elixir-autogen, elixir-format
 msgid "One slash command with their RuneScape name puts a player on a team and enters them into the Wise Old Man competition for the event."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:128
+#: lib/yabet_web/controllers/page_html/home.html.heex:130
 #, elixir-autogen, elixir-format
 msgid "Only admins register"
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:29
+#: lib/yabet_web/controllers/page_html/home.html.heex:31
 #, elixir-autogen, elixir-format
 msgid "Only event organisers need an account."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:175
+#: lib/yabet_web/controllers/page_html/home.html.heex:177
 #, elixir-autogen, elixir-format
 msgid "Participants synced to the Wise Old Man competition."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:73
+#: lib/yabet_web/controllers/page_html/home.html.heex:75
 #, elixir-autogen, elixir-format
 msgid "Players register in Discord"
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:25
+#: lib/yabet_web/controllers/page_html/home.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Read the source"
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:140
+#: lib/yabet_web/controllers/page_html/home.html.heex:142
 #, elixir-autogen, elixir-format
 msgid "Registration and team assignment through a slash command."
 msgstr ""
@@ -111,32 +111,32 @@ msgstr ""
 msgid "Run your bingo entirely from Discord"
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:155
+#: lib/yabet_web/controllers/page_html/home.html.heex:157
 #, elixir-autogen, elixir-format
 msgid "Standings and daily summaries posted back into the channel."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:163
+#: lib/yabet_web/controllers/page_html/home.html.heex:165
 #, elixir-autogen, elixir-format
 msgid "Tracked automatically"
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:12
+#: lib/yabet_web/controllers/page_html/home.html.heex:13
 #, elixir-autogen, elixir-format
 msgid "YABET keeps the whole event where your clan already lives. Players sign up and submit their drops with a Discord command. Progress on skilling and boss tiles is pulled from Wise Old Man on its own. No spreadsheets, no forms, no accounts for players to create."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:112
+#: lib/yabet_web/controllers/page_html/home.html.heex:114
 #, elixir-autogen, elixir-format
 msgid "Approve or reject from one queue. Tiles are complete, points are awarded, and a daily summary is posted back to the Discord channel."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:131
+#: lib/yabet_web/controllers/page_html/home.html.heex:133
 #, elixir-autogen, elixir-format
 msgid "Every player-facing interaction is a Discord command, so a player's Discord account is their identity. There is no sign-up required, no password to forget, and no link to chase down."
 msgstr ""
 
-#: lib/yabet_web/controllers/page_html/home.html.heex:166
+#: lib/yabet_web/controllers/page_html/home.html.heex:168
 #, elixir-autogen, elixir-format
 msgid "Tiles that are really just numbers going up do not need a screenshot at all. YABET creates a Wise Old Man competition for the event and polls it, so XP and kill counts tiles take care of themselves."
 msgstr ""

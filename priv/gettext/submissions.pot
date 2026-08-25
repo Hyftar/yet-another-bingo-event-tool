@@ -11,77 +11,77 @@
 msgid ""
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:66
+#: lib/yabet_web/live/submission_review_live.ex:72
 #, elixir-autogen, elixir-format
 msgid "All events"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:167
+#: lib/yabet_web/live/submission_review_live.ex:173
 #, elixir-autogen, elixir-format
 msgid "Approve"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:44
+#: lib/yabet_web/live/submission_review_live.ex:48
 #, elixir-autogen, elixir-format
 msgid "Approving is not implemented yet."
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:59
+#: lib/yabet_web/live/submission_review_live.ex:65
 #, elixir-autogen, elixir-format
 msgid "Drop submissions posted in Discord, oldest first."
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:81
+#: lib/yabet_web/live/submission_review_live.ex:87
 #, elixir-autogen, elixir-format
 msgid "New submissions show up here as soon as a player posts one in Discord."
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:155
+#: lib/yabet_web/live/submission_review_live.ex:161
 #, elixir-autogen, elixir-format
 msgid "Open the Discord message"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:130
+#: lib/yabet_web/live/submission_review_live.ex:136
 #, elixir-autogen, elixir-format
 msgid "Pending"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:78
+#: lib/yabet_web/live/submission_review_live.ex:84
 #, elixir-autogen, elixir-format
 msgid "Queue is empty"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:164
+#: lib/yabet_web/live/submission_review_live.ex:170
 #, elixir-autogen, elixir-format
 msgid "Reject"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:49
+#: lib/yabet_web/live/submission_review_live.ex:54
 #, elixir-autogen, elixir-format
 msgid "Rejecting is not implemented yet."
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:57
+#: lib/yabet_web/live/submission_review_live.ex:63
 #, elixir-autogen, elixir-format
 msgid "Review queue"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:142
+#: lib/yabet_web/live/submission_review_live.ex:148
 #, elixir-autogen, elixir-format
 msgid "Screenshot goes here"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:153
+#: lib/yabet_web/live/submission_review_live.ex:159
 #, elixir-autogen, elixir-format
 msgid "Source"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:23
+#: lib/yabet_web/live/submission_review_live.ex:22
 #, elixir-autogen, elixir-format
 msgid "Submissions"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:150
+#: lib/yabet_web/live/submission_review_live.ex:156
 #, elixir-autogen, elixir-format
 msgid "Submitted"
 msgstr ""

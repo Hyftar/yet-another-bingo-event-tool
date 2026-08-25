@@ -63,12 +63,4 @@ defmodule YabetWeb.Router do
     # until they reload.
     live_dashboard "/dashboard", metrics: YabetWeb.Telemetry
   end
-
-  # TODO: the Discord bot needs an API surface here -- registering a player for an
-  # event, posting a submission, reading board state. Authenticate it with a
-  # shared token or a machine account rather than the browser session pipeline.
-  #
-  #     scope "/api", YabetWeb.Api do
-  #       pipe_through :api
-  #     end
 end
