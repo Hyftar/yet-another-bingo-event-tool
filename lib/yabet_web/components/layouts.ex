@@ -8,6 +8,10 @@ defmodule YabetWeb.Layouts do
     * `admin/1` -- the signed-in shell, used by every LiveView behind
       `YabetWeb.AdminAuth`.
 
+  Both are built on daisyUI's `navbar` with the `navbar-start` /
+  `navbar-center` / `navbar-end` parts, which is what keeps them from
+  overflowing on a phone: the admin nav lives in a dropdown at every
+  breakpoint rather than as a row of buttons that runs out of room.
   """
   use YabetWeb, :html
 
@@ -37,30 +41,17 @@ defmodule YabetWeb.Layouts do
 
   def app(assigns) do
     ~H"""
-    <header class="navbar bg-base-100 border-b border-base-200 px-4 sm:px-6 lg:px-8">
-      <div class="flex-1">
+    <header class="navbar border-b border-base-200 bg-base-100 px-4 sm:px-6 lg:px-8">
+      <div class="navbar-start">
         <.link navigate={~p"/"} class="flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="32" alt="" />
+          <img src={~p"/images/logo.svg"} width="32" height="22" alt="" />
           <span class="text-base font-semibold tracking-tight">YABET</span>
         </.link>
       </div>
-      <div class="flex-none">
-        <ul class="flex items-center gap-2 px-1">
-          <li>
-            <a
-              href="https://github.com/hyftar/yet-another-bingo-event-tool"
-              class="btn btn-ghost btn-sm"
-            >
-              {dgettext("layout", "Source")}
-            </a>
-          </li>
-          <li><.theme_toggle /></li>
-          <li>
-            <.link navigate={~p"/log-in"} class="btn btn-primary btn-sm">
-              {dgettext("layout", "Admin sign in")}
-            </.link>
-          </li>
-        </ul>
+      <div class="navbar-end">
+        <.link navigate={~p"/log-in"} class="btn btn-primary btn-sm">
+          {dgettext("layout", "Admin sign in")}
+        </.link>
       </div>
     </header>
 
@@ -68,10 +59,23 @@ defmodule YabetWeb.Layouts do
       {render_slot(@inner_block)}
     </main>
 
+    <%!-- The source link and the theme toggle sit here rather than in the
+    navbar, which the design keeps down to the logo and the sign-in button. --%>
     <footer class="border-t border-base-200 px-4 py-8 text-sm text-base-content/60 sm:px-6 lg:px-8">
-      <div class="mx-auto flex max-w-5xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <span>{dgettext("layout", "YABET - Yet Another Bingo Event Tool")}</span>
-        <span>{dgettext("layout", "Progress tracking powered by Wise Old Man")}</span>
+      <div class="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-col gap-1">
+          <span>{dgettext("layout", "YABET - Yet Another Bingo Event Tool")}</span>
+          <span>{dgettext("layout", "Progress tracking powered by Wise Old Man")}</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <a
+            href="https://github.com/hyftar/yet-another-bingo-event-tool"
+            class="link link-hover"
+          >
+            {dgettext("layout", "Source")}
+          </a>
+          <.theme_toggle />
+        </div>
       </div>
     </footer>
 
@@ -104,50 +108,74 @@ defmodule YabetWeb.Layouts do
 
   def admin(assigns) do
     ~H"""
-    <header class="navbar bg-base-100 border-b border-base-200 px-4 sm:px-6 lg:px-8">
-      <nav class="flex-1">
-        <ul class="flex items-center gap-2">
-          <.link navigate={~p"/app"} class="hidden sm:block mr-2">
-            <span class="text-sm font-semibold tracking-tight">YABET</span>
-          </.link>
-          <li>
-            <.link
-              navigate={~p"/app"}
-              class={["btn btn-ghost btn-sm", @active == :dashboard && "btn-active"]}
-            >
-              {dgettext("layout", "Dashboard")}
-            </.link>
-          </li>
-          <li>
-            <.link
-              navigate={~p"/app/submissions"}
-              class={["btn btn-ghost btn-sm", @active == :submissions && "btn-active"]}
-            >
-              {dgettext("layout", "Submissions")}
-            </.link>
-          </li>
-          <li>
-            <.link
-              navigate={~p"/app/admins"}
-              class={["btn btn-ghost btn-sm", @active == :admins && "btn-active"]}
-            >
-              {dgettext("layout", "Admins")}
-            </.link>
-          </li>
-        </ul>
-      </nav>
-      <div class="flex-none">
-        <ul class="flex items-center gap-2 px-1">
-          <li><.theme_toggle /></li>
-          <li :if={@current_user} class="hidden text-xs text-base-content/60 sm:block">
-            {@current_user.username}
-          </li>
-          <li>
-            <.link href={~p"/log-out"} method="delete" class="btn btn-ghost btn-sm">
-              {dgettext("layout", "Sign out")}
-            </.link>
-          </li>
-        </ul>
+    <header class="navbar border-b border-base-200 bg-base-100 px-2 sm:px-4 lg:px-6">
+      <div class="navbar-start">
+        <div class="dropdown">
+          <div
+            tabindex="0"
+            role="button"
+            class="btn btn-ghost btn-circle"
+            aria-label={dgettext("layout", "Open navigation")}
+          >
+            <.icon name="hero-bars-3" class="size-5" />
+          </div>
+          <div
+            tabindex="-1"
+            class="dropdown-content z-10 mt-3 w-60 rounded-box border border-base-200 bg-base-100 p-2 shadow-lg"
+          >
+            <ul class="menu menu-sm w-full gap-1 p-0">
+              <li :if={@current_user} class="menu-title truncate">
+                {@current_user.username}
+              </li>
+              <li>
+                <.link navigate={~p"/app"} class={[@active == :dashboard && "menu-active"]}>
+                  <.icon name="hero-home" class="size-4" />
+                  {dgettext("layout", "Dashboard")}
+                </.link>
+              </li>
+              <li>
+                <.link
+                  navigate={~p"/app/submissions"}
+                  class={[@active == :submissions && "menu-active"]}
+                >
+                  <.icon name="hero-inbox-stack" class="size-4" />
+                  {dgettext("layout", "Submissions")}
+                </.link>
+              </li>
+              <li>
+                <.link navigate={~p"/app/admins"} class={[@active == :admins && "menu-active"]}>
+                  <.icon name="hero-user-group" class="size-4" />
+                  {dgettext("layout", "Admins")}
+                </.link>
+              </li>
+            </ul>
+
+            <div class="mt-2 flex items-center justify-between gap-2 border-t border-base-200 px-3 pt-3 pb-1">
+              <span class="text-xs text-base-content/60">{dgettext("layout", "Theme")}</span>
+              <.theme_toggle />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="navbar-center">
+        <.link navigate={~p"/app"} class="btn btn-ghost gap-2 px-2">
+          <img src={~p"/images/logo.svg"} width="28" height="19" alt="" />
+          <span class="text-base font-semibold tracking-tight">YABET</span>
+        </.link>
+      </div>
+
+      <div class="navbar-end gap-1">
+        <.notifications_menu />
+        <.link
+          href={~p"/log-out"}
+          method="delete"
+          class="btn btn-ghost btn-sm"
+          aria-label={dgettext("layout", "Sign out")}
+        >
+          <.icon name="hero-arrow-right-start-on-rectangle" class="size-4" />
+          <span class="hidden sm:inline">{dgettext("layout", "Sign out")}</span>
+        </.link>
       </div>
     </header>
 
@@ -158,6 +186,40 @@ defmodule YabetWeb.Layouts do
     </main>
 
     <.flash_group flash={@flash} />
+    """
+  end
+
+  # The bell in the admin navbar. There is nothing to notify about yet, so it
+  # only ever shows its empty state and carries no unread indicator: a badge
+  # with no way to clear it would be worse than no badge.
+  #
+  # TODO: subscribe the layout's LiveView to the `"submissions"` PubSub topic
+  # `Yabet.Bingo` will broadcast on, pass the pending submissions down here as
+  # an attr, and add `<span class="badge badge-xs badge-primary indicator-item">`
+  # inside the `indicator` when the count is above zero.
+  defp notifications_menu(assigns) do
+    ~H"""
+    <div class="dropdown dropdown-end">
+      <div
+        tabindex="0"
+        role="button"
+        class="btn btn-ghost btn-circle"
+        aria-label={dgettext("layout", "Notifications")}
+      >
+        <div class="indicator">
+          <.icon name="hero-bell" class="size-5" />
+        </div>
+      </div>
+      <div
+        tabindex="-1"
+        class="dropdown-content z-10 mt-3 w-72 rounded-box border border-base-200 bg-base-100 p-4 shadow-lg"
+      >
+        <p class="text-sm font-medium">{dgettext("layout", "Notifications")}</p>
+        <p class="mt-1 text-xs text-base-content/60">
+          {dgettext("layout", "Nothing needs your attention right now.")}
+        </p>
+      </div>
+    </div>
     """
   end
 

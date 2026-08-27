@@ -1,13 +1,16 @@
 <Layouts.app flash={@flash}>
   <%!-- Hero --%>
-  <section class="px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+  <section class="px-4 py-8 sm:px-6 sm:py-16 lg:px-8">
     <div class="mx-auto max-w-3xl text-center">
+      <h1 class="text-5xl italic ">
+        {dgettext("landing", "Yet Another Bingo Event Tool")}
+      </h1>
       <p class="text-sm font-semibold uppercase tracking-widest text-primary">
         {dgettext("landing", "Old School RuneScape bingo events")}
       </p>
-      <h1 class="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+      <h2 class="mt-4 text-3xl font-semibold tracking-tight text-balance">
         {dgettext("landing", "Run your bingo entirely from Discord")}
-      </h1>
+      </h2>
       <p class="mt-6 text-lg leading-8 text-base-content/70 text-balance">
         {dgettext(
           "landing",
