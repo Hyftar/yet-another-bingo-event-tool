@@ -112,13 +112,20 @@ if config_env() == :prod do
 
   config :yabet, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
+  url_scheme = System.get_env("PHX_SCHEME") || "https"
+
+  url_port =
+    String.to_integer(
+      System.get_env("PHX_PORT") || if(url_scheme == "https", do: "443", else: "80")
+    )
+
   config :yabet, YabetWeb.Endpoint,
-    # TODO: point PHX_HOST at the real domain; it is what URLs in emails, Discord
-    # messages and redirects are built from.
-    url: [host: System.get_env("PHX_HOST") || "example.com", port: 443, scheme: "https"],
+    url: [
+      host: System.get_env("PHX_HOST") || "example.com",
+      port: url_port,
+      scheme: url_scheme
+    ],
     http: [
-      # Enable IPv6 and bind on all interfaces.
-      # Set it to {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
       ip: {0, 0, 0, 0, 0, 0, 0, 0}
     ],
     secret_key_base: secret_key_base

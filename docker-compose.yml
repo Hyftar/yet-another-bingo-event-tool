@@ -19,9 +19,9 @@ services:
       # admin out, so treat it like SECRET_KEY_BASE.
       TOKEN_SIGNING_SECRET: ${TOKEN_SIGNING_SECRET:?set TOKEN_SIGNING_SECRET in .env}
       PORT: 4000
-      # TODO: set PHX_HOST to the real domain. It is what absolute URLs are built
-      # from, so links posted to Discord point at "example.com" until it is set.
       PHX_HOST: ${PHX_HOST:-localhost}
+      PHX_SCHEME: ${PHX_SCHEME:-http}
+      PHX_PORT: ${PHX_PORT:-4000}
     depends_on:
       - db
     env_file: .env
