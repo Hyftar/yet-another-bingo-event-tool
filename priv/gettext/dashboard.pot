@@ -21,7 +21,7 @@ msgstr ""
 msgid "Awaiting review"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:144
+#: lib/yabet_web/live/dashboard_live.ex:147
 #, elixir-autogen, elixir-format
 msgid "Create an event to open registration."
 msgstr ""
@@ -37,12 +37,12 @@ msgstr ""
 msgid "Events you are running, and what needs a decision."
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:100
+#: lib/yabet_web/live/dashboard_live.ex:101
 #, elixir-autogen, elixir-format
 msgid "Every submission has been reviewed."
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:150
+#: lib/yabet_web/live/dashboard_live.ex:153
 #, elixir-autogen, elixir-format
 msgid "Finished"
 msgstr ""
@@ -62,7 +62,7 @@ msgstr ""
 msgid "New event"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:119
+#: lib/yabet_web/live/dashboard_live.ex:121
 #, elixir-autogen, elixir-format
 msgid "No event is running"
 msgstr ""
@@ -72,12 +72,12 @@ msgstr ""
 msgid "Not started yet"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:141
+#: lib/yabet_web/live/dashboard_live.ex:144
 #, elixir-autogen, elixir-format
 msgid "Nothing scheduled"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:97
+#: lib/yabet_web/live/dashboard_live.ex:98
 #, elixir-autogen, elixir-format
 msgid "Nothing waiting"
 msgstr ""
@@ -92,7 +92,7 @@ msgstr ""
 msgid "Open review queue"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:106
+#: lib/yabet_web/live/dashboard_live.ex:107
 #, elixir-autogen, elixir-format
 msgid "Running"
 msgstr ""
@@ -102,12 +102,12 @@ msgstr ""
 msgid "Running events"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:122
+#: lib/yabet_web/live/dashboard_live.ex:124
 #, elixir-autogen, elixir-format
 msgid "Start one from an event that is open for registration."
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:128
+#: lib/yabet_web/live/dashboard_live.ex:130
 #, elixir-autogen, elixir-format
 msgid "Upcoming"
 msgstr ""

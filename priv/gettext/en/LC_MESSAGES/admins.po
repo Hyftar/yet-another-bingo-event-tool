@@ -42,8 +42,8 @@ msgstr ""
 msgid "Create invitation"
 msgstr ""
 
-#: lib/yabet_web/live/admin_live.ex:199
-#: lib/yabet_web/live/admin_live.ex:225
+#: lib/yabet_web/live/admin_live.ex:203
+#: lib/yabet_web/live/admin_live.ex:229
 #, elixir-autogen, elixir-format
 msgid "Delete my account"
 msgstr ""
@@ -58,7 +58,7 @@ msgstr ""
 msgid "Everyone who can sign in. Invite-only, so this list only grows by invitation."
 msgstr ""
 
-#: lib/yabet_web/live/admin_live.ex:182
+#: lib/yabet_web/live/admin_live.ex:184
 #, elixir-autogen, elixir-format
 msgid "Expires %{date}"
 msgstr ""
@@ -78,27 +78,27 @@ msgstr ""
 msgid "Joined %{date}"
 msgstr ""
 
-#: lib/yabet_web/live/admin_live.ex:234
+#: lib/yabet_web/live/admin_live.ex:238
 #, elixir-autogen, elixir-format
 msgid "Keep it"
 msgstr ""
 
-#: lib/yabet_web/live/admin_live.ex:179
+#: lib/yabet_web/live/admin_live.ex:181
 #, elixir-autogen, elixir-format
 msgid "No note"
 msgstr ""
 
-#: lib/yabet_web/live/admin_live.ex:169
+#: lib/yabet_web/live/admin_live.ex:171
 #, elixir-autogen, elixir-format
 msgid "Pending invitations"
 msgstr ""
 
-#: lib/yabet_web/live/admin_live.ex:231
+#: lib/yabet_web/live/admin_live.ex:235
 #, elixir-autogen, elixir-format
 msgid "Really delete it?"
 msgstr ""
 
-#: lib/yabet_web/live/admin_live.ex:191
+#: lib/yabet_web/live/admin_live.ex:195
 #, elixir-autogen, elixir-format
 msgid "Revoke"
 msgstr ""
@@ -108,13 +108,13 @@ msgstr ""
 msgid "Send this link to the new admin. It is shown only once."
 msgstr ""
 
-#: lib/yabet_web/live/admin_live.ex:277
 #: lib/yabet_web/live/admin_live.ex:281
+#: lib/yabet_web/live/admin_live.ex:285
 #, elixir-autogen, elixir-format
 msgid "That did not work."
 msgstr ""
 
-#: lib/yabet_web/live/admin_live.ex:205
+#: lib/yabet_web/live/admin_live.ex:209
 #, elixir-autogen, elixir-format
 msgid "This removes your own account and signs you out. Events, teams and submissions are untouched. It cannot be undone, and only another admin can invite you back."
 msgstr ""
@@ -124,12 +124,12 @@ msgstr ""
 msgid "Who is it for? (optional)"
 msgstr ""
 
-#: lib/yabet_web/live/admin_live.ex:237
+#: lib/yabet_web/live/admin_live.ex:241
 #, elixir-autogen, elixir-format
 msgid "Yes, delete it"
 msgstr ""
 
-#: lib/yabet_web/live/admin_live.ex:212
+#: lib/yabet_web/live/admin_live.ex:216
 #, elixir-autogen, elixir-format
 msgid "You are the only admin. Invite someone else first, or nobody would be able to sign in."
 msgstr ""

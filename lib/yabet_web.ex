@@ -86,8 +86,14 @@ defmodule YabetWeb do
       import Phoenix.HTML
       # Core UI components
       import YabetWeb.CoreComponents
-      # Components specific to bingo events
-      import YabetWeb.BingoComponents
+      # Components specific to bingo events, a module each
+      import YabetWeb.BingoComponents.EmptyState
+      import YabetWeb.BingoComponents.EventCard
+      import YabetWeb.BingoComponents.NotBuiltYet
+      import YabetWeb.BingoComponents.StatusBadge
+      import YabetWeb.BingoComponents.SummaryTile
+      # Display formatting for bingo values
+      import YabetWeb.BingoFormat
 
       unquote(utils())
 

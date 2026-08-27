@@ -174,7 +174,7 @@ defmodule YabetWeb.EventLive.Show do
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
-    <Layouts.admin flash={@flash} current_user={@current_user} active={:events}>
+    <Layouts.Admin.shell flash={@flash} current_user={@current_user} active={:events}>
       <div class="space-y-2">
         <.link navigate={~p"/app"} class="inline-flex items-center gap-1 text-sm link link-hover">
           <.icon name="hero-arrow-left" class="size-4" /> {dgettext("events", "Dashboard")}
@@ -186,7 +186,7 @@ defmodule YabetWeb.EventLive.Show do
             <.status_badge status={@event.status} />
           </span>
           <:subtitle>
-            {format_range(@event.starts_at, @event.ends_at)}
+            {format_range(@event.starts_at, @event.ends_at, @timezone)}
           </:subtitle>
           <:actions>
             <.button
@@ -410,7 +410,7 @@ defmodule YabetWeb.EventLive.Show do
         reads Manage Guild off the invoking member, so there is nothing to configure.
         --%>
       </div>
-    </Layouts.admin>
+    </Layouts.Admin.shell>
     """
   end
 

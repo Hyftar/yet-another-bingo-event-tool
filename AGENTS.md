@@ -23,8 +23,14 @@ This is a web application written using the Phoenix web framework, backed by Ash
 - **The optional "someone else" argument on `/register` and `/unregister` is gated on Discord's Manage Guild permission** (`Yabet.Discord.Permissions`), and fails closed: an uncached guild or a DM means no. It also decides `force:`, which is what lets an organiser act after registration has closed
 - Bot copy goes through `dgettext("discord", ...)` like everything else. The locale comes from the interaction (`Yabet.Discord.Locale`), which is the only locale signal a player has. Command *descriptions* are registered once, so they carry `description_localizations` instead
 - Background work is Oban (`lib/yabet/workers/`); Wise Old Man access goes through `Yabet.WOM`
+- **Everything is stored in UTC, and rendered through `YabetWeb.BingoFormat`.** Never reach for `Calendar.strftime/2`: it hardcodes English month names and a fixed word order, so anything it formats stays English in French. `format_datetime/2` and `format_range/3` use CLDR *skeletons* (`:MMMdHm`, `:MMMd`, `:yMMMd`) through `Yabet.Cldr`, which is what lets the locale pick the order -- `Aug 18, 18:00` against `18 aout, 18:00`. A literal CLDR pattern would keep English order and is the same bug
+- **Timezone conversion goes through `Yabet.Timezone`** (Timex plus `:tzdata`), never inline. Zone names arrive from browsers and forms, so they are untrusted: `known?/1` or the `{:error, :unknown_time_zone}` decides, and `to_utc/2` refuses an hour DST skipped rather than inventing one. `:tzdata`'s runtime autoupdate is disabled (see `config/config.exs`), so IANA updates come with `mix deps.update tzdata`
+- **The timezone an admin page renders in comes from the browser**: a colocated hook in `YabetWeb.Layouts.Admin` pushes `Intl.DateTimeFormat().resolvedOptions().timeZone`, and `YabetWeb.BrowserTimezone` (an `on_mount` on the admin `live_session`) validates it and assigns `@timezone`. Pass that to every date call in an admin template. The first static render is always UTC, because no JS has run yet
+- `:gettext` carries `override: true` for Timex, which still requires `~> 0.26`. Timex is already on the modern `use Gettext, backend:` API, so 1.0 works; only its version requirement is stale
 - Try to keep modules small and focused on a single responsibility. Avoid monolithic modules that do too much.
 - Avoid adding utility functions to modules; create new modules to encapsulate the utility logic.
+- **No `.html.heex` files: every template is a `~H` sigil in its module**, including the root layout (`YabetWeb.Layouts.root/1`) and the controller pages (`YabetWeb.PageHTML.home/1` and friends). Nothing calls `embed_templates/1`. A `~H` sigil is uppercase, so `#{}` and `\` reach HEEx untouched and `~p"/invite/#{@token}"` still works; the only sequence that cannot appear in one is a literal `"""`
+- **One shared component per file**, under `lib/yabet_web/components/bingo_components/`, in a module named after it (`YabetWeb.BingoComponents.EventCard` holds `event_card/1`). Every one of them is imported in `yabet_web.ex`'s `html_helpers`, so templates still call `<.event_card />`; add the import when you add a component. `core_components.ex` is the generated Phoenix module and stays as it is. Display formatting (`format_datetime/1`, `format_range/2`, `tile_progress/2`) lives in `YabetWeb.BingoFormat`, not on a component module
 
 ## Phoenix guidelines
 
@@ -33,12 +39,12 @@ This is a web application written using the Phoenix web framework, backed by Ash
 
 ### Phoenix v1.8 guidelines
 
-- **Always** begin your LiveView templates with a layout wrapper around all inner content. In this project that is `<Layouts.admin flash={@flash} current_admin={@current_admin} ...>` for anything under `/app`, and `<Layouts.app flash={@flash}>` for public pages
+- **Always** begin your LiveView templates with a layout wrapper around all inner content. In this project that is `<Layouts.Admin.shell flash={@flash} current_user={@current_user} ...>` (`lib/yabet_web/components/layouts/admin.ex`) for anything under `/app`, and `<Layouts.Landing.shell flash={@flash}>` (`.../layouts/landing.ex`) for public pages. `YabetWeb.Layouts` itself only holds the root layout and what both shells share (`flash_group/1`, `theme_toggle/1`)
 - The `MyAppWeb.Layouts` module is aliased in the `my_app_web.ex` file, so you can use it without needing to alias it again
 - Anytime you run into errors with no `current_scope` assign:
-  - You failed to follow the Authenticated Routes guidelines, or you failed to pass `current_scope` to `<Layouts.app>`
+  - You failed to follow the Authenticated Routes guidelines, or you failed to pass `current_scope` to `<Layouts.Landing.shell>`
   - **Always** fix the `current_scope` error by moving your routes to the proper `live_session` and ensure you pass `current_scope` as needed
-- Phoenix v1.8 moved the `<.flash_group>` component to the `Layouts` module. You are **forbidden** from calling `<.flash_group>` outside of the `layouts.ex` module
+- Phoenix v1.8 moved the `<.flash_group>` component to the `Layouts` module. You are **forbidden** from calling it outside of `layouts.ex` and the two shells, which reach it as `<Layouts.flash_group flash={@flash} />`
 - Out of the box, `core_components.ex` imports an `<.icon name="hero-x-mark" class="w-5 h-5"/>` component for hero icons. **Always** use the `<.icon>` component for icons, **never** use `Heroicons` modules or similar
 - **Always** use the imported `<.input>` component for form inputs from `core_components.ex` when available. `<.input>` is imported and using it will save steps and prevent errors
 - If you override the default input classes (`<.input class="myclass px-2 py-1 rounded-lg">)`) class with your own values, no default classes are inherited, so your
@@ -169,7 +175,7 @@ This is a web application written using the Phoenix web framework, backed by Ash
 
 ## Phoenix HTML guidelines
 
-- Phoenix templates **always** use `~H` or .html.heex files (known as HEEx), **never** use `~E`
+- Phoenix templates **always** use `~H` (known as HEEx), **never** use `~E`. In this project they are always inline sigils, never `.html.heex` files -- see the project guidelines above
 - **Always** use the imported `Phoenix.Component.form/1` and `Phoenix.Component.inputs_for/1` function to build forms. **Never** use `Phoenix.HTML.form_for` or `Phoenix.HTML.inputs_for` as they are outdated
 - When building forms **always** use the already imported `Phoenix.Component.to_form/2` (`assign(socket, form: to_form(...))` and `<.form for={@form} id="msg-form">`), then access those forms in the template via `@form[:field]`
 - **Always** add unique DOM IDs to key elements (like forms, buttons, etc) when writing templates, these IDs can later be used in tests (`<.form for={@form} id="product-form">`)

@@ -104,7 +104,17 @@ defmodule Yabet.MixProject do
       # Misc
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
-      {:gettext, "~> 1.0"},
+      # `override: true` because Timex still requires `gettext ~> 0.26`, one major
+      # behind. Gettext 1.0 is 0.26 with the deprecations removed, and Timex only
+      # uses it for its own month and day names, which nothing here calls.
+      {:gettext, "~> 1.0", override: true},
+      # CLDR, for dates that localise. `Calendar.strftime/2` hardcodes English
+      # month names, so anything it formats stays English in every locale.
+      {:ex_cldr_dates_times, "~> 2.23"},
+      # Timezone conversion, and the IANA database behind it (`:tzdata`, which
+      # Timex depends on). CLDR formats a `DateTime`; it does not move one
+      # between zones.
+      {:timex, "~> 3.7"},
       {:dns_cluster, "~> 0.2.0"},
       {:jason, "~> 1.4"},
       {:req, "~> 0.7"},

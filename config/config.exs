@@ -137,6 +137,23 @@ config :yabet, YabetWeb.Gettext,
   default_locale: "en",
   locales: ~w(en fr)
 
+# CLDR, which is what formats dates (see `YabetWeb.BingoFormat`). Locales, the
+# data directory and the Gettext link are all configured on the backend itself,
+# `Yabet.Cldr`; naming it here is what lets the `Cldr.*` functions that take no
+# backend argument work.
+config :ex_cldr, default_backend: Yabet.Cldr
+
+# Timezones. `Yabet.Timezone` goes through Timex, but the stdlib needs telling
+# where the IANA database is as well, or `DateTime.shift_zone/2` and anything
+# built on it raises `:utc_only_time_zone_database`.
+config :elixir, :time_zone_database, Tzdata.TimeZoneDatabase
+
+# Left alone, tzdata downloads newer IANA releases at runtime into its own priv
+# directory. In the release image that directory is root-owned while the app runs
+# as `yabet`, so every attempt fails and logs; the data that ships with the
+# package is what gets used, and updates come with `mix deps.update tzdata`.
+config :tzdata, :autoupdate, :disabled
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"

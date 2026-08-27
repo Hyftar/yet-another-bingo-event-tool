@@ -89,7 +89,7 @@ defmodule YabetWeb.AdminLive do
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
-    <Layouts.admin flash={@flash} current_user={@current_user} active={:admins}>
+    <Layouts.Admin.shell flash={@flash} current_user={@current_user} active={:admins}>
       <.header>
         {dgettext("admins", "Admins")}
         <:subtitle>
@@ -157,7 +157,9 @@ defmodule YabetWeb.AdminLive do
                 </span>
               </p>
               <p class="text-xs text-base-content/60">
-                {dgettext("admins", "Joined %{date}", date: format_datetime(admin.inserted_at))}
+                {dgettext("admins", "Joined %{date}",
+                  date: format_datetime(admin.inserted_at, @timezone)
+                )}
               </p>
             </div>
           </li>
@@ -179,7 +181,9 @@ defmodule YabetWeb.AdminLive do
                 {invitation.note || dgettext("admins", "No note")}
               </p>
               <p class="text-xs text-base-content/60">
-                {dgettext("admins", "Expires %{date}", date: format_datetime(invitation.expires_at))}
+                {dgettext("admins", "Expires %{date}",
+                  date: format_datetime(invitation.expires_at, @timezone)
+                )}
               </p>
             </div>
             <button
@@ -240,7 +244,7 @@ defmodule YabetWeb.AdminLive do
           </div>
         </div>
       </section>
-    </Layouts.admin>
+    </Layouts.Admin.shell>
     """
   end
 

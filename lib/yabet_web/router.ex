@@ -53,7 +53,10 @@ defmodule YabetWeb.Router do
     pipe_through [:browser, :require_admin]
 
     ash_authentication_live_session :admin,
-      on_mount: [{YabetWeb.AdminAuth, :require_admin}] do
+      on_mount: [
+        {YabetWeb.AdminAuth, :require_admin},
+        {YabetWeb.BrowserTimezone, :assign_timezone}
+      ] do
       live "/", DashboardLive, :index
       live "/submissions", SubmissionReviewLive, :index
       live "/events/:id", EventLive.Show, :show

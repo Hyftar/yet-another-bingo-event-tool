@@ -11,73 +11,58 @@
 msgid ""
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:218
-#, elixir-autogen, elixir-format
-msgid "%b %-d"
-msgstr ""
-
-#: lib/yabet_web/components/bingo_components.ex:210
-#, elixir-autogen, elixir-format
-msgid "%b %-d, %H:%M UTC"
-msgstr ""
-
-#: lib/yabet_web/components/bingo_components.ex:219
-#, elixir-autogen, elixir-format
-msgid "%b %-d, %Y"
-msgstr ""
-
-#: lib/yabet_web/components/bingo_components.ex:197
+#: lib/yabet_web/bingo_format.ex:22
 #, elixir-autogen, elixir-format
 msgid "%{completed}/%{total} tiles"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:138
+#: lib/yabet_web/components/bingo_components/event_card.ex:74
 #, elixir-autogen, elixir-format
 msgid "%{count} player"
 msgid_plural "%{count} players"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/components/bingo_components.ex:136
+#: lib/yabet_web/components/bingo_components/event_card.ex:72
 #, elixir-autogen, elixir-format
 msgid "%{count} team"
 msgid_plural "%{count} teams"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/components/bingo_components.ex:217
+#: lib/yabet_web/bingo_format.ex:55
 #, elixir-autogen, elixir-format
 msgid "%{from} to %{to}"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:127
+#: lib/yabet_web/components/bingo_components/event_card.ex:63
 #, elixir-autogen, elixir-format
 msgid "1 submission to review"
 msgid_plural "%{count} submissions to review"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/components/bingo_components.ex:214
+#: lib/yabet_web/bingo_format.ex:52
 #, elixir-autogen, elixir-format
 msgid "Dates not set"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:42
+#: lib/yabet_web/components/bingo_components/status_badge.ex:35
 #, elixir-autogen, elixir-format
 msgid "Draft"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:45
+#: lib/yabet_web/components/bingo_components/status_badge.ex:38
 #, elixir-autogen, elixir-format
 msgid "Finished"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:43
+#: lib/yabet_web/components/bingo_components/status_badge.ex:36
 #, elixir-autogen, elixir-format
 msgid "Open for registration"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:154
+#: lib/yabet_web/live/submission_review_live.ex:157
 #, elixir-autogen, elixir-format
 msgid "Player"
 msgstr ""
@@ -87,12 +72,12 @@ msgstr ""
 msgid "Players"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:44
+#: lib/yabet_web/components/bingo_components/status_badge.ex:37
 #, elixir-autogen, elixir-format
 msgid "Running"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:155
+#: lib/yabet_web/live/submission_review_live.ex:158
 #, elixir-autogen, elixir-format
 msgid "Team"
 msgstr ""
@@ -102,7 +87,7 @@ msgstr ""
 msgid "Teams"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:46
+#: lib/yabet_web/components/bingo_components/status_badge.ex:39
 #, elixir-autogen, elixir-format
 msgid "Unknown"
 msgstr ""
@@ -113,3 +98,8 @@ msgid "%{count} pt"
 msgid_plural "%{count} pts"
 msgstr[0] ""
 msgstr[1] ""
+
+#: lib/yabet_web/bingo_format.ex:36
+#, elixir-autogen, elixir-format
+msgid "%{datetime} %{zone}"
+msgstr ""

@@ -11,7 +11,7 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/yabet_web/controllers/session_html/new.html.heex:7
+#: lib/yabet_web/controllers/session_html.ex:16
 #, elixir-autogen, elixir-format
 msgid "Organiser accounts only. Players do not need one."
 msgstr ""
@@ -22,27 +22,27 @@ msgid "Signed out."
 msgstr ""
 
 #: lib/yabet_web/controllers/invitation_controller.ex:60
-#: lib/yabet_web/controllers/invitation_html/new.html.heex:5
+#: lib/yabet_web/controllers/invitation_html.ex:14
 #, elixir-autogen, elixir-format
 msgid "Accept your invitation"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_html/unusable.html.heex:10
+#: lib/yabet_web/controllers/invitation_html.ex:81
 #, elixir-autogen, elixir-format
 msgid "Ask an admin to send you a new one."
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_html/unusable.html.heex:13
+#: lib/yabet_web/controllers/invitation_html.ex:84
 #, elixir-autogen, elixir-format
 msgid "Back to the start"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_html/new.html.heex:42
+#: lib/yabet_web/controllers/invitation_html.ex:51
 #, elixir-autogen, elixir-format
 msgid "Confirm password"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_html/new.html.heex:47
+#: lib/yabet_web/controllers/invitation_html.ex:56
 #, elixir-autogen, elixir-format
 msgid "Create my account"
 msgstr ""
@@ -53,14 +53,14 @@ msgid "Enter a username and a password."
 msgstr ""
 
 #: lib/yabet_web/controllers/invitation_controller.ex:70
-#: lib/yabet_web/controllers/invitation_html/unusable.html.heex:6
+#: lib/yabet_web/controllers/invitation_html.ex:77
 #, elixir-autogen, elixir-format
 msgid "Invitation"
 msgstr ""
 
 #: lib/yabet_web/controllers/invitation_controller.ex:122
-#: lib/yabet_web/controllers/invitation_html/new.html.heex:35
-#: lib/yabet_web/controllers/session_html/new.html.heex:29
+#: lib/yabet_web/controllers/invitation_html.ex:44
+#: lib/yabet_web/controllers/session_html.ex:38
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr ""
@@ -70,7 +70,7 @@ msgstr ""
 msgid "Password confirmation"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_html/new.html.heex:7
+#: lib/yabet_web/controllers/invitation_html.ex:16
 #, elixir-autogen, elixir-format
 msgid "Pick a username and a password. That is the whole account."
 msgstr ""
@@ -78,8 +78,8 @@ msgstr ""
 #: lib/yabet_web/controllers/session_controller.ex:15
 #: lib/yabet_web/controllers/session_controller.ex:27
 #: lib/yabet_web/controllers/session_controller.ex:38
-#: lib/yabet_web/controllers/session_html/new.html.heex:5
-#: lib/yabet_web/controllers/session_html/new.html.heex:34
+#: lib/yabet_web/controllers/session_html.ex:14
+#: lib/yabet_web/controllers/session_html.ex:43
 #, elixir-autogen, elixir-format
 msgid "Sign in"
 msgstr ""
@@ -109,12 +109,12 @@ msgstr ""
 msgid "That invitation link is not valid any more."
 msgstr ""
 
-#: lib/yabet_web/controllers/session_html/new.html.heex:39
+#: lib/yabet_web/controllers/session_html.ex:48
 #, elixir-autogen, elixir-format
 msgid "There is no sign-up. Accounts are created from an invitation sent by an existing admin."
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_html/new.html.heex:52
+#: lib/yabet_web/controllers/invitation_html.ex:61
 #, elixir-autogen, elixir-format
 msgid "This link works once, and only for the account you create now."
 msgstr ""
@@ -125,8 +125,8 @@ msgid "Those credentials do not match an account."
 msgstr ""
 
 #: lib/yabet_web/controllers/invitation_controller.ex:121
-#: lib/yabet_web/controllers/invitation_html/new.html.heex:26
-#: lib/yabet_web/controllers/session_html/new.html.heex:20
+#: lib/yabet_web/controllers/invitation_html.ex:35
+#: lib/yabet_web/controllers/session_html.ex:29
 #, elixir-autogen, elixir-format
 msgid "Username"
 msgstr ""

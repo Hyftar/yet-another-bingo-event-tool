@@ -6,18 +6,13 @@ defmodule YabetWeb.ErrorHTML do
   """
   use YabetWeb, :html
 
-  # If you want to customize your error pages,
-  # uncomment the embed_templates/1 call below
-  # and add pages to the error directory:
+  # To customize an error page, add a function component with a `~H` sigil -- say
+  # `not_found/1` -- and a `render/2` clause above the catch-all that calls it.
+  # Templates in this project are always sigils rather than files, so there is no
+  # `embed_templates/1` call here to uncomment.
   #
-  #   * lib/yabet_web/controllers/error_html/404.html.heex
-  #   * lib/yabet_web/controllers/error_html/500.html.heex
-  #
-  # embed_templates "error_html/*"
-  #
-  # TODO: when those templates are added, put their copy through
-  # `dgettext("errors", ...)` -- the same domain `translate_error/1` in
-  # `core_components.ex` already uses.
+  # TODO: when those pages exist, put their copy through `dgettext("errors", ...)`
+  # -- the same domain `translate_error/1` in `core_components.ex` already uses.
 
   # The default is to render a plain text page based on
   # the template name. For example, "404.html" becomes

@@ -16,7 +16,7 @@ msgstr ""
 msgid "All events"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:173
+#: lib/yabet_web/live/submission_review_live.ex:176
 #, elixir-autogen, elixir-format
 msgid "Approve"
 msgstr ""
@@ -36,12 +36,12 @@ msgstr ""
 msgid "New submissions show up here as soon as a player posts one in Discord."
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:161
+#: lib/yabet_web/live/submission_review_live.ex:164
 #, elixir-autogen, elixir-format
 msgid "Open the Discord message"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:136
+#: lib/yabet_web/live/submission_review_live.ex:139
 #, elixir-autogen, elixir-format
 msgid "Pending"
 msgstr ""
@@ -51,7 +51,7 @@ msgstr ""
 msgid "Queue is empty"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:170
+#: lib/yabet_web/live/submission_review_live.ex:173
 #, elixir-autogen, elixir-format
 msgid "Reject"
 msgstr ""
@@ -66,12 +66,12 @@ msgstr ""
 msgid "Review queue"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:148
+#: lib/yabet_web/live/submission_review_live.ex:151
 #, elixir-autogen, elixir-format
 msgid "Screenshot goes here"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:159
+#: lib/yabet_web/live/submission_review_live.ex:162
 #, elixir-autogen, elixir-format
 msgid "Source"
 msgstr ""
@@ -81,7 +81,7 @@ msgstr ""
 msgid "Submissions"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:156
+#: lib/yabet_web/live/submission_review_live.ex:159
 #, elixir-autogen, elixir-format
 msgid "Submitted"
 msgstr ""

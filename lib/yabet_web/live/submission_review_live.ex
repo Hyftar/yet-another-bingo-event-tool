@@ -58,7 +58,7 @@ defmodule YabetWeb.SubmissionReviewLive do
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
-    <Layouts.admin flash={@flash} current_user={@current_user} active={:submissions}>
+    <Layouts.Admin.shell flash={@flash} current_user={@current_user} active={:submissions}>
       <.header>
         {dgettext("submissions", "Review queue")}
         <:subtitle>
@@ -114,7 +114,10 @@ defmodule YabetWeb.SubmissionReviewLive do
                   {submission.player} &middot; {submission.team}
                 </span>
                 <span class="text-xs text-base-content/50">
-                  {submission.event_name} &middot; {format_datetime(submission.submitted_at)}
+                  {submission.event_name} &middot; {format_datetime(
+                    submission.submitted_at,
+                    @timezone
+                  )}
                 </span>
               </button>
             </li>
@@ -154,7 +157,7 @@ defmodule YabetWeb.SubmissionReviewLive do
                 <:item title={dgettext("bingo", "Player")}>{@selected.player}</:item>
                 <:item title={dgettext("bingo", "Team")}>{@selected.team}</:item>
                 <:item title={dgettext("submissions", "Submitted")}>
-                  {format_datetime(@selected.submitted_at)}
+                  {format_datetime(@selected.submitted_at, @timezone)}
                 </:item>
                 <:item title={dgettext("submissions", "Source")}>
                   <a href={@selected.discord_message_url} class="link link-hover text-sm">
@@ -185,7 +188,7 @@ defmodule YabetWeb.SubmissionReviewLive do
         - duplicate detection: two players on the same team claiming one tile
         - an audit trail of who decided what, and when
       --%>
-    </Layouts.admin>
+    </Layouts.Admin.shell>
     """
   end
 

@@ -4,7 +4,7 @@ defmodule YabetWeb.DashboardLive do
 
   The one thing this page has to answer at a glance is "which events have
   submissions waiting on me". Those events sort first and are outlined; see
-  `YabetWeb.BingoComponents.event_card/1`.
+  `YabetWeb.BingoComponents.EventCard.event_card/1`.
   """
 
   use YabetWeb, :live_view
@@ -36,7 +36,7 @@ defmodule YabetWeb.DashboardLive do
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
-    <Layouts.admin flash={@flash} current_user={@current_user} active={:dashboard}>
+    <Layouts.Admin.shell flash={@flash} current_user={@current_user} active={:dashboard}>
       <.header>
         {dgettext("dashboard", "Dashboard")}
         <:subtitle>
@@ -87,6 +87,7 @@ defmodule YabetWeb.DashboardLive do
         <div :if={needs_review(@events) != []} class="grid gap-4 lg:grid-cols-2">
           <.event_card
             :for={event <- needs_review(@events)}
+            timezone={@timezone}
             event={event}
             navigate={~p"/app/events/#{event.id}"}
           />
@@ -109,6 +110,7 @@ defmodule YabetWeb.DashboardLive do
         <div :if={by_status(@events, :running) != []} class="grid gap-4 lg:grid-cols-2">
           <.event_card
             :for={event <- by_status(@events, :running)}
+            timezone={@timezone}
             event={event}
             navigate={~p"/app/events/#{event.id}"}
           />
@@ -131,6 +133,7 @@ defmodule YabetWeb.DashboardLive do
         <div :if={by_status(@events, :open) != []} class="grid gap-4 lg:grid-cols-2">
           <.event_card
             :for={event <- by_status(@events, :open)}
+            timezone={@timezone}
             event={event}
             navigate={~p"/app/events/#{event.id}"}
           />
@@ -158,7 +161,7 @@ defmodule YabetWeb.DashboardLive do
             >
               <span class="font-medium">{event.name}</span>
               <span class="text-xs text-base-content/60">
-                {format_range(event.starts_at, event.ends_at)}
+                {format_range(event.starts_at, event.ends_at, @timezone)}
               </span>
             </.link>
           </li>
@@ -171,7 +174,7 @@ defmodule YabetWeb.DashboardLive do
         - the last WOM sync time per event, so a stalled poller is visible
         - a warning when an event has no Discord channel or webhook configured
       --%>
-    </Layouts.admin>
+    </Layouts.Admin.shell>
     """
   end
 

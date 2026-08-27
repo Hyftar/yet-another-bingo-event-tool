@@ -25,6 +25,26 @@ defmodule YabetWeb.SubmissionReviewLiveTest do
     assert html =~ "Voidwaker hilt"
   end
 
+  test "renders timestamps in the timezone the browser reported", %{conn: conn} do
+    {:ok, live, html} = live(conn, ~p"/app/submissions")
+
+    # Nothing has been reported yet on the first render, so it is UTC.
+    assert html =~ "Aug 23, 14:02 UTC"
+
+    html = render_hook(live, YabetWeb.BrowserTimezone.event(), %{"timezone" => "America/Toronto"})
+
+    assert html =~ "Aug 23, 10:02 EDT"
+    refute html =~ "Aug 23, 14:02 UTC"
+  end
+
+  test "keeps UTC when the browser reports a zone that does not exist", %{conn: conn} do
+    {:ok, live, _html} = live(conn, ~p"/app/submissions")
+
+    html = render_hook(live, YabetWeb.BrowserTimezone.event(), %{"timezone" => "Middle/Earth"})
+
+    assert html =~ "Aug 23, 14:02 UTC"
+  end
+
   # TODO: replace with a real assertion once `approve` calls into `Yabet.Bingo`.
   test "approving is still a placeholder", %{conn: conn} do
     {:ok, live, _html} = live(conn, ~p"/app/submissions")
