@@ -41,7 +41,13 @@ defmodule YabetWeb.Endpoint do
     cookie_key: "request_logger"
 
   plug Plug.RequestId
-  plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
+
+  plug Plug.Telemetry,
+    event_prefix: [:phoenix, :endpoint],
+    log: {__MODULE__, :log_level, []}
+
+  def log_level(%{path_info: ["health"]}), do: false
+  def log_level(_conn), do: :info
 
   plug Plug.Parsers,
     parsers: [:urlencoded, :multipart, :json],

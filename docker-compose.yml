@@ -6,6 +6,7 @@ services:
       dockerfile: infra/app.dockerfile
     networks:
       - cia-overlay
+      - default
     ports:
       - 4000:4000
     restart: unless-stopped
@@ -27,17 +28,26 @@ services:
     depends_on:
       - db
     env_file: .env
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:4000/health"]
+      start_period: 60s
+      interval: 10s
+      timeout: 5s
+      retries: 3
     deploy:
       replicas: 1
       update_config:
         order: start-first
         failure_action: rollback
+        monitor: 90s
 
   db:
     image: yabet-db:latest
     build:
       context: .
       dockerfile: infra/db.dockerfile
+    networks:
+      - default
     environment:
       - POSTGRES_USER=${DB_USER:-postgres}
       - POSTGRES_PASSWORD=${DB_PASSWORD:-postgres}

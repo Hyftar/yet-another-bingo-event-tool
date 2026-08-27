@@ -20,6 +20,14 @@ defmodule YabetWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # The container health check, which is what gates a `start-first` swarm
+  # update. No pipeline: it must not depend on a session, a layout or CSRF, and
+  # nothing about it is browser-facing. `log: false` because it is polled every
+  # few seconds and would otherwise bury the real request log.
+  scope "/", YabetWeb do
+    get "/health", HealthController, :show, log: false
+  end
+
   # Public side: the landing page, signing in, and redeeming an invitation.
   scope "/", YabetWeb do
     pipe_through :browser
