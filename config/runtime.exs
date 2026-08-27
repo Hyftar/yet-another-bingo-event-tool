@@ -119,12 +119,33 @@ if config_env() == :prod do
       System.get_env("PHX_PORT") || if(url_scheme == "https", do: "443", else: "80")
     )
 
+  check_origin =
+    case System.get_env("PHX_CHECK_ORIGIN") do
+      empty when empty in [nil, ""] ->
+        true
+
+      origins ->
+        origins
+        |> String.split(",", trim: true)
+        |> Enum.map(fn origin ->
+          origin = String.trim(origin)
+
+          if is_nil(URI.parse(origin).host) do
+            raise "invalid PHX_CHECK_ORIGIN entry: #{inspect(origin)} " <>
+                    "(expected a URI with a host, e.g. https://example.com or //example.com)"
+          end
+
+          origin
+        end)
+    end
+
   config :yabet, YabetWeb.Endpoint,
     url: [
       host: System.get_env("PHX_HOST") || "example.com",
       port: url_port,
       scheme: url_scheme
     ],
+    check_origin: check_origin,
     http: [
       ip: {0, 0, 0, 0, 0, 0, 0, 0}
     ],

@@ -25,6 +25,7 @@ services:
       PHX_HOST: ${PHX_HOST:-localhost}
       PHX_SCHEME: ${PHX_SCHEME:-http}
       PHX_PORT: ${PHX_PORT:-4000}
+      PHX_CHECK_ORIGIN: ${PHX_CHECK_ORIGIN:-}
     depends_on:
       - db
     env_file: .env
