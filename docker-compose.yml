@@ -4,6 +4,8 @@ services:
     build:
       context: .
       dockerfile: infra/app.dockerfile
+    networks:
+      - cia-overlay
     ports:
       - 4000:4000
     restart: unless-stopped
@@ -55,3 +57,7 @@ services:
 
 volumes:
   pgdata:
+
+networks:
+  cia-overlay:
+    external: true
