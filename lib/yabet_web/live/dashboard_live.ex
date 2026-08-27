@@ -9,15 +9,10 @@ defmodule YabetWeb.DashboardLive do
 
   use YabetWeb, :live_view
 
-  alias YabetWeb.PlaceholderData
+  alias Yabet.Bingo
 
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do
-    # TODO: replace with `Yabet.Bingo.list_events!(actor: socket.assigns.current_user)`
-    # and load the pending-submission count as an aggregate on the event resource
-    # rather than counting in the view.
-    events = PlaceholderData.events()
-
     # TODO: subscribe to a `Phoenix.PubSub` topic that `Yabet.Bingo` broadcasts on
     # when a submission is created or reviewed, so the counts move without a
     # refresh. Handle it in `handle_info/2` below.
@@ -26,8 +21,16 @@ defmodule YabetWeb.DashboardLive do
 
     socket
     |> assign(:page_title, dgettext("dashboard", "Dashboard"))
-    |> assign(:events, events)
+    |> assign(:events, events(socket))
     |> wrap(:ok)
+  end
+
+  defp events(socket) do
+    Bingo.list_events!(
+      load: [:team_count, :participant_count],
+      query: [sort: [starts_at: :desc], limit: 3],
+      actor: socket.assigns.current_user
+    )
   end
 
   @impl Phoenix.LiveView
@@ -172,11 +175,14 @@ defmodule YabetWeb.DashboardLive do
     """
   end
 
-  # TODO: these belong in `Yabet.Bingo` read actions once resources exist; filtering
-  # a full list in the view only works while the list is tiny.
+  # TODO: this belongs in a `Yabet.Bingo` read action; filtering a full list in
+  # the view only works while the list is tiny.
   defp by_status(events, status), do: Enum.filter(events, &(&1.status == status))
 
-  defp needs_review(events), do: Enum.filter(events, &(&1.pending_submissions > 0))
+  # TODO: both of these become an aggregate on the event once
+  # `Yabet.Bingo.Submission` exists. Until then there is nothing to review, and
+  # saying zero is the honest answer rather than a placeholder.
+  defp needs_review(_events), do: []
 
-  defp total_pending(events), do: Enum.sum_by(events, & &1.pending_submissions)
+  defp total_pending(_events), do: 0
 end

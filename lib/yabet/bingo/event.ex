@@ -170,6 +170,19 @@ defmodule Yabet.Bingo.Event do
       prepare build(sort: [starts_at: :asc])
     end
 
+    update :update_discord_settings do
+      description """
+      The fields the bot reads, and nothing else.
+
+      Narrower than `:update` on purpose. The admin form is built from an action's
+      accepted fields, and `:update` accepts `status` -- so the form that exists to
+      set a channel id would also be a way to move an event between states without
+      going through the actions that do that properly.
+      """
+
+      accept [:discord_guild_id, :discord_channel_id, :registration_closes_at, :prize_pool]
+    end
+
     update :open_registration do
       description """
       Marks the event open and announces it in its Discord channel.
@@ -184,6 +197,19 @@ defmodule Yabet.Bingo.Event do
 
       change set_attribute(:status, :open)
       change {Yabet.Bingo.Changes.AnnounceRegistration, []}
+    end
+  end
+
+  aggregates do
+    count :team_count, :teams do
+      description "How many teams are competing, for the admin pages."
+    end
+
+    count :participant_count, :participants do
+      # Withdrawn participants keep their row so their team and, later, their
+      # submissions survive; they are not playing, so they do not count.
+      filter expr(status == :active)
+      description "How many players are actually entered."
     end
   end
 

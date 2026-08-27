@@ -11,53 +11,53 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/yabet_web/components/bingo_components.ex:205
+#: lib/yabet_web/components/bingo_components.ex:218
 #, elixir-autogen, elixir-format
 msgid "%b %-d"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:197
+#: lib/yabet_web/components/bingo_components.ex:210
 #, elixir-autogen, elixir-format
 msgid "%b %-d, %H:%M UTC"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:206
+#: lib/yabet_web/components/bingo_components.ex:219
 #, elixir-autogen, elixir-format
 msgid "%b %-d, %Y"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:184
+#: lib/yabet_web/components/bingo_components.ex:197
 #, elixir-autogen, elixir-format
 msgid "%{completed}/%{total} tiles"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:127
+#: lib/yabet_web/components/bingo_components.ex:138
 #, elixir-autogen, elixir-format
 msgid "%{count} player"
 msgid_plural "%{count} players"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/components/bingo_components.ex:126
+#: lib/yabet_web/components/bingo_components.ex:136
 #, elixir-autogen, elixir-format
 msgid "%{count} team"
 msgid_plural "%{count} teams"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/components/bingo_components.ex:204
+#: lib/yabet_web/components/bingo_components.ex:217
 #, elixir-autogen, elixir-format
 msgid "%{from} to %{to}"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components.ex:117
+#: lib/yabet_web/components/bingo_components.ex:127
 #, elixir-autogen, elixir-format
 msgid "1 submission to review"
 msgid_plural "%{count} submissions to review"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/components/bingo_components.ex:201
+#: lib/yabet_web/components/bingo_components.ex:214
 #, elixir-autogen, elixir-format
 msgid "Dates not set"
 msgstr ""
@@ -82,7 +82,7 @@ msgstr ""
 msgid "Player"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:85
+#: lib/yabet_web/live/event_live/show.ex:241
 #, elixir-autogen, elixir-format
 msgid "Players"
 msgstr ""
@@ -97,7 +97,7 @@ msgstr ""
 msgid "Team"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:84
+#: lib/yabet_web/live/event_live/show.ex:240
 #, elixir-autogen, elixir-format
 msgid "Teams"
 msgstr ""

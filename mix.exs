@@ -123,7 +123,9 @@ defmodule Yabet.MixProject do
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
-      "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
+      # The Tailwind CLI is an npm package (see `assets/package.json`), so it is
+      # installed with npm rather than `tailwind.install`.
+      "assets.setup": ["cmd --cd assets npm install", "esbuild.install --if-missing"],
       "assets.build": ["compile", "tailwind yabet", "esbuild yabet"],
       "assets.deploy": [
         "tailwind yabet --minify",

@@ -86,12 +86,22 @@ defmodule YabetWeb.BingoComponents do
 
   Events with submissions waiting are outlined and carry a count, so a glance at
   the dashboard is enough to know where the work is.
+
+  `team_count` and `participant_count` are aggregates and have to be loaded.
+  Tiles and submissions have no resource yet, so those counts are read
+  defensively and the parts of the card that show them are left out entirely
+  rather than rendered as a permanent zero -- an empty progress bar on every card
+  would read as "no progress", which is a different claim from "no board".
   """
   attr :event, :map, required: true
   attr :navigate, :any, required: true, doc: "where clicking through leads"
 
   def event_card(assigns) do
-    assigns = assign(assigns, :awaiting, Map.get(assigns.event, :pending_submissions, 0))
+    assigns =
+      assigns
+      |> assign(:awaiting, Map.get(assigns.event, :pending_submissions, 0))
+      |> assign(:tiles_completed, Map.get(assigns.event, :tiles_completed, 0))
+      |> assign(:tiles_total, Map.get(assigns.event, :tiles_total, 0))
 
     ~H"""
     <.link
@@ -123,15 +133,18 @@ defmodule YabetWeb.BingoComponents do
         </div>
 
         <div class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-base-content/70">
-          <span>{dngettext("bingo", "%{count} team", "%{count} teams", @event.teams)}</span>
-          <span>{dngettext("bingo", "%{count} player", "%{count} players", @event.players)}</span>
-          <span>{tile_progress(@event.tiles_completed, @event.tiles_total)}</span>
+          <span>{dngettext("bingo", "%{count} team", "%{count} teams", @event.team_count)}</span>
+          <span>
+            {dngettext("bingo", "%{count} player", "%{count} players", @event.participant_count)}
+          </span>
+          <span :if={@tiles_total > 0}>{tile_progress(@tiles_completed, @tiles_total)}</span>
         </div>
 
         <progress
+          :if={@tiles_total > 0}
           class="progress progress-primary w-full"
-          value={@event.tiles_completed}
-          max={max(@event.tiles_total, 1)}
+          value={@tiles_completed}
+          max={@tiles_total}
         />
       </div>
     </.link>

@@ -3,27 +3,66 @@ defmodule YabetWeb.DashboardLiveTest do
 
   import Phoenix.LiveViewTest
   import Yabet.AccountsFixtures
+  import Yabet.Fixtures
 
   # These pages are behind authentication, so every test needs a session.
   setup %{conn: conn} do
     %{conn: sign_in(conn, bootstrap_admin())}
   end
 
-  # TODO: these assert against `YabetWeb.PlaceholderData`. Once `Yabet.Bingo` has
-  # resources, set up real events here instead and drop the placeholder module.
-  test "lists running events and calls out the ones awaiting review", %{conn: conn} do
-    {:ok, _live, html} = live(conn, ~p"/app")
+  test "groups events by what is happening to them", %{conn: conn} do
+    event(%{name: "Wilderness Week", status: :running})
+    event(%{name: "Autumn Raids", status: :open})
 
-    assert html =~ "Needs review"
-    assert html =~ "Summer Chaos Bingo"
-    assert html =~ "submissions to review"
+    {:ok, live, _html} = live(conn, ~p"/app")
+
+    assert live |> element("#running") |> render() =~ "Wilderness Week"
+    assert live |> element("#upcoming") |> render() =~ "Autumn Raids"
+  end
+
+  test "counts the teams and players entered", %{conn: conn} do
+    running = event(%{name: "Wilderness Week", status: :running})
+    team(running)
+    participant(running)
+    participant(running)
+
+    {:ok, live, _html} = live(conn, ~p"/app")
+    running_html = live |> element("#running") |> render()
+
+    assert running_html =~ "1 team"
+    assert running_html =~ "2 players"
+  end
+
+  test "a withdrawn player stops being counted", %{conn: conn} do
+    running = event(%{name: "Wilderness Week", status: :running})
+    participant = participant(running)
+    {:ok, _} = Yabet.Bingo.withdraw_participant(participant)
+
+    {:ok, live, _html} = live(conn, ~p"/app")
+
+    assert live |> element("#running") |> render() =~ "0 players"
   end
 
   test "links through to an event", %{conn: conn} do
+    running = event(%{name: "Wilderness Week", status: :running})
+
     {:ok, live, _html} = live(conn, ~p"/app")
 
-    live |> element("#needs-review a", "Summer Chaos Bingo") |> render_click()
+    live |> element("#running a", "Wilderness Week") |> render_click()
 
-    assert_redirect(live, ~p"/app/events/1")
+    assert_redirect(live, ~p"/app/events/#{running.id}")
+  end
+
+  # Note there is no "no events at all" test. The legacy backfill migration
+  # inserts "End of summer bingo" into every database it runs against, test
+  # included, so the events table is never actually empty here. The review queue
+  # is the one section that is reliably empty, because submissions have no
+  # resource behind them yet.
+  test "says so when there is nothing waiting on review", %{conn: conn} do
+    event(%{name: "Wilderness Week", status: :running})
+
+    {:ok, live, _html} = live(conn, ~p"/app")
+
+    assert live |> element("#needs-review") |> render() =~ "Every submission has been reviewed"
   end
 end

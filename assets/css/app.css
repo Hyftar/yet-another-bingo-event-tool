@@ -13,15 +13,20 @@
    The heroicons installation itself is managed by your mix.exs */
 @plugin "../vendor/heroicons";
 
-/* daisyUI Tailwind Plugin. */
-@plugin "daisyui/packages/bundle/daisyui" {
+/* daisyUI Tailwind Plugin.
+
+   The `.mjs` extension is required, not cosmetic: the bundle ships both a CJS
+   and an ESM build, and the CJS one loads through Node's interop as
+   `{ default: plugin }`, which Tailwind rejects with "does not accept options".
+   Only the standalone CLI, which we no longer use, unwrapped it. */
+@plugin "daisyui/packages/bundle/daisyui.mjs" {
   themes: false;
 }
 
 /* daisyUI theme plugin.
   We ship with two themes, a light one inspired on Phoenix colors and a dark one inspired
   on Elixir colors. Build your own at: https://daisyui.com/theme-generator/ */
-@plugin "daisyui/packages/bundle/daisyui-theme" {
+@plugin "daisyui/packages/bundle/daisyui-theme.mjs" {
   name: "dark";
   default: false;
   prefersdark: true;
@@ -56,7 +61,7 @@
   --noise: 0;
 }
 
-@plugin "daisyui/packages/bundle/daisyui-theme" {
+@plugin "daisyui/packages/bundle/daisyui-theme.mjs" {
   name: "light";
   default: true;
   prefersdark: false;

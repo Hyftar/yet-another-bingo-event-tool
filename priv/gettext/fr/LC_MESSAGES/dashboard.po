@@ -11,103 +11,103 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/yabet_web/live/dashboard_live.ex:54
+#: lib/yabet_web/live/dashboard_live.ex:61
 #, elixir-autogen, elixir-format
 msgid "Across all running events"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:52
+#: lib/yabet_web/live/dashboard_live.ex:59
 #, elixir-autogen, elixir-format
 msgid "Awaiting review"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:141
+#: lib/yabet_web/live/dashboard_live.ex:148
 #, elixir-autogen, elixir-format
 msgid "Create an event to open registration."
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:28
-#: lib/yabet_web/live/dashboard_live.ex:38
+#: lib/yabet_web/live/dashboard_live.ex:27
+#: lib/yabet_web/live/dashboard_live.ex:45
 #, elixir-autogen, elixir-format
 msgid "Dashboard"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:40
+#: lib/yabet_web/live/dashboard_live.ex:47
 #, elixir-autogen, elixir-format
 msgid "Events you are running, and what needs a decision."
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:97
+#: lib/yabet_web/live/dashboard_live.ex:104
 #, elixir-autogen, elixir-format
 msgid "Every submission has been reviewed."
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:147
+#: lib/yabet_web/live/dashboard_live.ex:154
 #, elixir-autogen, elixir-format
 msgid "Finished"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:60
+#: lib/yabet_web/live/dashboard_live.ex:67
 #, elixir-autogen, elixir-format
 msgid "Live right now"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:74
+#: lib/yabet_web/live/dashboard_live.ex:81
 #, elixir-autogen, elixir-format
 msgid "Needs review"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:45
+#: lib/yabet_web/live/dashboard_live.ex:52
 #, elixir-autogen, elixir-format
 msgid "New event"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:116
+#: lib/yabet_web/live/dashboard_live.ex:123
 #, elixir-autogen, elixir-format
 msgid "No event is running"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:65
+#: lib/yabet_web/live/dashboard_live.ex:72
 #, elixir-autogen, elixir-format
 msgid "Not started yet"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:138
+#: lib/yabet_web/live/dashboard_live.ex:145
 #, elixir-autogen, elixir-format
 msgid "Nothing scheduled"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:94
+#: lib/yabet_web/live/dashboard_live.ex:101
 #, elixir-autogen, elixir-format
 msgid "Nothing waiting"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:63
+#: lib/yabet_web/live/dashboard_live.ex:70
 #, elixir-autogen, elixir-format
 msgid "Open for registration"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:80
+#: lib/yabet_web/live/dashboard_live.ex:87
 #, elixir-autogen, elixir-format
 msgid "Open review queue"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:103
+#: lib/yabet_web/live/dashboard_live.ex:110
 #, elixir-autogen, elixir-format
 msgid "Running"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:58
+#: lib/yabet_web/live/dashboard_live.ex:65
 #, elixir-autogen, elixir-format
 msgid "Running events"
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:119
+#: lib/yabet_web/live/dashboard_live.ex:126
 #, elixir-autogen, elixir-format
 msgid "Start one from an event that is open for registration."
 msgstr ""
 
-#: lib/yabet_web/live/dashboard_live.ex:125
+#: lib/yabet_web/live/dashboard_live.ex:132
 #, elixir-autogen, elixir-format
 msgid "Upcoming"
 msgstr ""

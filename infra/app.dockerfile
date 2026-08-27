@@ -11,6 +11,16 @@ FROM ${BUILDER_IMAGE} AS builder
 RUN apt-get update -y && apt-get install -y build-essential git curl \
     && apt-get clean && rm -f /var/lib/apt/lists/*_*
 
+# Node, for the Tailwind CLI. The standalone `tailwindcss` binary is compiled
+# with Bun, which requires AVX2; the deploy host is an older CPU without it and
+# the binary dies with SIGILL (`mix tailwind` exits 132). The npm CLI is plain
+# JS on Node and runs anywhere. Taken from the official image rather than
+# apt, because bookworm ships Node 18 and Tailwind v4 wants >= 20; both images
+# are bookworm, so the binary links against the same glibc.
+COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:22-bookworm-slim /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
+
 # prepare build dir
 WORKDIR /app
 
@@ -38,6 +48,11 @@ COPY priv priv
 
 COPY lib lib
 
+# Ahead of the rest of assets/ so that editing CSS or JS does not reinstall the
+# Tailwind CLI.
+COPY assets/package.json assets/package-lock.json assets/
+RUN npm ci --prefix assets
+
 COPY assets assets
 
 # rel/overlays/bin/migrate is copied into the release root by `mix release`,
@@ -51,7 +66,10 @@ RUN mix compile
 # JS/CSS is written into _build during compilation and Tailwind reads it from
 # there. `assets.deploy` minifies both bundles and then digests priv/static,
 # which is what `cache_static_manifest` in config/prod.exs points at.
-RUN mix assets.setup
+#
+# No `mix assets.setup` here: its npm half already ran above, and esbuild is
+# installed on its own so the download is not redone on every assets change.
+RUN mix esbuild.install --if-missing
 RUN mix assets.deploy
 
 # Changes to config/runtime.exs don't require recompiling the code

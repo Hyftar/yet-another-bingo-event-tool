@@ -6,12 +6,16 @@ defmodule YabetWeb.PlaceholderData do
   states and the highlighting rules can be looked at before the Ash resources
   are written.
 
-  TODO: delete this module. Each function below maps onto a read action that
-  should live on `Yabet.Bingo`:
+  The dashboard and the event page have moved onto `Yabet.Bingo` and no longer
+  read from here. What is left is the review queue, which has nothing real behind
+  it yet.
 
-    * `events/0` -> `Yabet.Bingo.list_events!/0`, ordered by status then start date
-    * `event/1` -> `Yabet.Bingo.get_event!/1`, with the board and tiles loaded
+  TODO: delete this module once submissions exist:
+
     * `pending_submissions/0` -> `Yabet.Bingo.list_submissions!(status: :pending)`
+    * `events/0` is only still here to fill the review queue's event filter, whose
+      options have to match the placeholder submissions' `event_id`. It goes with
+      the rest of that page.
 
   """
 
@@ -76,9 +80,6 @@ defmodule YabetWeb.PlaceholderData do
       }
     ]
   end
-
-  @doc "A single event, or `nil` when the id is unknown."
-  def event(id), do: Enum.find(events(), &(&1.id == id))
 
   @doc "Submissions waiting on an admin decision, oldest first."
   def pending_submissions do

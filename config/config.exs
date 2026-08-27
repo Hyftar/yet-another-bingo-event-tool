@@ -39,9 +39,17 @@ config :esbuild,
     env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
   ]
 
-# Configure tailwind (the version is required)
+# Configure tailwind (the version is required).
+#
+# The CLI comes from `assets/node_modules` instead of the standalone binary
+# `mix tailwind.install` would download: that binary is compiled with Bun, which
+# needs AVX2, and the deploy host's CPU predates it -- the build died with
+# SIGILL. `version_check: false` because the version is pinned in
+# `assets/package.json` and npm, not this app, manages the executable.
 config :tailwind,
   version: "4.3.0",
+  version_check: false,
+  path: Path.expand("../assets/node_modules/.bin/tailwindcss", __DIR__),
   yabet: [
     args: ~w(
       --input=assets/css/app.css

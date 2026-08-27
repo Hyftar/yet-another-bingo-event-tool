@@ -57,6 +57,7 @@ This is a web application written using the Phoenix web framework, backed by Ash
 - **Always use and maintain this import syntax** in the app.css file for projects generated with `phx.new`
 - **Never** use `@apply` when writing raw css
 - This project **does** use daisyUI (v5) on top of Tailwind v4. Reach for daisyUI classes (`card`, `btn`, `badge`, `tabs`, `alert`, ...) and the semantic theme colours (`primary`, `base-100`, `base-content`, `warning`, ...) rather than hard-coded colours, so both themes in `app.css` keep working
+- The Tailwind CLI comes from `assets/node_modules` (`assets/package.json`), not from the standalone binary `mix tailwind.install` downloads: that binary needs AVX2 and the deploy host's CPU does not have it. Two consequences: `mix assets.setup` runs `npm install`, so the build needs Node, and `@plugin` directives in `app.css` must point at a package's **ESM** build (`daisyui/packages/bundle/daisyui.mjs`, not `.../daisyui`) -- the CJS build loads as `{ default: plugin }` and Tailwind rejects it with "does not accept options"
 - Out of the box **only the app.js and app.css bundles are supported**
   - You cannot reference an external vendor'd script `src` or link `href` in the layouts
   - You must import the vendor deps into app.js and app.css to use them

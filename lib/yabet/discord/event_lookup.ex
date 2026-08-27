@@ -22,8 +22,12 @@ defmodule Yabet.Discord.EventLookup do
 
   def for_guild(guild_id, opts) do
     case Yabet.Bingo.list_events_for_discord_guild!(guild_id, opts) do
-      [] -> {:error, :no_event}
-      [event] -> {:ok, event}
+      [] ->
+        {:error, :no_event}
+
+      [event] ->
+        {:ok, event}
+
       several ->
         several
         |> only_open_events()
@@ -39,11 +43,10 @@ defmodule Yabet.Discord.EventLookup do
     now = DateTime.utc_now()
 
     events
-    |> Enum.filter(
-      fn event ->
-        (DateTime.after?(event.ends_at, now) and is_nil(event.registration_closes_at)) or
-        (not is_nil(event.registration_closes_at) and DateTime.before?(event.registration_closes_at, now))
-      end
-    )
+    |> Enum.filter(fn event ->
+      (DateTime.after?(event.ends_at, now) and is_nil(event.registration_closes_at)) or
+        (not is_nil(event.registration_closes_at) and
+           DateTime.before?(event.registration_closes_at, now))
+    end)
   end
 end

@@ -137,7 +137,7 @@ msgid "Welcome. Your admin account is ready."
 msgstr ""
 
 #: lib/yabet_web/admin_auth.ex:46
-#: lib/yabet_web/admin_auth.ex:125
+#: lib/yabet_web/admin_auth.ex:122
 #, elixir-autogen, elixir-format
 msgid "You have to sign in to see that."
 msgstr ""

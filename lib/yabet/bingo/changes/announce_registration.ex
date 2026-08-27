@@ -17,10 +17,7 @@ defmodule Yabet.Bingo.Changes.AnnounceRegistration do
   @impl Ash.Resource.Change
   def change(changeset, _opts, _context) do
     Ash.Changeset.after_action(changeset, fn _changeset, event ->
-      %{event_id: event.id}
-      |> AnnounceRegistrationWorker.new()
-      |> Oban.insert()
-      |> case do
+      case AnnounceRegistrationWorker.enqueue(event) do
         {:ok, _job} -> {:ok, event}
         {:error, reason} -> {:error, reason}
       end

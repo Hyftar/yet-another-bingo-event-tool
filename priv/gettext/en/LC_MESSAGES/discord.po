@@ -11,24 +11,24 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/yabet/discord/commands/register.ex:94
+#: lib/yabet/discord/commands/register.ex:101
 #, elixir-autogen, elixir-format
 msgid "%{member} has already registered an account, and this bingo allows one per player. Unregister first to swap it."
 msgid_plural "%{member} has already registered %{count} accounts, which is all this bingo allows."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet/discord/commands/unregister.ex:58
+#: lib/yabet/discord/commands/unregister.ex:60
 #, elixir-autogen, elixir-format
 msgid "%{member} is not registered for **%{event}**."
 msgstr ""
 
-#: lib/yabet/discord/commands/unregister.ex:41
+#: lib/yabet/discord/commands/unregister.ex:43
 #, elixir-autogen, elixir-format
 msgid "%{member} was withdrawn from **%{event}**."
 msgstr ""
 
-#: lib/yabet/discord/commands/unregister.ex:48
+#: lib/yabet/discord/commands/unregister.ex:50
 #, elixir-autogen, elixir-format
 msgid "%{member} was withdrawn from **%{event}**. Released: %{accounts}"
 msgstr ""
@@ -39,7 +39,7 @@ msgstr ""
 msgid "Act on this member's behalf. Organisers only."
 msgstr ""
 
-#: lib/yabet/discord/announcement.ex:47
+#: lib/yabet/discord/announcement.ex:46
 #, elixir-autogen, elixir-format
 msgid "Ends"
 msgstr ""
@@ -50,8 +50,8 @@ msgstr ""
 msgid "Enter an OSRS account into this server's bingo"
 msgstr ""
 
-#: lib/yabet/discord/commands/register.ex:35
-#: lib/yabet/discord/commands/register.ex:40
+#: lib/yabet/discord/commands/register.ex:37
+#: lib/yabet/discord/commands/register.ex:42
 #, elixir-autogen, elixir-format
 msgid "Give me an OSRS account name to register."
 msgstr ""
@@ -61,62 +61,62 @@ msgstr ""
 msgid "I do not know that command."
 msgstr ""
 
-#: lib/yabet/discord/commands/context.ex:74
+#: lib/yabet/discord/commands/context.ex:76
 #, elixir-autogen, elixir-format
 msgid "More than one bingo is running in this server, so I cannot tell which one you mean. An organiser will have to sort this out."
 msgstr ""
 
-#: lib/yabet/discord/commands/context.ex:70
+#: lib/yabet/discord/commands/context.ex:72
 #, elixir-autogen, elixir-format
 msgid "No bingo is taking part in this server right now."
 msgstr ""
 
-#: lib/yabet/discord/commands/context.ex:106
+#: lib/yabet/discord/commands/context.ex:112
 #, elixir-autogen, elixir-format
 msgid "Only organisers can do this on somebody else's behalf."
 msgstr ""
 
-#: lib/yabet/discord/announcement.ex:48
+#: lib/yabet/discord/announcement.ex:47
 #, elixir-autogen, elixir-format
 msgid "Prize pool"
 msgstr ""
 
-#: lib/yabet/discord/announcement.ex:45
+#: lib/yabet/discord/announcement.ex:44
 #, elixir-autogen, elixir-format
 msgid "Registration closes"
 msgstr ""
 
-#: lib/yabet/discord/commands/unregister.ex:65
+#: lib/yabet/discord/commands/unregister.ex:67
 #, elixir-autogen, elixir-format
 msgid "Registration for **%{event}** is closed, so you cannot withdraw yourself. Ask an organiser."
 msgstr ""
 
-#: lib/yabet/discord/commands/register.ex:65
+#: lib/yabet/discord/commands/register.ex:72
 #, elixir-autogen, elixir-format
 msgid "Registration for **%{event}** is closed."
 msgstr ""
 
-#: lib/yabet/discord/announcement.ex:34
+#: lib/yabet/discord/announcement.ex:33
 #, elixir-autogen, elixir-format
 msgid "Registration is open for **%{event}**"
 msgstr ""
 
-#: lib/yabet/discord/commands/context.ex:80
+#: lib/yabet/discord/commands/context.ex:83
 #, elixir-autogen, elixir-format
 msgid "Run this in the server hosting the bingo."
 msgstr ""
 
-#: lib/yabet/discord/commands/register.ex:104
+#: lib/yabet/discord/commands/register.ex:111
 #, elixir-autogen, elixir-format
 msgid "Something went wrong registering `%{account}`. Ask an organiser."
 msgstr ""
 
-#: lib/yabet/discord/commands/unregister.ex:73
+#: lib/yabet/discord/commands/unregister.ex:75
 #, elixir-autogen, elixir-format
 msgid "Something went wrong withdrawing. Ask an organiser."
 msgstr ""
 
-#: lib/yabet/discord/announcement.ex:46
+#: lib/yabet/discord/announcement.ex:45
 #, elixir-autogen, elixir-format
 msgid "Starts"
 msgstr ""
@@ -127,22 +127,22 @@ msgstr ""
 msgid "The OSRS account name, as it appears in game"
 msgstr ""
 
-#: lib/yabet/discord/announcement.ex:63
+#: lib/yabet/discord/announcement.ex:62
 #, elixir-autogen, elixir-format
 msgid "To be announced"
 msgstr ""
 
-#: lib/yabet/discord/announcement.ex:39
+#: lib/yabet/discord/announcement.ex:38
 #, elixir-autogen, elixir-format
 msgid "Use `/register <osrs username>` to enter. Your account has to exist on Wise Old Man."
 msgstr ""
 
-#: lib/yabet/discord/commands/register.ex:77
+#: lib/yabet/discord/commands/register.ex:84
 #, elixir-autogen, elixir-format
 msgid "Wise Old Man did not answer. Give it a minute and try again."
 msgstr ""
 
-#: lib/yabet/discord/commands/register.ex:69
+#: lib/yabet/discord/commands/register.ex:76
 #, elixir-autogen, elixir-format
 msgid "Wise Old Man has never heard of `%{account}`. Check the spelling, and make sure the account appears on the hiscores."
 msgstr ""
@@ -153,17 +153,17 @@ msgstr ""
 msgid "Withdraw from this server's bingo"
 msgstr ""
 
-#: lib/yabet/discord/commands/register.ex:81
+#: lib/yabet/discord/commands/register.ex:88
 #, elixir-autogen, elixir-format
 msgid "`%{account}` is already playing for somebody else in this bingo."
 msgstr ""
 
-#: lib/yabet/discord/commands/register.ex:87
+#: lib/yabet/discord/commands/register.ex:94
 #, elixir-autogen, elixir-format
 msgid "`%{account}` is already registered for %{member}."
 msgstr ""
 
-#: lib/yabet/discord/commands/register.ex:58
+#: lib/yabet/discord/commands/register.ex:65
 #, elixir-autogen, elixir-format
 msgid "`%{account}` was registered for %{member}"
 msgstr ""

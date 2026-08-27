@@ -1,0 +1,28 @@
+# Everything here is either rebuilt inside the image or host-specific. Without
+# this file the whole working tree is sent to the daemon, which for a remote
+# docker context means it goes over the network.
+
+.git
+.direnv
+.elixir_ls
+.expert
+.dexter
+
+# Rebuilt in the image by `mix deps.get` / `mix compile`.
+_build
+deps
+
+# Host-native binaries. `npm ci` reinstalls these for linux inside the image.
+assets/node_modules
+
+# Local mix/hex state from the nix shell.
+.nix-mix
+.nix-hex
+
+# `mix assets.deploy` regenerates both; copying the host's would digest stale
+# bundles into the release.
+priv/static/assets
+priv/static/cache_manifest.json
+
+# Secrets. The release reads its config from the environment at boot.
+.env

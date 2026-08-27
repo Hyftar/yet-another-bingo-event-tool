@@ -12,9 +12,23 @@ defmodule Yabet.Workers.AnnounceRegistrationWorker do
 
   use Oban.Worker, queue: :default, max_attempts: 5
 
+  alias Yabet.Bingo.Event
   alias Yabet.Discord.Announcer
 
   require Logger
+
+  @doc """
+  Queues the announcement for `event`.
+
+  The one place that knows what these jobs are keyed on, so the `:open_registration`
+  action and the admin page's "post it again" button cannot drift apart on it.
+  """
+  @spec enqueue(Event.t()) :: {:ok, Oban.Job.t()} | {:error, term()}
+  def enqueue(%Event{id: id}) do
+    %{event_id: id}
+    |> new()
+    |> Oban.insert()
+  end
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"event_id" => event_id}}) do

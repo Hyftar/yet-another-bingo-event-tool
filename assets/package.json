@@ -1,0 +1,9 @@
+{
+  "name": "yabet-assets",
+  "private": true,
+  "description": "Build-time only. The Tailwind CLI is installed through npm rather than as the standalone binary that `mix tailwind.install` downloads: the standalone build is compiled with Bun, which requires AVX2, and the deploy host's CPU does not have it. The npm CLI runs on plain Node and has no such requirement. Keep the versions in sync with `config :tailwind, :version` in config/config.exs.",
+  "dependencies": {
+    "@tailwindcss/cli": "4.3.0",
+    "tailwindcss": "4.3.0"
+  }
+}
