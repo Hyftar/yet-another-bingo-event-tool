@@ -58,6 +58,16 @@ deploy-start: ## Migrate then boot the release (run inside the container)
 	/app/bin/migrate
 	exec /app/bin/yabet start
 
+.PHONY: dispatch-day-summary
+dispatch-day-summary: ## Post the daily standings now instead of waiting for the 00:00 cron (run from your machine, against the deploy context)
+	@container=$$(docker ps -q -f name=yabet_app -f status=running | head -n 1); \
+	if [ -z "$$container" ]; then \
+		echo "No running yabet_app container. Is the stack deployed, and is docker pointed at the deploy host? (docker context ls)"; \
+		exit 1; \
+	fi; \
+	docker exec "$$container" /app/bin/yabet rpc \
+		'{:ok, job} = Oban.insert(Yabet.Workers.DaySummaryDispatchWorker.new(%{})); IO.puts("Enqueued DaySummaryDispatchWorker as job " <> to_string(job.id))'
+
 .PHONY: i18n-sync
 i18n-sync: ## Extract and merge command combined for gettext
 	mix gettext.extract
