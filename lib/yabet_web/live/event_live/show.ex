@@ -14,6 +14,8 @@ defmodule YabetWeb.EventLive.Show do
 
   import Yabet.Utils.Form
 
+  alias YabetWeb.DatetimeInput
+
   # `registration_open?` is what decides whether the bot still accepts `/register`,
   # so the page shows the same answer the bot would give rather than re-deriving
   # it from the status and the closing date.
@@ -28,7 +30,7 @@ defmodule YabetWeb.EventLive.Show do
         |> assign(tab: :board)
         |> assign_event(event)
 
-      :error ->
+      {:error, :not_found} ->
         socket
         |> put_flash(:error, dgettext("events", "That event does not exist."))
         |> push_navigate(to: ~p"/app")
@@ -74,12 +76,17 @@ defmodule YabetWeb.EventLive.Show do
 
   def handle_event("validate-event", %{"form" => params}, socket) do
     socket
-    |> assign(:event_form, AshPhoenix.Form.validate(socket.assigns.event_form, scrub(params, socket.assigns.timezone)))
+    |> assign(
+      :event_form,
+      AshPhoenix.Form.validate(socket.assigns.event_form, scrub(params, socket.assigns.timezone))
+    )
     |> wrap(:noreply)
   end
 
   def handle_event("save-event", %{"form" => params}, socket) do
-    case AshPhoenix.Form.submit(socket.assigns.event_form, params: scrub(params, socket.assigns.timezone)) do
+    case AshPhoenix.Form.submit(socket.assigns.event_form,
+           params: scrub(params, socket.assigns.timezone)
+         ) do
       {:ok, event} ->
         socket
         |> assign_event(reload(event, socket))
@@ -120,14 +127,12 @@ defmodule YabetWeb.EventLive.Show do
   defp assign_event(socket, event) do
     socket
     |> assign(:event, event)
-    |> then(
-      fn socket ->
-        event
-        |> AshPhoenix.Form.for_update(:update_settings, actor: socket.assigns.current_user)
-        |> to_form()
-        |> then(&assign(socket, :event_form, &1))
-      end
-    )
+    |> then(fn socket ->
+      event
+      |> AshPhoenix.Form.for_update(:update_settings, actor: socket.assigns.current_user)
+      |> to_form()
+      |> then(&assign(socket, :event_form, &1))
+    end)
   end
 
   # `AshPhoenix.Form.submit/2` hands back the updated record without the
@@ -147,27 +152,19 @@ defmodule YabetWeb.EventLive.Show do
     dgettext("events", "Registration is open. The announcement is on its way to Discord.")
   end
 
-  # Form params arrive as strings, and two of them need help before Ash sees them:
-  # a cleared field is `""` rather than absent, which is not the same as `nil` to
-  # an integer or a datetime; and `datetime-local` inputs leave the seconds off,
-  # which stops the timestamp parsing at all.
+  # Form params arrive as strings and need two things before Ash sees them. The
+  # datetimes are wall clocks in the admin's timezone, which `to_utc/2` turns
+  # back into instants -- see `YabetWeb.DatetimeInput`, which is also what put
+  # them on the page. And a cleared field arrives as `""` rather than absent,
+  # which is not the same as `nil` to an integer or a datetime.
   defp scrub(params, timezone) do
-    IO.inspect(timezone, label: "timezone")
-    Map.new(params, fn
+    params
+    |> DatetimeInput.to_utc(timezone)
+    |> Map.new(fn
       {key, ""} -> {key, nil}
-      {"registration_closes_at", value} ->
-        value
-        |> with_seconds()
-        |> then(&{"registration_closes_at", &1})
-      {key, value} -> {key, value}
+      pair -> pair
     end)
   end
-
-  defp with_seconds(value) when is_binary(value) do
-    if Regex.match?(~r/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, value), do: value <> ":00", else: value
-  end
-
-  defp with_seconds(value), do: value
 
   @impl Phoenix.LiveView
   def render(assigns) do
@@ -373,9 +370,9 @@ defmodule YabetWeb.EventLive.Show do
                   type="text"
                   label={dgettext("events", "Announcement channel ID")}
                 />
-                <.input
+                <.datetime_input
                   field={@event_form[:registration_closes_at]}
-                  type="datetime-local"
+                  timezone={@timezone}
                   label={dgettext("events", "Registration closes")}
                 />
                 <.input

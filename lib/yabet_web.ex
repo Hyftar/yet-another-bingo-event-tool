@@ -86,6 +86,7 @@ defmodule YabetWeb do
       import Phoenix.HTML
       # Core UI components
       import YabetWeb.CoreComponents
+      import YabetWeb.DatetimeInput
       # Components specific to bingo events, a module each
       import YabetWeb.BingoComponents.EmptyState
       import YabetWeb.BingoComponents.EventCard

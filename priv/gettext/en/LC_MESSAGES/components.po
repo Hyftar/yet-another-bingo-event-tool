@@ -20,3 +20,8 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "close"
 msgstr ""
+
+#: lib/yabet_web/components/datetime_input.ex:152
+#, elixir-autogen, elixir-format
+msgid "%{label} (%{zone})"
+msgstr ""

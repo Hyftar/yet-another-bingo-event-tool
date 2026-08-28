@@ -18,7 +18,7 @@ defmodule Yabet.Discord.Announcement do
 
   # Discord blurple, so the embed reads as coming from the bot rather than as a
   # warning or a success.
-  @colour 0x0fa641
+  @colour 0x0FA641
 
   @doc """
   The "registration is open" announcement for an event.

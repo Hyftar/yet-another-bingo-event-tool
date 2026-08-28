@@ -39,7 +39,7 @@ msgstr ""
 msgid "Act on this member's behalf. Organisers only."
 msgstr ""
 
-#: lib/yabet/discord/announcement.ex:46
+#: lib/yabet/discord/announcement.ex:49
 #, elixir-autogen, elixir-format
 msgid "Ends"
 msgstr ""
@@ -76,12 +76,12 @@ msgstr ""
 msgid "Only organisers can do this on somebody else's behalf."
 msgstr ""
 
-#: lib/yabet/discord/announcement.ex:47
+#: lib/yabet/discord/announcement.ex:50
 #, elixir-autogen, elixir-format
 msgid "Prize pool"
 msgstr ""
 
-#: lib/yabet/discord/announcement.ex:44
+#: lib/yabet/discord/announcement.ex:47
 #, elixir-autogen, elixir-format
 msgid "Registration closes"
 msgstr ""
@@ -116,7 +116,7 @@ msgstr ""
 msgid "Something went wrong withdrawing. Ask an organiser."
 msgstr ""
 
-#: lib/yabet/discord/announcement.ex:45
+#: lib/yabet/discord/announcement.ex:48
 #, elixir-autogen, elixir-format
 msgid "Starts"
 msgstr ""
@@ -127,14 +127,9 @@ msgstr ""
 msgid "The OSRS account name, as it appears in game"
 msgstr ""
 
-#: lib/yabet/discord/announcement.ex:62
+#: lib/yabet/discord/announcement.ex:65
 #, elixir-autogen, elixir-format
 msgid "To be announced"
-msgstr ""
-
-#: lib/yabet/discord/announcement.ex:38
-#, elixir-autogen, elixir-format
-msgid "Use `/register <osrs username>` to enter. Your account has to exist on Wise Old Man."
 msgstr ""
 
 #: lib/yabet/discord/commands/register.ex:84
@@ -166,4 +161,9 @@ msgstr ""
 #: lib/yabet/discord/commands/register.ex:65
 #, elixir-autogen, elixir-format
 msgid "`%{account}` was registered for %{member}"
+msgstr ""
+
+#: lib/yabet/discord/announcement.ex:38
+#, elixir-autogen, elixir-format
+msgid "Use `/register <osrs username>` to enter. Your account has to exist on Wise Old Man.\nAll dates and times are displayed in your local timezone.\n"
 msgstr ""

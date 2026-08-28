@@ -121,7 +121,8 @@ defmodule YabetWeb.AdminLive do
         |> Enum.sort_by(& &1.inserted_at)
         |> then(fn admins -> assign(socket, admins: admins) end)
 
-      {:error, reason} -> {:error, reason}
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 

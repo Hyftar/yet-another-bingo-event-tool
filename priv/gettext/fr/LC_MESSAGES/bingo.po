@@ -11,7 +11,7 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/yabet_web/bingo_format.ex:22
+#: lib/yabet_web/components/bingo_components/event_card.ex:77
 #, elixir-autogen, elixir-format
 msgid "%{completed}/%{total} tiles"
 msgstr ""
@@ -30,11 +30,6 @@ msgid_plural "%{count} teams"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/bingo_format.ex:55
-#, elixir-autogen, elixir-format
-msgid "%{from} to %{to}"
-msgstr ""
-
 #: lib/yabet_web/components/bingo_components/event_card.ex:63
 #, elixir-autogen, elixir-format
 msgid "1 submission to review"
@@ -42,7 +37,7 @@ msgid_plural "%{count} submissions to review"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/bingo_format.ex:52
+#: lib/yabet/utils/datetime.ex:49
 #, elixir-autogen, elixir-format
 msgid "Dates not set"
 msgstr ""
@@ -67,7 +62,7 @@ msgstr ""
 msgid "Player"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:241
+#: lib/yabet_web/live/event_live/show.ex:236
 #, elixir-autogen, elixir-format
 msgid "Players"
 msgstr ""
@@ -82,7 +77,7 @@ msgstr ""
 msgid "Team"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:240
+#: lib/yabet_web/live/event_live/show.ex:235
 #, elixir-autogen, elixir-format
 msgid "Teams"
 msgstr ""
@@ -99,7 +94,7 @@ msgid_plural "%{count} pts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/bingo_format.ex:36
+#: lib/yabet/utils/datetime.ex:55
 #, elixir-autogen, elixir-format
-msgid "%{datetime} %{zone}"
+msgid "%{from} to %{to}, %{timezone}"
 msgstr ""

@@ -75,7 +75,8 @@ defmodule YabetWeb.BingoComponents.EventCard do
           </span>
           <span :if={@tiles_total > 0}>
             {dgettext(
-              "bingo", "%{completed}/%{total} tiles",
+              "bingo",
+              "%{completed}/%{total} tiles",
               completed: @tiles_completed,
               total: @tiles_total
             )}

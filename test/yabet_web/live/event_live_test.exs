@@ -122,7 +122,7 @@ defmodule YabetWeb.EventLiveTest do
     end
   end
 
-  describe "the Discord settings form" do
+  describe "the event settings form" do
     setup %{conn: conn} do
       open = event(%{status: :open})
       {:ok, live, _html} = live(conn, ~p"/app/events/#{open.id}")
@@ -135,12 +135,12 @@ defmodule YabetWeb.EventLiveTest do
     test "saves the ids the bot needs", %{live: live, event: event} do
       html =
         live
-        |> form("#discord-settings",
+        |> form("#event-settings",
           form: %{discord_guild_id: @guild_id, discord_channel_id: @channel_id}
         )
         |> render_submit()
 
-      assert html =~ "Discord settings saved"
+      assert html =~ "Event settings saved"
 
       saved = Bingo.get_event!(event.id)
       assert saved.discord_guild_id == @guild_id
@@ -149,17 +149,55 @@ defmodule YabetWeb.EventLiveTest do
 
     test "saves a closing date and a prize pool", %{live: live, event: event} do
       live
-      |> form("#discord-settings",
+      |> form("#event-settings",
         form: %{registration_closes_at: "2026-08-29T20:30", prize_pool: "50000000"}
       )
       |> render_submit()
 
       saved = Bingo.get_event!(event.id)
 
-      # The browser leaves the seconds off a `datetime-local` value, which does
-      # not parse as a timestamp until they are put back.
+      # Nothing has reported a timezone, so the wall clock is read as UTC. The
+      # browser also leaves the seconds off a `datetime-local` value, which does
+      # not parse as a timestamp until `YabetWeb.DatetimeInput` puts them back.
       assert saved.registration_closes_at == ~U[2026-08-29 20:30:00.000000Z]
       assert saved.prize_pool == 50_000_000
+    end
+
+    test "reads a closing date in the browser's timezone and stores UTC", %{
+      live: live,
+      event: event
+    } do
+      render_hook(live, YabetWeb.BrowserTimezone.event(), %{"timezone" => "America/Toronto"})
+
+      live
+      |> form("#event-settings", form: %{registration_closes_at: "2026-08-29T20:30"})
+      |> render_submit()
+
+      # Half eight in the evening in Toronto, which in August is four hours
+      # behind UTC and so half past midnight the next day.
+      assert Bingo.get_event!(event.id).registration_closes_at ==
+               ~U[2026-08-30 00:30:00.000000Z]
+    end
+
+    test "shows a stored date back in the browser's timezone, and names it", %{live: live} do
+      render_hook(live, YabetWeb.BrowserTimezone.event(), %{"timezone" => "America/Toronto"})
+
+      live
+      |> form("#event-settings", form: %{registration_closes_at: "2026-08-29T20:30"})
+      |> render_submit()
+
+      html = render(live)
+
+      # Round trips to the wall clock that was typed, not to the 00:30 stored.
+      assert html =~ ~s(value="2026-08-29T20:30")
+      assert html =~ "Registration closes (EDT)"
+
+      # The hidden input is what tells `to_utc/2` which field to convert, so the
+      # page cannot grow a datetime that quietly skips the conversion.
+      assert has_element?(
+               live,
+               ~s(input[type="hidden"][name="form[_local_datetimes][]"][value="registration_closes_at"])
+             )
     end
 
     # A cleared input posts `""`, not nothing, and `""` is not a number.
@@ -169,7 +207,7 @@ defmodule YabetWeb.EventLiveTest do
       {:ok, live, _html} = live(conn, ~p"/app/events/#{open.id}")
       live |> element("button", "Settings") |> render_click()
 
-      live |> form("#discord-settings", form: %{prize_pool: ""}) |> render_submit()
+      live |> form("#event-settings", form: %{prize_pool: ""}) |> render_submit()
 
       assert Bingo.get_event!(open.id).prize_pool == nil
     end
@@ -177,10 +215,10 @@ defmodule YabetWeb.EventLiveTest do
     test "shows an error rather than saving a channel id that is too long", %{live: live} do
       html =
         live
-        |> form("#discord-settings", form: %{discord_channel_id: String.duplicate("9", 64)})
+        |> form("#event-settings", form: %{discord_channel_id: String.duplicate("9", 64)})
         |> render_submit()
 
-      refute html =~ "Discord settings saved"
+      refute html =~ "Event settings saved"
     end
   end
 end
