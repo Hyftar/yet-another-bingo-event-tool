@@ -12,17 +12,17 @@ defmodule YabetWeb.AdminLive do
 
   alias Yabet.Accounts
 
+  import Yabet.Utils.Form
+
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do
-    {:ok,
-     socket
-     |> assign(:page_title, dgettext("admins", "Admins"))
-     # Holds the one-time link straight after it is minted. Nothing can rebuild
-     # it later, so it lives in assigns until the page is left.
-     |> assign(:fresh_invite_url, nil)
-     |> assign(:confirming_delete?, false)
-     |> load_admins()
-     |> load_invitations()}
+    socket
+    |> assign(:page_title, dgettext("admins", "Admins"))
+    |> assign(:fresh_invite_url, nil)
+    |> assign(:confirming_delete?, false)
+    |> load_admins()
+    |> load_invitations()
+    |> wrap(:ok)
   end
 
   @impl Phoenix.LiveView
@@ -31,14 +31,15 @@ defmodule YabetWeb.AdminLive do
            actor: socket.assigns.current_user
          ) do
       {:ok, invitation} ->
-        {:noreply,
-         socket
-         |> assign(:fresh_invite_url, invite_url(invitation))
-         |> load_invitations()}
+        socket
+        |> assign(:fresh_invite_url, invite_url(invitation))
+        |> load_invitations()
+        |> wrap(:noreply)
 
       {:error, _reason} ->
-        {:noreply,
-         put_flash(socket, :error, dgettext("admins", "Could not create an invitation."))}
+        socket
+        |> put_flash(:error, dgettext("admins", "Could not create an invitation."))
+        |> wrap(:noreply)
     end
   end
 
@@ -51,22 +52,28 @@ defmodule YabetWeb.AdminLive do
 
     with {:ok, invitation} <- Accounts.get_invitation(id, actor: actor),
          :ok <- Accounts.revoke_invitation(invitation, actor: actor) do
-      {:noreply,
-       socket
-       |> put_flash(:info, dgettext("admins", "Invitation revoked."))
-       |> load_invitations()}
+      socket
+      |> put_flash(:info, dgettext("admins", "Invitation revoked."))
+      |> load_invitations()
+      |> wrap(:noreply)
     else
       _error ->
-        {:noreply, put_flash(socket, :error, dgettext("admins", "Could not revoke that."))}
+        socket
+        |> put_flash(:error, dgettext("admins", "Could not revoke that."))
+        |> wrap(:noreply)
     end
   end
 
   def handle_event("confirm-delete", _params, socket) do
-    {:noreply, assign(socket, :confirming_delete?, true)}
+    socket
+    |> assign(:confirming_delete?, true)
+    |> wrap(:noreply)
   end
 
   def handle_event("cancel-delete", _params, socket) do
-    {:noreply, assign(socket, :confirming_delete?, false)}
+    socket
+    |> assign(:confirming_delete?, false)
+    |> wrap(:noreply)
   end
 
   def handle_event("delete-account", _params, socket) do
@@ -74,15 +81,47 @@ defmodule YabetWeb.AdminLive do
 
     case Accounts.delete_account(actor, actor: actor) do
       :ok ->
-        # A full navigation, not a patch: the session cookie has to be dropped and
-        # only a real HTTP response can do that.
-        {:noreply, redirect(socket, to: ~p"/log-out?_method=delete")}
+        socket
+        |> redirect(to: ~p"/")
+        |> wrap(:noreply)
 
       {:error, error} ->
-        {:noreply,
-         socket
-         |> assign(:confirming_delete?, false)
-         |> put_flash(:error, delete_error(error))}
+        socket
+        |> assign(:confirming_delete?, false)
+        |> put_flash(:error, delete_error(error))
+        |> wrap(:noreply)
+    end
+  end
+
+  defp load_invitations(socket) do
+    case Accounts.list_pending_invitations(actor: socket.assigns.current_user) do
+      {:ok, invitations} -> invitations
+      {:error, _reason} -> []
+    end
+    |> then(fn invitations -> assign(socket, pending_invitations: invitations) end)
+  end
+
+  defp invite_url(invitation) do
+    url(~p"/invite/#{invitation.__metadata__.token}")
+  end
+
+  defp delete_error(%Ash.Error.Invalid{errors: errors}) do
+    Enum.map_join(errors, " ", fn
+      %{message: message} when is_binary(message) -> message
+      _error -> dgettext("admins", "That did not work.")
+    end)
+  end
+
+  defp delete_error(_other), do: dgettext("admins", "That did not work.")
+
+  defp load_admins(socket) do
+    case Accounts.list_admins(actor: socket.assigns.current_user) do
+      {:ok, admins} ->
+        admins
+        |> Enum.sort_by(& &1.inserted_at)
+        |> then(fn admins -> assign(socket, admins: admins) end)
+
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -247,40 +286,4 @@ defmodule YabetWeb.AdminLive do
     </Layouts.Admin.shell>
     """
   end
-
-  defp load_admins(socket) do
-    case Accounts.list_admins(actor: socket.assigns.current_user) do
-      {:ok, admins} -> assign(socket, :admins, Enum.sort_by(admins, & &1.inserted_at))
-      {:error, _reason} -> assign(socket, :admins, [])
-    end
-  end
-
-  defp load_invitations(socket) do
-    case Accounts.list_pending_invitations(actor: socket.assigns.current_user) do
-      {:ok, invitations} -> assign(socket, :pending_invitations, invitations)
-      {:error, _reason} -> assign(socket, :pending_invitations, [])
-    end
-  end
-
-  defp invite_url(invitation) do
-    url(~p"/invite/#{invitation.__metadata__.token}")
-  end
-
-  defp blank_to_nil(value) when is_binary(value) do
-    case String.trim(value) do
-      "" -> nil
-      trimmed -> trimmed
-    end
-  end
-
-  defp blank_to_nil(_other), do: nil
-
-  defp delete_error(%Ash.Error.Invalid{errors: errors}) do
-    Enum.map_join(errors, " ", fn
-      %{message: message} when is_binary(message) -> message
-      _error -> dgettext("admins", "That did not work.")
-    end)
-  end
-
-  defp delete_error(_other), do: dgettext("admins", "That did not work.")
 end

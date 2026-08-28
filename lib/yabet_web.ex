@@ -92,8 +92,8 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.NotBuiltYet
       import YabetWeb.BingoComponents.StatusBadge
       import YabetWeb.BingoComponents.SummaryTile
-      # Display formatting for bingo values
-      import YabetWeb.BingoFormat
+      # Display formatting for DateTimes
+      import Yabet.Utils.DateTime
 
       unquote(utils())
 

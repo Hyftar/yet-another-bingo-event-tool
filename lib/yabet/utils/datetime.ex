@@ -1,4 +1,4 @@
-defmodule YabetWeb.BingoFormat do
+defmodule Yabet.Utils.DateTime do
   @moduledoc """
   Turns bingo values into the strings the admin pages show.
 
@@ -17,11 +17,6 @@ defmodule YabetWeb.BingoFormat do
 
   alias Yabet.Timezone
 
-  @doc "How many tiles of the board are done, as `37/100 tiles`."
-  def tile_progress(completed, total) do
-    dgettext("bingo", "%{completed}/%{total} tiles", completed: completed, total: total)
-  end
-
   @doc """
   Formats a `DateTime` as `Aug 18, 18:00 UTC`, in `timezone` and in the locale
   the page is in.
@@ -33,7 +28,9 @@ defmodule YabetWeb.BingoFormat do
   def format_datetime(%DateTime{} = at, timezone) do
     at = in_zone(at, timezone)
 
-    dgettext("bingo", "%{datetime} %{zone}",
+    dgettext(
+      "datetime",
+      "%{datetime} %{zone}",
       datetime: localized(at, :MMMdHm),
       zone: at.zone_abbr
     )
@@ -52,24 +49,28 @@ defmodule YabetWeb.BingoFormat do
   def format_range(nil, nil, _timezone), do: dgettext("bingo", "Dates not set")
 
   def format_range(%DateTime{} = from, %DateTime{} = to, timezone) do
-    dgettext("bingo", "%{from} to %{to}",
-      from: localized(in_zone(from, timezone), :MMMd),
-      to: localized(in_zone(to, timezone), :yMMMd)
+    local_from = in_zone(from, timezone)
+    local_to = in_zone(to, timezone)
+
+    dgettext(
+      "bingo",
+      "%{from} to %{to}, %{timezone}",
+      from: localized(local_from, :MMMd),
+      to: localized(local_to, :yMMMd),
+      timezone: local_from.zone_abbr
     )
   end
 
   defp in_zone(%DateTime{} = at, timezone) do
     case Timezone.to_zone(at, timezone) do
       {:ok, converted} -> converted
-      # A zone the database does not know. It was validated on the way in, so
-      # this is the belt to that braces: showing UTC beats raising on the page.
       {:error, _reason} -> at
     end
   end
 
   # The formats are CLDR skeletons, not patterns: `:MMMdHm` asks for a month, a
   # day, an hour and a minute, and the locale decides the order and the
-  # separators -- "Aug 18, 18:00" in English, "18 aout, 18:00" in French. A
+  # separators -- "Aug 18, 18:00" in English, "18 août, 18:00" in French. A
   # literal pattern would hold English word order in every locale, which is the
   # whole problem with `Calendar.strftime/2`.
   #

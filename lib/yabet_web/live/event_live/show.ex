@@ -12,6 +12,8 @@ defmodule YabetWeb.EventLive.Show do
   alias Yabet.Bingo
   alias Yabet.Workers.AnnounceRegistrationWorker
 
+  import Yabet.Utils.Form
+
   # `registration_open?` is what decides whether the bot still accepts `/register`,
   # so the page shows the same answer the bot would give rather than re-deriving
   # it from the status and the closing date.
@@ -19,22 +21,19 @@ defmodule YabetWeb.EventLive.Show do
 
   @impl Phoenix.LiveView
   def mount(%{"id" => id}, _session, socket) do
-    # TODO: a missing event should render the 404 page rather than bouncing to the
-    # dashboard with a flash. That needs an `Ash.Error` handler on the endpoint.
     case fetch_event(id, socket) do
       {:ok, event} ->
         socket
-        |> assign(:page_title, event.name)
-        |> assign(:tab, :board)
+        |> assign(page_title: event.name)
+        |> assign(tab: :board)
         |> assign_event(event)
-        |> wrap(:ok)
 
       :error ->
         socket
         |> put_flash(:error, dgettext("events", "That event does not exist."))
         |> push_navigate(to: ~p"/app")
-        |> wrap(:ok)
     end
+    |> wrap(:ok)
   end
 
   @impl Phoenix.LiveView
@@ -59,9 +58,6 @@ defmodule YabetWeb.EventLive.Show do
     end
   end
 
-  # Separate from opening registration, because the announcement carries the dates
-  # and the pot: those change, and re-posting them should not mean changing the
-  # event's status to do it.
   def handle_event("announce", _params, socket) do
     case AnnounceRegistrationWorker.enqueue(socket.assigns.event) do
       {:ok, _job} ->
@@ -76,23 +72,23 @@ defmodule YabetWeb.EventLive.Show do
     end
   end
 
-  def handle_event("validate-discord", %{"form" => params}, socket) do
+  def handle_event("validate-event", %{"form" => params}, socket) do
     socket
-    |> assign(:discord_form, AshPhoenix.Form.validate(socket.assigns.discord_form, scrub(params)))
+    |> assign(:event_form, AshPhoenix.Form.validate(socket.assigns.event_form, scrub(params, socket.assigns.timezone)))
     |> wrap(:noreply)
   end
 
-  def handle_event("save-discord", %{"form" => params}, socket) do
-    case AshPhoenix.Form.submit(socket.assigns.discord_form, params: scrub(params)) do
+  def handle_event("save-event", %{"form" => params}, socket) do
+    case AshPhoenix.Form.submit(socket.assigns.event_form, params: scrub(params, socket.assigns.timezone)) do
       {:ok, event} ->
         socket
         |> assign_event(reload(event, socket))
-        |> put_flash(:info, dgettext("events", "Discord settings saved."))
+        |> put_flash(:info, dgettext("events", "Event settings saved."))
         |> wrap(:noreply)
 
       {:error, form} ->
         socket
-        |> assign(:discord_form, form)
+        |> assign(:event_form, form)
         |> wrap(:noreply)
     end
   end
@@ -117,23 +113,21 @@ defmodule YabetWeb.EventLive.Show do
            Bingo.get_event(id, load: @loads, actor: socket.assigns.current_user) do
       {:ok, event}
     else
-      _not_found -> :error
+      _not_found -> {:error, :not_found}
     end
   end
 
   defp assign_event(socket, event) do
     socket
     |> assign(:event, event)
-    |> assign_discord_form(event)
-  end
-
-  defp assign_discord_form(socket, event) do
-    form =
-      event
-      |> AshPhoenix.Form.for_update(:update_discord_settings, actor: socket.assigns.current_user)
-      |> to_form()
-
-    assign(socket, :discord_form, form)
+    |> then(
+      fn socket ->
+        event
+        |> AshPhoenix.Form.for_update(:update_settings, actor: socket.assigns.current_user)
+        |> to_form()
+        |> then(&assign(socket, :event_form, &1))
+      end
+    )
   end
 
   # `AshPhoenix.Form.submit/2` hands back the updated record without the
@@ -157,10 +151,14 @@ defmodule YabetWeb.EventLive.Show do
   # a cleared field is `""` rather than absent, which is not the same as `nil` to
   # an integer or a datetime; and `datetime-local` inputs leave the seconds off,
   # which stops the timestamp parsing at all.
-  defp scrub(params) do
+  defp scrub(params, timezone) do
+    IO.inspect(timezone, label: "timezone")
     Map.new(params, fn
       {key, ""} -> {key, nil}
-      {"registration_closes_at", value} -> {"registration_closes_at", with_seconds(value)}
+      {"registration_closes_at", value} ->
+        value
+        |> with_seconds()
+        |> then(&{"registration_closes_at", &1})
       {key, value} -> {key, value}
     end)
   end
@@ -334,8 +332,7 @@ defmodule YabetWeb.EventLive.Show do
             <p class="text-sm text-base-content/70">
               {dgettext(
                 "events",
-                "Metric tiles resolve from a WOM competition created for the event. %{worker} keeps its participant list in sync.",
-                worker: "Yabet.Workers.UpdateCompetitionWorker"
+                "Metric tiles resolve from a WOM competition created for the event. A worker keeps the participant list in sync."
               )}
             </p>
             <.list>
@@ -351,7 +348,7 @@ defmodule YabetWeb.EventLive.Show do
 
         <div class="card border border-base-300 bg-base-100">
           <div class="card-body gap-4">
-            <h3 class="card-title text-base">{dgettext("events", "Discord")}</h3>
+            <h3 class="card-title text-base">{dgettext("events", "General settings")}</h3>
             <p class="text-sm text-base-content/70">
               {dgettext(
                 "events",
@@ -360,29 +357,29 @@ defmodule YabetWeb.EventLive.Show do
             </p>
 
             <.form
-              for={@discord_form}
-              id="discord-settings"
-              phx-change="validate-discord"
-              phx-submit="save-discord"
+              for={@event_form}
+              id="event-settings"
+              phx-change="validate-event"
+              phx-submit="save-event"
             >
               <div class="grid gap-4 sm:grid-cols-2">
                 <.input
-                  field={@discord_form[:discord_guild_id]}
+                  field={@event_form[:discord_guild_id]}
                   type="text"
                   label={dgettext("events", "Server ID")}
                 />
                 <.input
-                  field={@discord_form[:discord_channel_id]}
+                  field={@event_form[:discord_channel_id]}
                   type="text"
                   label={dgettext("events", "Announcement channel ID")}
                 />
                 <.input
-                  field={@discord_form[:registration_closes_at]}
+                  field={@event_form[:registration_closes_at]}
                   type="datetime-local"
                   label={dgettext("events", "Registration closes")}
                 />
                 <.input
-                  field={@discord_form[:prize_pool]}
+                  field={@event_form[:prize_pool]}
                   type="number"
                   min="0"
                   step="1"
@@ -413,8 +410,6 @@ defmodule YabetWeb.EventLive.Show do
     </Layouts.Admin.shell>
     """
   end
-
-  defp blank?(value), do: value in [nil, ""]
 
   # Built per render rather than held in a module attribute so the labels follow
   # the current locale.

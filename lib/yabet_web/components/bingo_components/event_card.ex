@@ -10,7 +10,7 @@ defmodule YabetWeb.BingoComponents.EventCard do
   use Gettext, backend: YabetWeb.Gettext
 
   import YabetWeb.BingoComponents.StatusBadge, only: [status_badge: 1]
-  import YabetWeb.BingoFormat, only: [format_range: 3, tile_progress: 2]
+  import Yabet.Utils.DateTime, only: [format_range: 3]
   import YabetWeb.CoreComponents, only: [icon: 1]
 
   @doc """
@@ -73,7 +73,13 @@ defmodule YabetWeb.BingoComponents.EventCard do
           <span>
             {dngettext("bingo", "%{count} player", "%{count} players", @event.participant_count)}
           </span>
-          <span :if={@tiles_total > 0}>{tile_progress(@tiles_completed, @tiles_total)}</span>
+          <span :if={@tiles_total > 0}>
+            {dgettext(
+              "bingo", "%{completed}/%{total} tiles",
+              completed: @tiles_completed,
+              total: @tiles_total
+            )}
+          </span>
         </div>
 
         <progress

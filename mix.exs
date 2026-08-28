@@ -21,11 +21,7 @@ defmodule Yabet.MixProject do
   # Run "mix help compile.app" to learn about applications.
   def application do
     [
-      # `:nostrum` is an included application: it is loaded but not started by
-      # OTP, so `Yabet.Application` can decide at boot whether to bring the
-      # Discord bot up at all. Its own runtime applications have to be named
-      # here, because a `runtime: false` dependency contributes none of its own.
-      extra_applications: [:logger, :runtime_tools, :gun, :certifi, :mime],
+      extra_applications: [:logger, :runtime_tools, :gun, :certifi, :mime, :os_mon],
       included_applications: [:nostrum],
       mod: {Yabet.Application, []}
     ]
@@ -92,35 +88,18 @@ defmodule Yabet.MixProject do
       {:ecto_sql, "~> 3.14"},
       {:postgrex, "~> 0.22"},
       {:oban, "~> 2.23"},
-
-      # Discord. The bot holds a gateway websocket, so nothing new has to be
-      # publicly reachable; `Yabet.Application` only starts it when a token is
-      # configured, which keeps dev and test off Discord entirely.
-      # `runtime: false` because nostrum raises at application start when no bot
-      # token is configured, which would take dev and test down with it. See
-      # `Yabet.Discord` for how it is started instead.
       {:nostrum, "~> 0.10.4", runtime: false},
 
       # Misc
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
-      # `override: true` because Timex still requires `gettext ~> 0.26`, one major
-      # behind. Gettext 1.0 is 0.26 with the deprecations removed, and Timex only
-      # uses it for its own month and day names, which nothing here calls.
       {:gettext, "~> 1.0", override: true},
-      # CLDR, for dates that localise. `Calendar.strftime/2` hardcodes English
-      # month names, so anything it formats stays English in every locale.
       {:ex_cldr_dates_times, "~> 2.23"},
-      # Timezone conversion, and the IANA database behind it (`:tzdata`, which
-      # Timex depends on). CLDR formats a `DateTime`; it does not move one
-      # between zones.
       {:timex, "~> 3.7"},
       {:dns_cluster, "~> 0.2.0"},
       {:jason, "~> 1.4"},
       {:req, "~> 0.7"},
       {:dotenvy, "~> 1.1"}
-      # `:plug` used to be declared here for `Req.Test`; it now comes in through
-      # Phoenix in every environment, so declaring it again would only conflict.
     ]
   end
 

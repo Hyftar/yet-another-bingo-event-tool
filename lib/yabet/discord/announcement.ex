@@ -18,7 +18,7 @@ defmodule Yabet.Discord.Announcement do
 
   # Discord blurple, so the embed reads as coming from the bot rather than as a
   # warning or a success.
-  @colour 0x5865F2
+  @colour 0x0fa641
 
   @doc """
   The "registration is open" announcement for an event.
@@ -37,7 +37,10 @@ defmodule Yabet.Discord.Announcement do
           description:
             dgettext(
               "discord",
-              "Use `/register <osrs username>` to enter. Your account has to exist on Wise Old Man."
+              """
+              Use `/register <osrs username>` to enter. Your account has to exist on Wise Old Man.
+              All dates and times are displayed in your local timezone.
+              """
             ),
           color: @colour,
           fields: [

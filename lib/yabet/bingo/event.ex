@@ -170,7 +170,7 @@ defmodule Yabet.Bingo.Event do
       prepare build(sort: [starts_at: :asc])
     end
 
-    update :update_discord_settings do
+    update :update_settings do
       description """
       The fields the bot reads, and nothing else.
 
