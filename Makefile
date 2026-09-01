@@ -68,6 +68,37 @@ dispatch-day-summary: ## Post the daily standings now instead of waiting for the
 	docker exec "$$container" /app/bin/yabet rpc \
 		'{:ok, job} = Oban.insert(Yabet.Workers.DaySummaryDispatchWorker.new(%{})); IO.puts("Enqueued DaySummaryDispatchWorker as job " <> to_string(job.id))'
 
+.PHONY: dispatch-team-summary
+dispatch-team-summary: ## Post a single team's daily standings now, picking the team from a prompt (run from your machine, against the deploy context)
+	@container=$$(docker ps -q -f name=yabet_app -f status=running | head -n 1); \
+	if [ -z "$$container" ]; then \
+		echo "No running yabet_app container. Is the stack deployed, and is docker pointed at the deploy host? (docker context ls)"; \
+		exit 1; \
+	fi; \
+	teams=$$(docker exec "$$container" /app/bin/yabet rpc \
+		'import Ecto.Query; Yabet.Repo.all(from(t in Yabet.Schemas.Team, order_by: t.team_name, select: {t.id, t.team_name, t.webhook_url})) |> Enum.each(fn {id, name, url} -> IO.puts(Enum.join([to_string(id), name, if(is_binary(url) and url != "", do: "yes", else: "no")], "\t")) end)'); \
+	if [ -z "$$teams" ]; then \
+		echo "No teams found."; \
+		exit 1; \
+	fi; \
+	echo "Available teams:"; \
+	echo "$$teams" | awk -F'\t' '{ line = sprintf("  %-6s %-32s %s", $$1, $$2, ($$3 == "yes" ? "" : "(no webhook)")); sub(/ +$$/, "", line); print line }'; \
+	printf "Team id to dispatch for: "; \
+	read -r choice; \
+	entry=$$(echo "$$teams" | awk -F'\t' -v id="$$choice" '$$1 == id { print; exit }'); \
+	if [ -z "$$entry" ]; then \
+		echo "No team with id \"$$choice\"."; \
+		exit 1; \
+	fi; \
+	if [ "$$(printf '%s' "$$entry" | cut -f3)" != "yes" ]; then \
+		echo "That team has no webhook_url, so its summary has nowhere to go. Set one first."; \
+		exit 1; \
+	fi; \
+	team_id=$$(printf '%s' "$$entry" | cut -f1); \
+	echo "Dispatching the daily summary for $$(printf '%s' "$$entry" | cut -f2) ..."; \
+	docker exec "$$container" /app/bin/yabet rpc \
+		"{:ok, job} = Oban.insert(Yabet.Workers.DaySummaryWorker.new(%{team_id: $$team_id})); IO.puts(\"Enqueued DaySummaryWorker for team $$team_id as job \" <> to_string(job.id))"
+
 .PHONY: i18n-sync
 i18n-sync: ## Extract and merge command combined for gettext
 	mix gettext.extract
