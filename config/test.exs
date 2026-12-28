@@ -32,6 +32,12 @@ config :yabet, Yabet.WOM,
   max_retries: 0,
   plug: {Req.Test, Yabet.WOM.Client}
 
+config :yabet, Yabet.Osrs.Wiki, max_retries: 0, plug: {Req.Test, Yabet.Osrs.Wiki}
+
+config :yabet, Yabet.Discord.Screenshot,
+  max_retries: 0,
+  plug: {Req.Test, Yabet.Discord.Screenshot}
+
 # No bot token is configured in test, so nostrum never starts and there is no
 # gateway. The stub answers for it and records what the bot tried to send, which
 # is what the command tests assert on.

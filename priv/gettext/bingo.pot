@@ -37,7 +37,7 @@ msgid_plural "%{count} submissions to review"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet/utils/datetime.ex:49
+#: lib/yabet/utils/datetime.ex:50
 #, elixir-autogen, elixir-format
 msgid "Dates not set"
 msgstr ""
@@ -57,12 +57,8 @@ msgstr ""
 msgid "Open for registration"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:157
-#, elixir-autogen, elixir-format
-msgid "Player"
-msgstr ""
-
-#: lib/yabet_web/live/event_live/show.ex:236
+#: lib/yabet_web/live/event_live/show.ex:530
+#: lib/yabet_web/live/event_live/show.ex:552
 #, elixir-autogen, elixir-format
 msgid "Players"
 msgstr ""
@@ -72,12 +68,13 @@ msgstr ""
 msgid "Running"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:158
+#: lib/yabet_web/components/bingo_components/board_panel.ex:89
+#: lib/yabet_web/live/submission_review_live.ex:363
 #, elixir-autogen, elixir-format
 msgid "Team"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:235
+#: lib/yabet_web/live/event_live/show.ex:529
 #, elixir-autogen, elixir-format
 msgid "Teams"
 msgstr ""
@@ -87,14 +84,50 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:110
+#: lib/yabet_web/components/bingo_components/board_grid.ex:71
 #, elixir-autogen, elixir-format
 msgid "%{count} pt"
 msgid_plural "%{count} pts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet/utils/datetime.ex:55
+#: lib/yabet/utils/datetime.ex:57
 #, elixir-autogen, elixir-format
 msgid "%{from} to %{to}, %{timezone}"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/item_tags.ex:16
+#, elixir-autogen, elixir-format
+msgid "Collection log"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/item_tags.ex:25
+#, elixir-autogen, elixir-format
+msgid "Free to play"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/item_tags.ex:25
+#, elixir-autogen, elixir-format
+msgid "Members"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/item_tags.ex:28
+#, elixir-autogen, elixir-format
+msgid "Not in the main game"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/item_tags.ex:20
+#, elixir-autogen, elixir-format
+msgid "Tradeable"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/item_tags.ex:21
+#, elixir-autogen, elixir-format
+msgid "Untradeable"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/gp_amount.ex:31
+#: lib/yabet_web/components/bingo_components/gp_amount.ex:35
+#, elixir-autogen, elixir-format
+msgid "%{amount} gp"
 msgstr ""

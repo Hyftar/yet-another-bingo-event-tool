@@ -63,7 +63,7 @@ defmodule YabetWeb.DatetimeInput do
     doc: "IANA zone to read and write in, from `YabetWeb.BrowserTimezone`"
 
   attr :label, :string, default: nil
-  attr :rest, :global
+  attr :rest, :global, include: ~w(required)
 
   def datetime_input(assigns) do
     local = local_value(assigns.field.value, assigns.timezone)

@@ -19,7 +19,7 @@ defmodule YabetWeb.BingoComponents.EventCard do
   Events with submissions waiting are outlined and carry a count, so a glance at
   the dashboard is enough to know where the work is.
 
-  `team_count` and `participant_count` are aggregates and have to be loaded.
+  `phase`, `team_count` and `participant_count` have to be loaded.
   Tiles and submissions have no resource yet, so those counts are read
   defensively and the parts of the card that show them are left out entirely
   rather than rendered as a permanent zero -- an empty progress bar on every card
@@ -55,7 +55,7 @@ defmodule YabetWeb.BingoComponents.EventCard do
               {format_range(@event.starts_at, @event.ends_at, @timezone)}
             </p>
           </div>
-          <.status_badge status={@event.status} />
+          <.status_badge status={@event.phase} />
         </div>
 
         <div :if={@awaiting > 0} class="flex items-center gap-2 text-sm font-medium text-warning">

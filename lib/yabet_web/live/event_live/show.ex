@@ -10,25 +10,30 @@ defmodule YabetWeb.EventLive.Show do
   use YabetWeb, :live_view
 
   alias Yabet.Bingo
+  alias Yabet.Bingo.Scoreboard
+  alias Yabet.Bingo.SubmissionNotifier
   alias Yabet.Workers.AnnounceRegistrationWorker
 
   import Yabet.Utils.Form
 
-  alias YabetWeb.DatetimeInput
+  alias YabetWeb.EventParams
 
   # `registration_open?` is what decides whether the bot still accepts `/register`,
   # so the page shows the same answer the bot would give rather than re-deriving
   # it from the status and the closing date.
-  @loads [:team_count, :participant_count, :registration_open?]
+  @loads [:phase, :team_count, :participant_count, :pending_submissions, :registration_open?]
 
   @impl Phoenix.LiveView
   def mount(%{"id" => id}, _session, socket) do
+    if connected?(socket), do: SubmissionNotifier.subscribe()
+
     case fetch_event(id, socket) do
       {:ok, event} ->
         socket
         |> assign(page_title: event.name)
-        |> assign(tab: :board)
+        |> assign(tab: :board, team_id: nil, refused_resizes: 0)
         |> assign_event(event)
+        |> assign_scoreboard()
 
       {:error, :not_found} ->
         socket
@@ -38,6 +43,16 @@ defmodule YabetWeb.EventLive.Show do
     |> wrap(:ok)
   end
 
+  # Only the counts and the board. `assign_event/2` would rebuild the settings
+  # form and throw away whatever is being typed into it.
+  @impl Phoenix.LiveView
+  def handle_info(:submissions_changed, socket) do
+    socket
+    |> assign(:event, reload(socket.assigns.event, socket))
+    |> assign_scoreboard()
+    |> wrap(:noreply)
+  end
+
   @impl Phoenix.LiveView
   def handle_event("select-tab", %{"tab" => tab}, socket) do
     socket
@@ -45,47 +60,66 @@ defmodule YabetWeb.EventLive.Show do
     |> wrap(:noreply)
   end
 
+  def handle_event("create-board", %{"size" => size}, socket) do
+    %{event_id: socket.assigns.event.id, size: size}
+    |> Bingo.create_board(actor: socket.assigns.current_user)
+    |> board_changed(socket, dgettext("board", "Could not create the board."))
+  end
+
+  def handle_event("resize-board", %{"size" => size}, socket) do
+    socket.assigns.scoreboard.board
+    |> Bingo.resize_board(size, actor: socket.assigns.current_user)
+    |> board_changed(
+      socket,
+      dgettext(
+        "board",
+        "Some tiles that would no longer fit have something on them. Clear those first."
+      )
+    )
+  end
+
+  def handle_event("view-team", %{"team_id" => team_id}, socket) do
+    team = Enum.find(socket.assigns.scoreboard.teams, &(to_string(&1.id) == team_id))
+    socket |> assign(:team_id, team && team.id) |> wrap(:noreply)
+  end
+
   def handle_event("open-registration", _params, socket) do
     case Bingo.open_registration(socket.assigns.event, actor: socket.assigns.current_user) do
       {:ok, event} ->
         socket
-        |> assign_event(event)
+        |> assign(:event, reload(event, socket))
         |> put_flash(:info, opened_message(event))
         |> wrap(:noreply)
 
       {:error, _reason} ->
         socket
+        |> assign(:event, reload(socket.assigns.event, socket))
         |> put_flash(:error, dgettext("events", "Could not open registration."))
         |> wrap(:noreply)
     end
   end
 
+  # Read again first: the page may have been open since before the event ended.
   def handle_event("announce", _params, socket) do
-    case AnnounceRegistrationWorker.enqueue(socket.assigns.event) do
-      {:ok, _job} ->
-        socket
-        |> put_flash(:info, dgettext("events", "The announcement is on its way to Discord."))
-        |> wrap(:noreply)
-
-      {:error, _reason} ->
-        socket
-        |> put_flash(:error, dgettext("events", "Could not queue the announcement."))
-        |> wrap(:noreply)
-    end
+    socket = assign(socket, :event, reload(socket.assigns.event, socket))
+    announce(socket.assigns.event, socket)
   end
 
   def handle_event("validate-event", %{"form" => params}, socket) do
     socket
     |> assign(
       :event_form,
-      AshPhoenix.Form.validate(socket.assigns.event_form, scrub(params, socket.assigns.timezone))
+      AshPhoenix.Form.validate(
+        socket.assigns.event_form,
+        EventParams.clean(params, socket.assigns.timezone)
+      )
     )
     |> wrap(:noreply)
   end
 
   def handle_event("save-event", %{"form" => params}, socket) do
     case AshPhoenix.Form.submit(socket.assigns.event_form,
-           params: scrub(params, socket.assigns.timezone)
+           params: EventParams.clean(params, socket.assigns.timezone)
          ) do
       {:ok, event} ->
         socket
@@ -100,15 +134,133 @@ defmodule YabetWeb.EventLive.Show do
     end
   end
 
-  # TODO: `:start` and `:finish` actions on `Yabet.Bingo.Event`, guarded by a state
-  # machine so an event cannot go from :draft straight to :finished.
-  def handle_event("transition", %{"to" => _to}, socket) do
+  def handle_event("finish-event", _params, socket) do
+    case Bingo.finish_event(socket.assigns.event, actor: socket.assigns.current_user) do
+      {:ok, event} ->
+        socket
+        |> assign(:event, reload(event, socket))
+        |> put_flash(:info, dgettext("events", "The event is finished."))
+        |> wrap(:noreply)
+
+      # Usually because it is over already, which reloading then shows.
+      {:error, _reason} ->
+        socket
+        |> assign(:event, reload(socket.assigns.event, socket))
+        |> put_flash(:error, dgettext("events", "Only an event that is running can be finished."))
+        |> wrap(:noreply)
+    end
+  end
+
+  # Read again first, since what brings an event back depends on how it ended.
+  def handle_event("reopen-event", _params, socket) do
+    socket = assign(socket, :event, reload(socket.assigns.event, socket))
+    result = Bingo.reopen_event(socket.assigns.event, actor: socket.assigns.current_user)
+
+    result
+    |> reopened(assign(socket, :event, reload(socket.assigns.event, socket)))
+    |> wrap(:noreply)
+  end
+
+  def handle_event("return-to-draft", _params, socket) do
+    result = Bingo.return_event_to_draft(socket.assigns.event, actor: socket.assigns.current_user)
+    socket = assign(socket, :event, reload(socket.assigns.event, socket))
+
+    case result do
+      {:ok, _event} ->
+        put_flash(
+          socket,
+          :info,
+          dgettext(
+            "events",
+            "Registration is closed and the event is a draft again. Players who registered are still in."
+          )
+        )
+
+      {:error, _reason} ->
+        put_flash(
+          socket,
+          :error,
+          dgettext("events", "Only an event that has not started can go back to draft.")
+        )
+    end
+    |> wrap(:noreply)
+  end
+
+  defp reopened({:ok, _event}, socket) do
+    put_flash(socket, :info, dgettext("events", "The event is open again."))
+  end
+
+  defp reopened({:error, _reason}, %{assigns: %{event: %{phase: :finished} = event}} = socket) do
+    socket |> assign(:tab, :settings) |> put_flash(:info, needs_time_message(event))
+  end
+
+  # Somebody else brought it back in the meantime, which the page now shows.
+  defp reopened({:error, _reason}, socket) do
+    put_flash(socket, :error, dgettext("events", "This event is not finished anymore."))
+  end
+
+  defp needs_time_message(%{status: :finished}) do
+    dgettext("events", "Its end date has passed. Set a later one here, then reopen the event.")
+  end
+
+  # Never finished by hand, so the date is all that ended it.
+  defp needs_time_message(_event) do
+    dgettext("events", "Its end date has passed. Set a later one here to bring the event back.")
+  end
+
+  defp announce(%{phase: :draft}, socket) do
     socket
     |> put_flash(
       :error,
-      dgettext("events", "Changing event status is not implemented yet.")
+      dgettext("events", "Registration is not open, so there is nothing to announce.")
     )
     |> wrap(:noreply)
+  end
+
+  defp announce(%{phase: :finished}, socket) do
+    socket
+    |> put_flash(
+      :error,
+      dgettext("events", "This event is over, so there is nothing to announce.")
+    )
+    |> wrap(:noreply)
+  end
+
+  defp announce(event, socket) do
+    case AnnounceRegistrationWorker.enqueue(event) do
+      {:ok, _job} ->
+        socket
+        |> put_flash(:info, dgettext("events", "The announcement is on its way to Discord."))
+        |> wrap(:noreply)
+
+      {:error, _reason} ->
+        socket
+        |> put_flash(:error, dgettext("events", "Could not queue the announcement."))
+        |> wrap(:noreply)
+    end
+  end
+
+  # A refused size is still what the browser's picker shows, and LiveView leaves a
+  # focused select alone. Counting refusals gives it a new id, so it is replaced.
+  defp board_changed(result, socket, error) do
+    socket = assign_scoreboard(socket)
+
+    case result do
+      {:ok, _board} ->
+        socket
+
+      {:error, _reason} ->
+        socket |> update(:refused_resizes, &(&1 + 1)) |> put_flash(:error, error)
+    end
+    |> wrap(:noreply)
+  end
+
+  defp assign_scoreboard(socket) do
+    assign(
+      socket,
+      :scoreboard,
+      Scoreboard.build(socket.assigns.event.id, actor: socket.assigns.current_user)
+    )
   end
 
   defp fetch_event(id, socket) do
@@ -135,10 +287,10 @@ defmodule YabetWeb.EventLive.Show do
     end)
   end
 
-  # `AshPhoenix.Form.submit/2` hands back the updated record without the
-  # aggregates the page renders, so they are asked for again.
+  # Read from scratch: `Ash.load!/2` would only add the calculations to the record
+  # at hand, and leave its name, dates and ids as they were when it was read.
   defp reload(event, socket) do
-    Ash.load!(event, @loads, actor: socket.assigns.current_user)
+    Bingo.get_event!(event.id, load: @loads, actor: socket.assigns.current_user)
   end
 
   defp opened_message(%{discord_channel_id: channel}) when channel in [nil, ""] do
@@ -152,260 +304,271 @@ defmodule YabetWeb.EventLive.Show do
     dgettext("events", "Registration is open. The announcement is on its way to Discord.")
   end
 
-  # Form params arrive as strings and need two things before Ash sees them. The
-  # datetimes are wall clocks in the admin's timezone, which `to_utc/2` turns
-  # back into instants -- see `YabetWeb.DatetimeInput`, which is also what put
-  # them on the page. And a cleared field arrives as `""` rather than absent,
-  # which is not the same as `nil` to an integer or a datetime.
-  defp scrub(params, timezone) do
-    params
-    |> DatetimeInput.to_utc(timezone)
-    |> Map.new(fn
-      {key, ""} -> {key, nil}
-      pair -> pair
-    end)
-  end
-
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
     <Layouts.Admin.shell flash={@flash} current_user={@current_user} active={:events}>
-      <div class="space-y-2">
-        <.link navigate={~p"/app"} class="inline-flex items-center gap-1 text-sm link link-hover">
-          <.icon name="hero-arrow-left" class="size-4" /> {dgettext("events", "Dashboard")}
-        </.link>
+      <div class="-mt-4 space-y-3">
+        <div>
+          <.link navigate={~p"/app"} class="inline-flex items-center gap-1 text-sm link link-hover">
+            <.icon name="hero-arrow-left" class="size-4" /> {dgettext("events", "Dashboard")}
+          </.link>
 
-        <.header>
-          <span class="flex items-center gap-3">
-            {@event.name}
-            <.status_badge status={@event.status} />
-          </span>
-          <:subtitle>
-            {format_range(@event.starts_at, @event.ends_at, @timezone)}
-          </:subtitle>
-          <:actions>
-            <.button
-              :if={@event.status == :draft}
-              variant="primary"
-              phx-click="open-registration"
-            >
-              {dgettext("events", "Open registration")}
-            </.button>
-            <%!-- Available for a running event too: the announcement carries the
-            dates and the pot, which are worth re-posting when they change or when
-            latecomers ask. --%>
-            <.button
-              :if={@event.status in [:open, :running]}
-              phx-click="announce"
-              disabled={blank?(@event.discord_channel_id)}
-            >
-              {dgettext("events", "Post announcement")}
-            </.button>
-            <.button
-              :if={@event.status == :open}
-              variant="primary"
-              phx-click="transition"
-              phx-value-to="start"
-            >
-              {dgettext("events", "Start event")}
-            </.button>
-            <.button :if={@event.status == :running} phx-click="transition" phx-value-to="finish">
-              {dgettext("events", "Finish event")}
-            </.button>
-          </:actions>
-        </.header>
-      </div>
+          <.header>
+            <span class="flex items-center gap-3">
+              {@event.name}
+              <.status_badge status={@event.phase} />
+            </span>
+            <:subtitle>
+              {format_range(@event.starts_at, @event.ends_at, @timezone)}
+            </:subtitle>
+            <:actions>
+              <div class="flex gap-2 max-sm:flex-col">
+                <.button
+                  :if={@event.phase == :draft}
+                  variant="primary"
+                  phx-click="open-registration"
+                >
+                  {dgettext("events", "Open registration")}
+                </.button>
+                <%!-- Available for a running event too: the announcement carries the
+            dates and the pot, which are worth re-posting when they change or
+                when latecomers ask. --%>
+                <.button
+                  :if={@event.phase in [:open, :running]}
+                  phx-click="announce"
+                  disabled={blank?(@event.discord_channel_id)}
+                >
+                  {dgettext("events", "Post announcement")}
+                </.button>
+                <.button
+                  :if={@event.phase == :running}
+                  id="finish-event"
+                  phx-click="finish-event"
+                  data-confirm={
+                    dgettext(
+                      "events",
+                      "Finish this event now? Players can no longer submit drops until it is reopened."
+                    )
+                  }
+                >
+                  {dgettext("events", "Finish event")}
+                </.button>
+                <.button
+                  :if={@event.phase == :open}
+                  id="return-to-draft"
+                  phx-click="return-to-draft"
+                >
+                  {dgettext("events", "Back to draft")}
+                </.button>
+                <.button
+                  :if={@event.phase == :finished}
+                  id="reopen-event"
+                  phx-click="reopen-event"
+                >
+                  {dgettext("events", "Reopen event")}
+                </.button>
+              </div>
+            </:actions>
+          </.header>
+        </div>
 
-      <%!-- Without a channel the announcement job has nowhere to post and cancels
-      itself, so say that here rather than letting it fail quietly in the queue. --%>
-      <div
-        :if={@event.status != :draft and blank?(@event.discord_channel_id)}
-        class="alert alert-warning"
-      >
-        <.icon name="hero-exclamation-triangle" class="size-5" />
-        <span>
-          {dgettext(
-            "events",
-            "No Discord channel is set, so nothing can be announced. Add one under Settings."
-          )}
-        </span>
-      </div>
+        <.no_channel_warning :if={not board_shown?(assigns)} event={@event} />
 
-      <div class="grid gap-4 sm:grid-cols-4">
-        <.summary_tile label={dgettext("bingo", "Teams")} value={@event.team_count} />
-        <.summary_tile label={dgettext("bingo", "Players")} value={@event.participant_count} />
-        <%!-- Both of these wait on `Yabet.Bingo.Tile` and `Yabet.Bingo.Submission`.
-        A dash says "no such thing yet"; a zero would claim there is a board and
-        nothing done on it. --%>
-        <.summary_tile label={dgettext("events", "Tiles done")} value="--" />
-        <.summary_tile label={dgettext("events", "Awaiting review")} value="--" />
-      </div>
+        <.summary
+          :if={not board_shown?(assigns)}
+          event={@event}
+          scoreboard={@scoreboard}
+        />
 
-      <div role="tablist" class="tabs tabs-border">
-        <button
-          :for={{tab, label, icon} <- tabs()}
-          type="button"
-          role="tab"
-          phx-click="select-tab"
-          phx-value-tab={tab}
-          class={["tab gap-2", @tab == tab && "tab-active"]}
+        <div role="tablist" class="tabs tabs-border">
+          <button
+            :for={{tab, label, icon} <- tabs()}
+            type="button"
+            role="tab"
+            phx-click="select-tab"
+            phx-value-tab={tab}
+            class={["tab gap-2", @tab == tab && "tab-active"]}
+          >
+            <.icon name={icon} class="size-4" />
+            {label}
+          </button>
+        </div>
+
+        <.board_panel
+          :if={@tab == :board}
+          scoreboard={@scoreboard}
+          team_id={@team_id}
+          refused_resizes={@refused_resizes}
         >
-          <.icon name={icon} class="size-4" />
-          {label}
-        </button>
-      </div>
+          <.no_channel_warning event={@event} />
+          <.counts event={@event} scoreboard={@scoreboard} />
+        </.board_panel>
 
-      <div :if={@tab == :board} class="space-y-4">
-        <%!-- The board editor is the biggest piece of unwritten work in the app. --%>
-        <.not_built_yet
-          title={dgettext("events", "Board editor")}
-          note={
-            dgettext(
-              "events",
-              "A grid of tiles, each with a name, a requirement, points and a position. Tiles come in two kinds: ones a player evidences with a screenshot, and ones resolved automatically from a Wise Old Man metric crossing a threshold."
-            )
-          }
-        />
+        <div :if={@tab == :teams} class="space-y-4">
+          <.not_built_yet
+            title={dgettext("events", "Teams and rosters")}
+            note={
+              dgettext(
+                "events",
+                "Teams exist as Ecto schemas already (Yabet.Schemas.Team and Yabet.Schemas.Player); this tab is where they get names, colours, a Discord webhook and their roster."
+              )
+            }
+          />
 
-        <%!--
-        TODO: build this out:
-          - a drag-and-drop grid sized from the board (5x5, 7x7, ...)
-          - per-tile form: name, requirement, points, screenshot-required flag
-          - for metric tiles, a metric picker fed by `Yabet.BingoTools.MetricSummarizer`
-          - a preview of what the bot renders into Discord
-          - import and export, so a board can be reused across events
-        --%>
-        <.not_built_yet
-          title={dgettext("events", "Board preview")}
-          note={
-            dgettext(
-              "events",
-              "The rendered image the Discord bot posts, so the layout can be checked before the event opens."
-            )
-          }
-        />
-      </div>
-
-      <div :if={@tab == :teams} class="space-y-4">
-        <.not_built_yet
-          title={dgettext("events", "Teams and rosters")}
-          note={
-            dgettext(
-              "events",
-              "Teams exist as Ecto schemas already (Yabet.Schemas.Team and Yabet.Schemas.Player); this tab is where they get names, colours, a Discord webhook and their roster."
-            )
-          }
-        />
-
-        <%!--
+          <%!--
         TODO: build this out:
           - create, rename and delete teams; each has a Discord webhook already
           - move a player between teams without losing their submissions
           - balance helper: show each team's combined WOM stats
           - a per-team standings table, which doubles as the public leaderboard
         --%>
-      </div>
+        </div>
 
-      <div :if={@tab == :submissions} class="space-y-4">
-        <.not_built_yet
-          title={dgettext("events", "Submissions for this event")}
-          note={
-            dgettext(
+        <div :if={@tab == :submissions} class="space-y-4">
+          <p class="text-sm text-base-content/70">
+            {dgettext(
               "events",
-              "The same queue as the review page, scoped to this event and including decisions that have already been made."
-            )
-          }
-        />
+              "Players send drops in with /submit. They count once an admin has said which goal they are for and approved them."
+            )}
+          </p>
 
-        <.button navigate={~p"/app/submissions"}>
-          {dgettext("events", "Open the full review queue")}
-        </.button>
-      </div>
+          <.button navigate={~p"/app/submissions?#{[event_id: @event.id]}"}>
+            {dgettext("events", "Open the review queue")}
+          </.button>
+        </div>
 
-      <div :if={@tab == :settings} class="space-y-4">
-        <div class="card border border-base-300 bg-base-100">
-          <div class="card-body gap-4">
-            <h3 class="card-title text-base">{dgettext("events", "Wise Old Man")}</h3>
-            <p class="text-sm text-base-content/70">
-              {dgettext(
-                "events",
-                "Metric tiles resolve from a WOM competition created for the event. A worker keeps the participant list in sync."
-              )}
-            </p>
-            <.list>
-              <:item title={dgettext("events", "Competition")}>
-                {@event.wom_competition_id || dgettext("events", "Not created yet")}
-              </:item>
-            </.list>
-            <%!-- TODO: a button that creates the WOM competition through
+        <div :if={@tab == :settings} class="space-y-4">
+          <div class="card border border-base-300 bg-base-100">
+            <div class="card-body gap-4">
+              <h3 class="card-title text-base">{dgettext("events", "Wise Old Man")}</h3>
+              <p class="text-sm text-base-content/70">
+                {dgettext(
+                  "events",
+                  "Metric tiles resolve from a WOM competition created for the event. A worker keeps the participant list in sync."
+                )}
+              </p>
+              <.list>
+                <:item title={dgettext("events", "Competition")}>
+                  {@event.wom_competition_id || dgettext("events", "Not created yet")}
+                </:item>
+              </.list>
+              <%!-- TODO: a button that creates the WOM competition through
             `Yabet.WOM.Competitions` and stores the returned id and verification
             code on the event. --%>
+            </div>
           </div>
-        </div>
 
-        <div class="card border border-base-300 bg-base-100">
-          <div class="card-body gap-4">
-            <h3 class="card-title text-base">{dgettext("events", "General settings")}</h3>
-            <p class="text-sm text-base-content/70">
-              {dgettext(
-                "events",
-                "The server slash commands are answered in, and the channel the registration announcement is posted to. Both are snowflakes: turn on Developer Mode in Discord, then right click the server or channel and Copy ID."
-              )}
-            </p>
+          <div class="card border border-base-300 bg-base-100">
+            <div class="card-body gap-4">
+              <h3 class="card-title text-base">{dgettext("events", "General settings")}</h3>
+              <.form
+                for={@event_form}
+                id="event-settings"
+                phx-change="validate-event"
+                phx-submit="save-event"
+              >
+                <.event_fields form={@event_form} timezone={@timezone} />
 
-            <.form
-              for={@event_form}
-              id="event-settings"
-              phx-change="validate-event"
-              phx-submit="save-event"
-            >
-              <div class="grid gap-4 sm:grid-cols-2">
-                <.input
-                  field={@event_form[:discord_guild_id]}
-                  type="text"
-                  label={dgettext("events", "Server ID")}
-                />
-                <.input
-                  field={@event_form[:discord_channel_id]}
-                  type="text"
-                  label={dgettext("events", "Announcement channel ID")}
-                />
-                <.datetime_input
-                  field={@event_form[:registration_closes_at]}
-                  timezone={@timezone}
-                  label={dgettext("events", "Registration closes")}
-                />
-                <.input
-                  field={@event_form[:prize_pool]}
-                  type="number"
-                  min="0"
-                  step="1"
-                  label={dgettext("events", "Prize pool (gp)")}
-                />
-              </div>
-
-              <div class="mt-4 flex items-center gap-3">
-                <.button variant="primary">{dgettext("events", "Save")}</.button>
-                <span :if={@event.registration_open?} class="text-sm text-base-content/60">
-                  {dgettext("events", "The bot is accepting /register right now.")}
-                </span>
-              </div>
-            </.form>
+                <div class="mt-4 flex items-center gap-3">
+                  <.button variant="primary">{dgettext("events", "Save")}</.button>
+                  <span :if={@event.registration_open?} class="text-sm text-base-content/60">
+                    {dgettext("events", "The bot is accepting /register right now.")}
+                  </span>
+                </div>
+              </.form>
+            </div>
           </div>
-        </div>
 
-        <%!--
+          <%!--
         TODO: still to build here:
-          - name, description and dates, editable while the event is a draft
+          - a description
           - the summary webhook, still per team on `Yabet.Bingo.Team`
           - a destructive section: cancel the event, delete the board
 
         Organiser permissions are deliberately not here: `Yabet.Discord.Permissions`
         reads Manage Guild off the invoking member, so there is nothing to configure.
         --%>
+        </div>
       </div>
     </Layouts.Admin.shell>
     """
+  end
+
+  # The board needs the height, so on its tab whatever would sit above it goes
+  # beside it instead.
+  defp board_shown?(assigns), do: assigns.tab == :board and assigns.scoreboard != nil
+
+  attr :event, :map, required: true
+
+  # Without a channel the announcement job has nowhere to post and cancels itself,
+  # so say that here rather than letting it fail quietly in the queue.
+  defp no_channel_warning(assigns) do
+    ~H"""
+    <div
+      :if={@event.phase in [:open, :running] and blank?(@event.discord_channel_id)}
+      class="alert alert-warning"
+    >
+      <.icon name="hero-exclamation-triangle" class="size-5" />
+      <span>
+        {dgettext(
+          "events",
+          "No Discord channel is set, so nothing can be announced. Add one under Settings."
+        )}
+      </span>
+    </div>
+    """
+  end
+
+  attr :event, :map, required: true
+  attr :scoreboard, :any, required: true
+
+  defp summary(assigns) do
+    ~H"""
+    <div class="grid gap-4 sm:grid-cols-4">
+      <.summary_tile label={dgettext("bingo", "Teams")} value={@event.team_count} />
+      <.summary_tile label={dgettext("bingo", "Players")} value={@event.participant_count} />
+      <.summary_tile
+        label={dgettext("events", "Tiles done")}
+        value={tiles_done(@scoreboard)}
+        hint={dgettext("events", "Across all teams")}
+      />
+      <.summary_tile
+        label={dgettext("events", "Awaiting review")}
+        value={@event.pending_submissions}
+        emphasis={@event.pending_submissions > 0}
+      />
+    </div>
+    """
+  end
+
+  attr :event, :map, required: true
+  attr :scoreboard, :any, required: true
+
+  # `summary/1` for beside the board. The standings above it already have the teams.
+  defp counts(assigns) do
+    ~H"""
+    <dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 px-3 text-sm">
+      <dt class="text-base-content/60">{dgettext("bingo", "Players")}</dt>
+      <dd class="text-right tabular-nums">{@event.participant_count}</dd>
+      <dt class="text-base-content/60">{dgettext("events", "Tiles done")}</dt>
+      <dd class="text-right tabular-nums">{tiles_done(@scoreboard)}</dd>
+      <dt class="text-base-content/60">{dgettext("events", "Awaiting review")}</dt>
+      <dd class={[
+        "text-right tabular-nums",
+        @event.pending_submissions > 0 && "font-semibold text-warning"
+      ]}>
+        {@event.pending_submissions}
+      </dd>
+    </dl>
+    """
+  end
+
+  # A dash says there is no board; a zero would claim one with nothing done on it.
+  defp tiles_done(nil), do: "--"
+
+  defp tiles_done(scoreboard) do
+    scoreboard |> Scoreboard.standings() |> Enum.map(& &1.tiles) |> Enum.sum()
   end
 
   # Built per render rather than held in a module attribute so the labels follow

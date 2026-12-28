@@ -25,6 +25,21 @@ defmodule Yabet.Workers.AnnounceRegistrationWorkerTest do
   end
 
   describe "perform/1" do
+    test "stays quiet when the event went back to draft" do
+      event = event(%{status: :draft, discord_channel_id: channel_id()})
+
+      assert {:cancel, :registration_not_open} =
+               perform_job(AnnounceRegistrationWorker, %{event_id: event.id})
+    end
+
+    test "stays quiet once the event is over" do
+      ends_at = DateTime.add(DateTime.utc_now(), -1, :minute)
+      event = event(%{status: :open, discord_channel_id: channel_id(), ends_at: ends_at})
+
+      assert {:cancel, :event_ended} =
+               perform_job(AnnounceRegistrationWorker, %{event_id: event.id})
+    end
+
     test "posts the announcement to the event's channel" do
       event =
         event(%{

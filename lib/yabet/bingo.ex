@@ -18,20 +18,17 @@ defmodule Yabet.Bingo do
   is the "must be found on WOM" rule. `register_account/3` enforces the event's
   `max_accounts_per_participant`.
 
+  ## Boards
+
+  An event has one `Board` of `Tile`s, and each tile a tree of `Requirement`s.
+  `Yabet.Bingo.Scoreboard` works out where every team stands on it, from three
+  things: approved `Submission`s, the `TeamMetricGain`s synced from Wise Old Man,
+  and any `TileOverride` an admin has put in place.
+
   ## Skeleton
 
   Still to come:
 
-  TODO: `Yabet.Bingo.Board` and `Yabet.Bingo.Tile` -- the grid itself. A tile
-    needs a requirement (drop name, metric threshold, or free-form), points, and
-    a position on the board.
-  TODO: `Yabet.Bingo.Submission` -- a screenshot URL plus the Discord message,
-    channel and author it came from, the tile it claims, and a review state
-    (`:pending | :approved | :rejected`) with the reviewing admin and a note.
-    This is what the review page in `YabetWeb.SubmissionReviewLive` lists. It is
-    also what makes the temporal tables pay off: resolve the claimed RSN through
-    `Yabet.Osrs.resolve_name/3` and the submission time through
-    `Yabet.Osrs.snapshot_at/2`.
   TODO: retire `Yabet.Schemas.Player`. It is superseded by `Participant` plus
     `Yabet.Osrs.Account`, and only survives until the summary workers move over.
   TODO: add Ash policies. Reads are effectively public (the Discord bot reads
@@ -40,14 +37,19 @@ defmodule Yabet.Bingo do
 
   use Ash.Domain
 
+  require Ash.Query
+
   resources do
     resource Yabet.Bingo.Event do
       define :create_event, action: :create
+      define :plan_event, action: :plan
       define :update_event, action: :update
       define :get_event, action: :read, get_by: [:id]
       define :list_events, action: :read
       define :list_running_events, action: :running
       define :list_active_events, action: :active
+      define :list_events_needing_gains, action: :needing_gains
+      define :list_events_awaiting_review, action: :awaiting_review
 
       # The bot only ever knows which Discord server a command came from, so this
       # is how an invocation finds its event. See `Yabet.Discord.EventLookup`.
@@ -56,6 +58,9 @@ defmodule Yabet.Bingo do
         args: [:discord_guild_id]
 
       define :open_registration, action: :open_registration
+      define :finish_event, action: :finish
+      define :reopen_event, action: :reopen
+      define :return_event_to_draft, action: :return_to_draft
     end
 
     resource Yabet.Bingo.Team do
@@ -83,6 +88,53 @@ defmodule Yabet.Bingo do
     resource Yabet.Bingo.ParticipantAccount do
       define :list_accounts_for_participant, action: :for_participant, args: [:participant_id]
       define :list_accounts_for_event, action: :for_event, args: [:event_id]
+    end
+
+    resource Yabet.Bingo.Board do
+      define :create_board, action: :create
+      define :resize_board, action: :resize, args: [:size]
+
+      define :board_for_event,
+        action: :for_event,
+        args: [:event_id],
+        not_found_error?: false
+    end
+
+    resource Yabet.Bingo.Tile do
+      define :get_tile, action: :read, get_by: [:id]
+      define :update_tile, action: :update
+      define :set_tile_image, action: :set_image, args: [:image_item_id]
+    end
+
+    resource Yabet.Bingo.Requirement do
+      define :get_requirement, action: :read, get_by: [:id]
+      define :add_group, action: :add_group
+      define :add_item_goal, action: :add_item
+      define :add_metric_goal, action: :add_metric
+      define :configure_requirement, action: :configure
+      define :remove_requirement, action: :remove
+    end
+
+    resource Yabet.Bingo.TileOverride do
+      define :force_complete_tile, action: :create, args: [:tile_id, :team_id]
+    end
+
+    resource Yabet.Bingo.TeamMetricGain do
+      define :record_metric_gain, action: :record
+    end
+
+    resource Yabet.Bingo.Submission do
+      define :submit, action: :submit
+      define :get_submission, action: :read, get_by: [:id]
+      define :list_submissions, action: :queue
+      define :approve_submission, action: :approve
+      define :unapprove_submission, action: :unapprove
+      define :reject_submission, action: :reject
+      define :reattribute_submission, action: :reattribute, args: [:participant_id]
+    end
+
+    resource Yabet.Bingo.SubmissionScreenshot do
+      define :get_screenshot, action: :for_submission, args: [:submission_id]
     end
   end
 
@@ -130,6 +182,47 @@ defmodule Yabet.Bingo do
   defdelegate unregister_participant(event, discord_user_id, opts \\ []),
     to: Yabet.Bingo.Registration,
     as: :unregister
+
+  @doc "Puts a goal or group at `index` inside `parent_id`. See `Yabet.Bingo.MoveRequirement`."
+  @spec move_requirement(Ash.UUID.t(), Ash.UUID.t(), non_neg_integer(), keyword()) ::
+          :ok | {:error, term()}
+  defdelegate move_requirement(id, parent_id, index, opts \\ []),
+    to: Yabet.Bingo.MoveRequirement,
+    as: :run
+
+  @doc "Lifts a forced completion, leaving the tile to what its goals say."
+  @spec undo_force_complete(Ash.UUID.t(), integer(), keyword()) :: :ok
+  def undo_force_complete(tile_id, team_id, opts \\ []) do
+    Yabet.Bingo.TileOverride
+    |> Ash.Query.filter(tile_id == ^tile_id and team_id == ^team_id)
+    |> Ash.bulk_destroy!(:destroy, %{}, opts)
+
+    :ok
+  end
+
+  @doc """
+  Submissions to compare `submission` with before approving it.
+
+  `team_id` and `requirement_id` are what it is about to be approved for, which
+  need not be saved on it yet.
+  """
+  @spec possible_duplicates(
+          Yabet.Bingo.Submission.t(),
+          integer() | nil,
+          Ash.UUID.t() | nil,
+          keyword()
+        ) :: [Yabet.Bingo.Submission.t()]
+  def possible_duplicates(submission, team_id, requirement_id, opts \\ []) do
+    Yabet.Bingo.Submission
+    |> Ash.Query.for_read(:possible_duplicates, %{
+      id: submission.id,
+      event_id: submission.event_id,
+      screenshot_sha256: submission.screenshot_sha256,
+      team_id: team_id,
+      requirement_id: requirement_id
+    })
+    |> Ash.read!(opts)
+  end
 
   @doc """
   Folds `source_ids` into `target_id`, so one human stops being several participants.

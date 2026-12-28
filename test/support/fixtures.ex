@@ -11,15 +11,17 @@ defmodule Yabet.Fixtures do
   alias Yabet.Bingo
   alias Yabet.Osrs
 
-  @doc "An event, running, one account per participant unless told otherwise."
+  @doc "An event, running now, one account per participant unless told otherwise."
   def event(attrs \\ %{}) do
+    now = DateTime.utc_now()
+
     attrs =
       Map.merge(
         %{
           name: "Test Bingo",
           status: :running,
-          starts_at: ~U[2026-08-01 00:00:00.000000Z],
-          ends_at: ~U[2026-08-31 00:00:00.000000Z],
+          starts_at: DateTime.add(now, -10, :day),
+          ends_at: DateTime.add(now, 20, :day),
           max_accounts_per_participant: 1
         },
         attrs
@@ -36,6 +38,51 @@ defmodule Yabet.Fixtures do
     Bingo.create_participant!(
       Map.merge(
         %{event_id: event.id, discord_user_id: "#{System.unique_integer([:positive])}"},
+        attrs
+      )
+    )
+  end
+
+  @doc "An item, written directly rather than through the wiki."
+  def item(attrs \\ %{}) do
+    unique = System.unique_integer([:positive])
+
+    Osrs.Item
+    |> Ash.Changeset.for_create(
+      :import,
+      Map.merge(%{game_id: unique, name: "Item #{unique}"}, attrs)
+    )
+    |> Ash.create!()
+  end
+
+  @doc "A board, with its tiles in reading order."
+  def board(event, size \\ 3) do
+    Bingo.create_board!(%{event_id: event.id, size: size}, load: [tiles: [:requirements]])
+  end
+
+  @doc "The group every tile starts out with."
+  def root(tile), do: Enum.find(tile.requirements, &is_nil(&1.parent_id))
+
+  def item_goal(parent, attrs \\ %{}) do
+    attrs = Map.put_new_lazy(attrs, :item_id, fn -> item().id end)
+    Bingo.add_item_goal!(Map.put(attrs, :parent_id, parent.id))
+  end
+
+  # The start of a real PNG: enough for the type to be recognised.
+  def png(tail \\ "pixels"), do: <<0x89, "PNG\r\n", 0x1A, "\n">> <> tail
+
+  def submission(participant, attrs \\ %{}) do
+    Bingo.submit!(
+      Map.merge(
+        %{
+          event_id: participant.event_id,
+          participant_id: participant.id,
+          team_id: participant.team_id,
+          image: %{
+            data: png("#{System.unique_integer([:positive])}"),
+            content_type: "image/png"
+          }
+        },
         attrs
       )
     )

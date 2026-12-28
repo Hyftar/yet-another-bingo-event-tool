@@ -62,7 +62,7 @@ defmodule Yabet.Discord.ConsumerTest do
       assert :ok = Consumer.handle_event({:GUILD_AVAILABLE, %{id: 600_000}, nil})
 
       assert_received {:discord, :bulk_overwrite_guild_commands, [600_000, commands]}
-      assert Enum.map(commands, & &1.name) == ["register", "unregister"]
+      assert Enum.map(commands, & &1.name) == ["register", "unregister", "submit"]
       assert commands == Commands.definitions()
     end
   end

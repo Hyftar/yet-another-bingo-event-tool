@@ -33,8 +33,11 @@ defmodule Yabet.Discord.Invocation do
     :locale,
     :source,
     options: %{},
-    resolved_users: %{}
+    resolved_users: %{},
+    resolved_attachments: %{}
   ]
+
+  @type attachment :: %{url: String.t(), size: non_neg_integer() | nil}
 
   @type t :: %__MODULE__{
           name: String.t(),
@@ -45,7 +48,8 @@ defmodule Yabet.Discord.Invocation do
           locale: String.t() | nil,
           source: term(),
           options: %{optional(String.t()) => term()},
-          resolved_users: %{optional(String.t()) => String.t()}
+          resolved_users: %{optional(String.t()) => String.t()},
+          resolved_attachments: %{optional(String.t()) => attachment()}
         }
 
   @doc "Flattens a gateway interaction. Returns `:error` for anything that is not a slash command."
@@ -60,7 +64,8 @@ defmodule Yabet.Discord.Invocation do
       locale: interaction.locale,
       source: interaction,
       options: options(interaction.data.options),
-      resolved_users: resolved_users(interaction.data.resolved)
+      resolved_users: resolved_users(interaction.data.resolved),
+      resolved_attachments: resolved_attachments(interaction.data.resolved)
     }
     |> wrap(:ok)
   end
@@ -85,6 +90,12 @@ defmodule Yabet.Discord.Invocation do
     end
   end
 
+  @doc "An `ATTACHMENT` option's file, or `nil` when it was not supplied."
+  @spec attachment_option(t(), String.t()) :: attachment() | nil
+  def attachment_option(%__MODULE__{} = invocation, name) do
+    Map.get(invocation.resolved_attachments, snowflake(option(invocation, name)))
+  end
+
   defp caller(%Interaction{user: %User{} = user}, field), do: Map.get(user, field)
   defp caller(%Interaction{}, _field), do: nil
 
@@ -105,6 +116,14 @@ defmodule Yabet.Discord.Invocation do
   end
 
   defp resolved_users(_none), do: %{}
+
+  defp resolved_attachments(%{attachments: attachments}) when is_map(attachments) do
+    Map.new(attachments, fn {id, attachment} ->
+      {snowflake(id), %{url: attachment.url, size: attachment.size}}
+    end)
+  end
+
+  defp resolved_attachments(_none), do: %{}
 
   defp snowflake(nil), do: nil
   defp snowflake(id), do: to_string(id)

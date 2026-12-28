@@ -46,7 +46,9 @@ defmodule Yabet.Utils.DateTime do
   """
   def format_range(from, to, timezone \\ Timezone.utc())
 
-  def format_range(nil, nil, _timezone), do: dgettext("bingo", "Dates not set")
+  def format_range(from, to, _timezone) when is_nil(from) or is_nil(to) do
+    dgettext("bingo", "Dates not set")
+  end
 
   def format_range(%DateTime{} = from, %DateTime{} = to, timezone) do
     local_from = in_zone(from, timezone)

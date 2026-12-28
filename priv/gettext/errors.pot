@@ -107,3 +107,19 @@ msgstr ""
 
 msgid "must be equal to %{number}"
 msgstr ""
+
+## From the validations of Yabet.Bingo.Event
+msgid "is required"
+msgstr ""
+
+msgid "must be after the start"
+msgstr ""
+
+msgid "must not be after the event ends"
+msgstr ""
+
+msgid "has already passed"
+msgstr ""
+
+msgid "must be a Discord ID: 17 to 20 digits, nothing else"
+msgstr ""

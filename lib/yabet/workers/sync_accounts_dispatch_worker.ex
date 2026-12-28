@@ -59,7 +59,7 @@ defmodule Yabet.Workers.SyncAccountsDispatchWorker do
     :ok
   end
 
-  # Accounts registered in a `:running` event, de-duplicated: the same account can
+  # Accounts registered in an event being played, de-duplicated: the same account can
   # play in two concurrent events and only needs pulling once.
   defp accounts_in_running_events do
     case Bingo.list_running_events() do

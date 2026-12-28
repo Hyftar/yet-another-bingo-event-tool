@@ -20,6 +20,10 @@ defmodule Yabet.Utils.GpTest do
     assert Gp.format(50_000_000) == "50M"
   end
 
+  test "survives amounts no float can hold" do
+    assert Gp.format(Integer.pow(10, 400)) =~ "T"
+  end
+
   test "handles zero and negatives" do
     assert Gp.format(0) == "0"
     assert Gp.format(-50_000_000) == "-50M"

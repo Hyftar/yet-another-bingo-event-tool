@@ -10,27 +10,45 @@ defmodule YabetWeb.DashboardLive do
   use YabetWeb, :live_view
 
   alias Yabet.Bingo
+  alias Yabet.Bingo.SubmissionNotifier
+
+  @loads [:phase, :team_count, :participant_count, :pending_submissions]
 
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do
-    # TODO: subscribe to a `Phoenix.PubSub` topic that `Yabet.Bingo` broadcasts on
-    # when a submission is created or reviewed, so the counts move without a
-    # refresh. Handle it in `handle_info/2` below.
-    #
-    #     if connected?(socket), do: Phoenix.PubSub.subscribe(Yabet.PubSub, "submissions")
+    if connected?(socket), do: SubmissionNotifier.subscribe()
 
     socket
     |> assign(:page_title, dgettext("dashboard", "Dashboard"))
-    |> assign(:events, events(socket))
+    |> load_events()
     |> wrap(:ok)
   end
 
+  @impl Phoenix.LiveView
+  def handle_info(:submissions_changed, socket), do: socket |> load_events() |> wrap(:noreply)
+
+  defp load_events(socket) do
+    assign(socket, events: events(socket), needs_review: needs_review(socket))
+  end
+
+  # Everything still ahead or under way, and the last few that are over.
   defp events(socket) do
+    list_events(socket, filter: [ended?: false]) ++
+      list_events(socket, filter: [ended?: true], limit: 3)
+  end
+
+  defp list_events(socket, query) do
     Bingo.list_events!(
-      load: [:team_count, :participant_count],
-      query: [sort: [starts_at: :desc], limit: 3],
+      load: @loads,
+      query: [sort: [starts_at: :desc]] ++ query,
       actor: socket.assigns.current_user
     )
+  end
+
+  # Its own query rather than a filter over `events/1`, which only holds the last
+  # few finished ones: an old event with something left to review is exactly what this is for.
+  defp needs_review(socket) do
+    Bingo.list_events_awaiting_review!(load: @loads, actor: socket.assigns.current_user)
   end
 
   @impl Phoenix.LiveView
@@ -43,8 +61,7 @@ defmodule YabetWeb.DashboardLive do
           {dgettext("dashboard", "Events you are running, and what needs a decision.")}
         </:subtitle>
         <:actions>
-          <%!-- TODO: open the event creation form. Nothing to create against yet. --%>
-          <.button variant="primary" disabled>
+          <.button id="new-event" variant="primary" navigate={~p"/app/events/new"}>
             <.icon name="hero-plus" class="size-4" /> {dgettext("dashboard", "New event")}
           </.button>
         </:actions>
@@ -53,9 +70,9 @@ defmodule YabetWeb.DashboardLive do
       <div class="grid gap-4 sm:grid-cols-3">
         <.summary_tile
           label={dgettext("dashboard", "Awaiting review")}
-          value={total_pending(@events)}
-          hint={dgettext("dashboard", "Across all running events")}
-          emphasis={total_pending(@events) > 0}
+          value={total_pending(@needs_review)}
+          hint={dgettext("dashboard", "Across all events")}
+          emphasis={total_pending(@needs_review) > 0}
         />
         <.summary_tile
           label={dgettext("dashboard", "Running events")}
@@ -76,17 +93,17 @@ defmodule YabetWeb.DashboardLive do
           <h2 class="text-lg font-semibold tracking-tight">
             {dgettext("dashboard", "Needs review")}
           </h2>
-          <span :if={needs_review(@events) != []} class="badge badge-warning badge-sm">
-            {length(needs_review(@events))}
+          <span :if={@needs_review != []} class="badge badge-warning badge-sm">
+            {length(@needs_review)}
           </span>
           <.link navigate={~p"/app/submissions"} class="link link-hover ml-auto text-sm">
             {dgettext("dashboard", "Open review queue")}
           </.link>
         </div>
 
-        <div :if={needs_review(@events) != []} class="grid gap-4 lg:grid-cols-2">
+        <div :if={@needs_review != []} class="grid gap-4 lg:grid-cols-2">
           <.event_card
-            :for={event <- needs_review(@events)}
+            :for={event <- @needs_review}
             timezone={@timezone}
             event={event}
             navigate={~p"/app/events/#{event.id}"}
@@ -94,7 +111,7 @@ defmodule YabetWeb.DashboardLive do
         </div>
 
         <.empty_state
-          :if={needs_review(@events) == []}
+          :if={@needs_review == []}
           title={dgettext("dashboard", "Nothing waiting")}
           icon="hero-check"
         >
@@ -121,7 +138,7 @@ defmodule YabetWeb.DashboardLive do
           title={dgettext("dashboard", "No event is running")}
           icon="hero-calendar"
         >
-          {dgettext("dashboard", "Start one from an event that is open for registration.")}
+          {dgettext("dashboard", "An event that is open for registration starts on its start date.")}
         </.empty_state>
       </section>
 
@@ -130,9 +147,9 @@ defmodule YabetWeb.DashboardLive do
           {dgettext("dashboard", "Upcoming")}
         </h2>
 
-        <div :if={by_status(@events, :open) != []} class="grid gap-4 lg:grid-cols-2">
+        <div :if={upcoming(@events) != []} class="grid gap-4 lg:grid-cols-2">
           <.event_card
-            :for={event <- by_status(@events, :open)}
+            :for={event <- upcoming(@events)}
             timezone={@timezone}
             event={event}
             navigate={~p"/app/events/#{event.id}"}
@@ -140,7 +157,7 @@ defmodule YabetWeb.DashboardLive do
         </div>
 
         <.empty_state
-          :if={by_status(@events, :open) == []}
+          :if={upcoming(@events) == []}
           title={dgettext("dashboard", "Nothing scheduled")}
           icon="hero-calendar-days"
         >
@@ -180,12 +197,9 @@ defmodule YabetWeb.DashboardLive do
 
   # TODO: this belongs in a `Yabet.Bingo` read action; filtering a full list in
   # the view only works while the list is tiny.
-  defp by_status(events, status), do: Enum.filter(events, &(&1.status == status))
+  defp by_status(events, status), do: Enum.filter(events, &(&1.phase == status))
 
-  # TODO: both of these become an aggregate on the event once
-  # `Yabet.Bingo.Submission` exists. Until then there is nothing to review, and
-  # saying zero is the honest answer rather than a placeholder.
-  defp needs_review(_events), do: []
+  defp upcoming(events), do: Enum.filter(events, &(&1.phase in [:draft, :open]))
 
-  defp total_pending(_events), do: 0
+  defp total_pending(events), do: events |> Enum.map(& &1.pending_submissions) |> Enum.sum()
 end

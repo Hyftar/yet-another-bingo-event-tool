@@ -11,77 +11,178 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/yabet_web/live/submission_review_live.ex:72
+#: lib/yabet_web/live/submission_review_live.ex:233
 #, elixir-autogen, elixir-format
 msgid "All events"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:176
+#: lib/yabet_web/live/submission_review_live.ex:412
 #, elixir-autogen, elixir-format
 msgid "Approve"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:48
-#, elixir-autogen, elixir-format
-msgid "Approving is not implemented yet."
-msgstr ""
-
-#: lib/yabet_web/live/submission_review_live.ex:65
+#: lib/yabet_web/live/submission_review_live.ex:223
 #, elixir-autogen, elixir-format
 msgid "Drop submissions posted in Discord, oldest first."
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:87
+#: lib/yabet_web/live/submission_review_live.ex:258
 #, elixir-autogen, elixir-format
 msgid "New submissions show up here as soon as a player posts one in Discord."
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:164
-#, elixir-autogen, elixir-format
-msgid "Open the Discord message"
-msgstr ""
-
-#: lib/yabet_web/live/submission_review_live.ex:139
+#: lib/yabet_web/live/submission_review_live.ex:427
 #, elixir-autogen, elixir-format
 msgid "Pending"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:84
-#, elixir-autogen, elixir-format
-msgid "Queue is empty"
-msgstr ""
-
-#: lib/yabet_web/live/submission_review_live.ex:173
+#: lib/yabet_web/live/submission_review_live.ex:396
 #, elixir-autogen, elixir-format
 msgid "Reject"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:54
-#, elixir-autogen, elixir-format
-msgid "Rejecting is not implemented yet."
-msgstr ""
-
-#: lib/yabet_web/live/submission_review_live.ex:63
+#: lib/yabet_web/live/submission_review_live.ex:221
 #, elixir-autogen, elixir-format
 msgid "Review queue"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:151
-#, elixir-autogen, elixir-format
-msgid "Screenshot goes here"
-msgstr ""
-
-#: lib/yabet_web/live/submission_review_live.ex:162
-#, elixir-autogen, elixir-format
-msgid "Source"
-msgstr ""
-
-#: lib/yabet_web/live/submission_review_live.ex:22
+#: lib/yabet_web/live/submission_review_live.ex:32
 #, elixir-autogen, elixir-format
 msgid "Submissions"
 msgstr ""
 
-#: lib/yabet_web/live/submission_review_live.ex:159
+#: lib/yabet_web/live/submission_review_live.ex:338
 #, elixir-autogen, elixir-format
 msgid "Submitted"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:346
+#, elixir-autogen, elixir-format
+msgid "Accounts"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:341
+#, elixir-autogen, elixir-format
+msgid "After the event ended"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:428
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Approved"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:78
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Approved."
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:379
+#, elixir-autogen, elixir-format
+msgid "Counts towards"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:230
+#, elixir-autogen, elixir-format
+msgid "Event"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:353
+#, elixir-autogen, elixir-format
+msgid "Last reviewed by"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:88
+#, elixir-autogen, elixir-format
+msgid "No longer approved. It is back in the queue."
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:440
+#, elixir-autogen, elixir-format
+msgid "No team"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:255
+#, elixir-autogen, elixir-format
+msgid "Nothing here"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:380
+#, elixir-autogen, elixir-format
+msgid "Pick a goal"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:364
+#, elixir-autogen, elixir-format
+msgid "Pick a team"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:79
+#, elixir-autogen, elixir-format
+msgid "Pick the team and the goal it counts towards first."
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:372
+#, elixir-autogen, elixir-format
+msgid "Quantity"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:429
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Rejected"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:98
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Rejected."
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:411
+#, elixir-autogen, elixir-format
+msgid "Save changes"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:350
+#, elixir-autogen, elixir-format
+msgid "Sent by"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:316
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Submitted screenshot"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:89
+#: lib/yabet_web/live/submission_review_live.ex:99
+#, elixir-autogen, elixir-format
+msgid "That could not be saved."
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:385
+#, elixir-autogen, elixir-format
+msgid "The board of this event has no item goals yet."
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:444
+#, elixir-autogen, elixir-format
+msgid "The same image was already submitted."
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:448
+#, elixir-autogen, elixir-format
+msgid "This team already has one approved for this goal."
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:406
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Un-approve"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:438
+#, elixir-autogen, elixir-format
+msgid "Unknown player"
+msgstr ""
+
+#: lib/yabet_web/live/submission_review_live.ex:182
+#, elixir-autogen, elixir-format
+msgid "Untitled tile"
 msgstr ""

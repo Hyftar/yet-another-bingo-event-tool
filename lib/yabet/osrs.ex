@@ -7,6 +7,9 @@ defmodule Yabet.Osrs do
   snapshots outlive any single event and are shared across all of them, which is
   the seam between this domain and `Yabet.Bingo`.
 
+  `Yabet.Osrs.Item` is the odd one out: it mirrors the OSRS Wiki rather than WOM,
+  and is only ever refreshed by hand. See `Yabet.Osrs.Items.Import`.
+
   Two of these resources are temporal tables:
 
     * `Yabet.Osrs.AccountName` answers "what was this account called at time T",
@@ -25,6 +28,11 @@ defmodule Yabet.Osrs do
   require Ash.Query
 
   resources do
+    resource Yabet.Osrs.Item do
+      define :get_item, action: :read, get_by: [:id]
+      define :search_items, action: :search, args: [:query]
+    end
+
     resource Yabet.Osrs.Account do
       define :get_account, action: :read, get_by: [:id]
       define :get_account_by_wom_id, action: :read, get_by: [:wom_player_id]

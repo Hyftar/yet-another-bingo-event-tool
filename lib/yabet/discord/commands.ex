@@ -23,12 +23,14 @@ defmodule Yabet.Discord.Commands do
 
   alias Yabet.Discord.Api
   alias Yabet.Discord.Commands.Register
+  alias Yabet.Discord.Commands.Submit
   alias Yabet.Discord.Commands.Unregister
   alias Yabet.Discord.Invocation
 
   # https://discord.com/developers/docs/interactions/application-commands#application-command-object-application-command-option-type
   @string_option 3
   @user_option 6
+  @attachment_option 11
 
   # Discord rejects a payload naming a locale it does not know, and its list is
   # not ours: it has no plain "en", and expects regional codes for several
@@ -69,6 +71,32 @@ defmodule Yabet.Discord.Commands do
         description_localizations:
           localized(fn -> dgettext("discord", "Withdraw from this server's bingo") end),
         options: [member_option()]
+      },
+      %{
+        name: "submit",
+        description: dgettext("discord", "Send in a drop for the bingo"),
+        description_localizations:
+          localized(fn -> dgettext("discord", "Send in a drop for the bingo") end),
+        options: [
+          %{
+            type: @attachment_option,
+            name: "screenshot",
+            description: dgettext("discord", "A screenshot showing the drop"),
+            description_localizations:
+              localized(fn -> dgettext("discord", "A screenshot showing the drop") end),
+            required: true
+          },
+          %{
+            type: @string_option,
+            name: "note",
+            description: dgettext("discord", "Anything the organisers should know"),
+            description_localizations:
+              localized(fn -> dgettext("discord", "Anything the organisers should know") end),
+            max_length: Submit.note_limit(),
+            required: false
+          },
+          member_option()
+        ]
       }
     ]
   end
@@ -88,6 +116,7 @@ defmodule Yabet.Discord.Commands do
   @spec handle(Invocation.t()) :: {:ok, String.t()} | {:error, String.t()}
   def handle(%Invocation{name: "register"} = invocation), do: Register.run(invocation)
   def handle(%Invocation{name: "unregister"} = invocation), do: Unregister.run(invocation)
+  def handle(%Invocation{name: "submit"} = invocation), do: Submit.run(invocation)
 
   def handle(%Invocation{}) do
     {:error, dgettext("discord", "I do not know that command.")}

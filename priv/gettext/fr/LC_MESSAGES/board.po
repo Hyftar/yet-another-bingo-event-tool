@@ -1,0 +1,380 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n>1);\n"
+
+#: lib/yabet_web/components/bingo_components/board_grid.ex:80
+#, elixir-autogen, elixir-format
+msgid "%{done}/%{total} teams"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:642
+#, elixir-autogen, elixir-format
+msgid "Activities (score)"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:545
+#, elixir-autogen, elixir-format
+msgid "Add a metric goal"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:544
+#, elixir-autogen, elixir-format
+msgid "Add an item goal"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:633
+#, elixir-autogen, elixir-format
+msgid "Add goal"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:527
+#, elixir-autogen, elixir-format
+msgid "Added %{name}."
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:239
+#, elixir-autogen, elixir-format
+msgid "All of these"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/board_panel.ex:63
+#, elixir-autogen, elixir-format
+msgid "All teams"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:240
+#, elixir-autogen, elixir-format
+msgid "Any one of these"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:221
+#, elixir-autogen, elixir-format
+msgid "Approved submissions count towards this. Un-approve them or move them to another goal first."
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:241
+#, elixir-autogen, elixir-format
+msgid "At least this many"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:641
+#, elixir-autogen, elixir-format
+msgid "Bosses (kills)"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:573
+#, elixir-autogen, elixir-format
+msgid "Collection log only"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:472
+#, elixir-autogen, elixir-format
+msgid "Completed"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:471
+#, elixir-autogen, elixir-format
+msgid "Completed by an admin"
+msgstr ""
+
+#: lib/yabet_web/live/event_live/show.ex:66
+#, elixir-autogen, elixir-format
+msgid "Could not create the board."
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:380
+#, elixir-autogen, elixir-format
+msgid "Description"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:522
+#, elixir-autogen, elixir-format
+msgid "Done"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:51
+#, elixir-autogen, elixir-format
+msgid "Drag to reorder"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:105
+#, elixir-autogen, elixir-format
+msgid "Empty. Add a goal, or drag one here."
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:485
+#, elixir-autogen, elixir-format
+msgid "Force complete"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:583
+#, elixir-autogen, elixir-format
+msgid "Free to play only"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:137
+#, elixir-autogen, elixir-format
+msgid "Group"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/board_panel.ex:28
+#, elixir-autogen, elixir-format
+msgid "How big is the board?"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:166
+#, elixir-autogen, elixir-format
+msgid "How many are needed"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:154
+#, elixir-autogen, elixir-format
+msgid "How this group is completed"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/board_panel.ex:30
+#, elixir-autogen, elixir-format
+msgid "It can be resized later."
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:118
+#, elixir-autogen, elixir-format
+msgid "Item"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:568
+#, elixir-autogen, elixir-format
+msgid "Main game only"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:128
+#: lib/yabet_web/live/tile_live.ex:620
+#, elixir-autogen, elixir-format
+msgid "Metric"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:345
+#, elixir-autogen, elixir-format
+msgid "Metric goals will not progress until the event has a Wise Old Man competition ID. Add one in the event's settings."
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:375
+#, elixir-autogen, elixir-format
+msgid "Name"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:173
+#, elixir-autogen, elixir-format
+msgid "Needs more than the group contains, so it cannot be completed."
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/board_grid.ex:74
+#, elixir-autogen, elixir-format
+msgid "No goals"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:594
+#, elixir-autogen, elixir-format
+msgid "No item matches."
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:473
+#, elixir-autogen, elixir-format
+msgid "Not completed"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/board_panel.ex:91
+#: lib/yabet_web/live/tile_live.ex:386
+#, elixir-autogen, elixir-format
+msgid "Points"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:191
+#, elixir-autogen, elixir-format
+msgid "Quantity"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:80
+#: lib/yabet_web/live/tile_live.ex:455
+#, elixir-autogen, elixir-format
+msgid "Remove"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:76
+#, elixir-autogen, elixir-format
+msgid "Remove this group and everything in it?"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:388
+#, elixir-autogen, elixir-format
+msgid "Save"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:559
+#, elixir-autogen, elixir-format
+msgid "Search by name"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:330
+#, elixir-autogen, elixir-format
+msgid "Show a team's progress"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/board_panel.ex:59
+#: lib/yabet_web/live/tile_live.ex:326
+#, elixir-autogen, elixir-format
+msgid "Show progress for"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/board_panel.ex:74
+#, elixir-autogen, elixir-format
+msgid "Size"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:640
+#, elixir-autogen, elixir-format
+msgid "Skills (experience)"
+msgstr ""
+
+#: lib/yabet_web/live/event_live/show.ex:74
+#, elixir-autogen, elixir-format
+msgid "Some tiles that would no longer fit have something on them. Clear those first."
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:595
+#, elixir-autogen, elixir-format
+msgid "Start typing to find an item."
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:213
+#, elixir-autogen, elixir-format
+msgid "Target"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:631
+#, elixir-autogen, elixir-format
+msgid "Target, for the whole team"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:239
+#: lib/yabet_web/live/tile_live.ex:257
+#, elixir-autogen, elixir-format
+msgid "That change could not be saved."
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:44
+#: lib/yabet_web/live/tile_live.ex:287
+#, elixir-autogen, elixir-format
+msgid "That tile does not exist."
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:66
+#, elixir-autogen, elixir-format
+msgid "Tile saved."
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/board_panel.ex:90
+#, elixir-autogen, elixir-format
+msgid "Tiles"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:578
+#, elixir-autogen, elixir-format
+msgid "Tradeable only"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:360
+#: lib/yabet_web/live/tile_live.ex:495
+#, elixir-autogen, elixir-format
+msgid "Undo"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/board_grid.ex:66
+#, elixir-autogen, elixir-format
+msgid "Untitled"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:35
+#: lib/yabet_web/live/tile_live.ex:313
+#, elixir-autogen, elixir-format
+msgid "Untitled tile"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:320
+#, elixir-autogen, elixir-format
+msgid "What completes it"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:245
+#, elixir-autogen, elixir-format
+msgid "experience, as a team"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:246
+#, elixir-autogen, elixir-format
+msgid "kills, as a team"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/requirement_node.ex:247
+#, elixir-autogen, elixir-format
+msgid "score, as a team"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:522
+#, elixir-autogen, elixir-format
+msgid "Cancel"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:446
+#, elixir-autogen, elixir-format
+msgid "Change"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:546
+#, elixir-autogen, elixir-format
+msgid "Choose an image"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:446
+#, elixir-autogen, elixir-format
+msgid "Choose an item"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:400
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Completed by hand"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:442
+#, elixir-autogen, elixir-format
+msgid "Image"
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:402
+#, elixir-autogen, elixir-format
+msgid "Tiles complete on their own once enough submissions are approved. Force complete gives this one to a team regardless."
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:653
+#, elixir-autogen, elixir-format
+msgid "Removed %{name}."
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:649
+#, elixir-autogen, elixir-format
+msgid "Removed a group."
+msgstr ""
+
+#: lib/yabet_web/live/tile_live.ex:189
+#, elixir-autogen, elixir-format
+msgid "That could not be put back: the group it was in is gone."
+msgstr ""

@@ -98,6 +98,9 @@ config :yabet, Oban,
         # Snapshots only back the review page, not scoring, so half-hourly is
         # plenty and it stays clear of the competition update above.
         {"5,35 * * * *", Yabet.Workers.SyncAccountsDispatchWorker},
+        # Metric goals. Ten minutes behind the competition update above, which
+        # is roughly how long WOM takes to work through the players.
+        {"25,45 * * * *", Yabet.Workers.SyncMetricGainsDispatchWorker},
         # Renames are rare, and this only looks at accounts WOM says have
         # changed, so daily is enough. Runs after the nightly summary.
         {"30 0 * * *", Yabet.Workers.SyncNameChangesWorker}
@@ -118,6 +121,14 @@ config :yabet, Yabet.WOM,
   # before rate limiting or banning a misbehaving client.
   user_agent: "yabet (https://github.com/hyftar/yet-another-bingo-event-tool)",
   receive_timeout: :timer.seconds(15)
+
+# The OSRS Wiki, where `mix yabet.import_items` reads items from. It refuses the
+# default agents of HTTP libraries; set this to something with a contact in it if
+# the import ever runs often enough for the wiki to want one.
+config :yabet, Yabet.Osrs.Wiki,
+  base_url: "https://oldschool.runescape.wiki",
+  user_agent: "osrs-item-importer/1.0",
+  receive_timeout: :timer.seconds(60)
 
 # Configure Elixir's Logger
 config :logger, :default_formatter,

@@ -12,6 +12,9 @@ defmodule Yabet.Bingo.MergeParticipants do
   move off the sources before the sources are deleted, because
   `participant_accounts` cascades on delete and would take them with it.
 
+  Submissions move too. They keep the team they were made for, so merging never
+  changes a score.
+
   Both participant rows are locked `FOR UPDATE` first, so a registration arriving
   mid-merge waits rather than attaching to a participant that is about to vanish.
 
@@ -34,6 +37,7 @@ defmodule Yabet.Bingo.MergeParticipants do
 
   alias Yabet.Bingo.Participant
   alias Yabet.Bingo.ParticipantAccount
+  alias Yabet.Bingo.Submission
 
   require Ash.Query
 
@@ -146,6 +150,10 @@ defmodule Yabet.Bingo.MergeParticipants do
     |> Enum.flat_map(&registrations(&1.id, opts))
     |> Enum.each(&adopt(&1, target, opts))
 
+    sources
+    |> Enum.flat_map(&submissions(&1.id, opts))
+    |> Enum.each(&Yabet.Bingo.reattribute_submission!(&1, target.id, opts))
+
     Enum.each(sources, &Ash.destroy!(&1, opts))
 
     target
@@ -172,6 +180,12 @@ defmodule Yabet.Bingo.MergeParticipants do
       opts
     )
     |> Ash.create!()
+  end
+
+  defp submissions(participant_id, opts) do
+    Submission
+    |> Ash.Query.filter(participant_id == ^participant_id)
+    |> Ash.read!(opts)
   end
 
   defp registrations(participant_id, opts) do

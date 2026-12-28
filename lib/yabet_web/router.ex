@@ -59,9 +59,13 @@ defmodule YabetWeb.Router do
       ] do
       live "/", DashboardLive, :index
       live "/submissions", SubmissionReviewLive, :index
+      live "/events/new", EventLive.New, :new
       live "/events/:id", EventLive.Show, :show
+      live "/events/:event_id/tiles/:id", TileLive, :show
       live "/admins", AdminLive, :index
     end
+
+    get "/submissions/:id/screenshot", ScreenshotController, :show
 
     # `live_dashboard` opens a `live_session` of its own with a hardcoded `session`
     # MFA, so the auth token cannot be threaded into it and there is no `on_mount`

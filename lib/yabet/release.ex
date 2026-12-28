@@ -27,6 +27,18 @@ defmodule Yabet.Release do
       Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :down, to: version))
   end
 
+  @doc """
+  Brings the item list up to date with the OSRS Wiki. What `make import-items` runs.
+
+  Unlike the others this one is called over `rpc`, inside the running app.
+  """
+  def import_items do
+    case Yabet.Osrs.Items.Import.run() do
+      {:ok, result} -> IO.puts(Yabet.Osrs.Items.Report.render(result))
+      {:error, reason} -> IO.puts("Item import failed, nothing was written: #{inspect(reason)}")
+    end
+  end
+
   defp repos do
     Application.fetch_env!(@app, :ecto_repos)
   end

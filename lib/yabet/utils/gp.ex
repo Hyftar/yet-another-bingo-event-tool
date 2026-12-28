@@ -39,7 +39,8 @@ defmodule Yabet.Utils.Gp do
 
   # Rounded to a tenth of the unit, with a trailing `.0` dropped.
   defp scaled(amount, threshold) do
-    tenths = round(amount * 10 / threshold)
+    # In integers, since a float cannot hold every amount.
+    tenths = div(amount * 20 + threshold, threshold * 2)
 
     case {div(tenths, 10), rem(tenths, 10)} do
       {whole, 0} -> Integer.to_string(whole)

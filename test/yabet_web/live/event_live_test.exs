@@ -25,7 +25,7 @@ defmodule YabetWeb.EventLiveTest do
 
       assert html =~ "Wilderness Week"
       assert html =~ "Running"
-      assert html =~ "Board editor"
+      assert html =~ "How big is the board?"
     end
 
     test "counts the teams and players entered", %{conn: conn} do
@@ -55,6 +55,41 @@ defmodule YabetWeb.EventLiveTest do
     test "so does a path segment that is not an id at all", %{conn: conn} do
       assert {:error, {:live_redirect, %{to: "/app"}}} = live(conn, ~p"/app/events/nope")
     end
+  end
+
+  describe "the board" do
+    test "is created at the size picked, and resized", %{conn: conn} do
+      event = event()
+      {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
+
+      live |> element("#create-board-4") |> render_click()
+      assert [tile | _rest] = tiles = tiles(event)
+      assert length(tiles) == 16
+      assert has_element?(live, "#tile-#{tile.id}")
+
+      live |> form("#resize-board", size: 5) |> render_change()
+      assert length(tiles(event)) == 25
+
+      Bingo.update_tile!(List.last(tiles(event)), %{name: "In the way"})
+      assert live |> form("#resize-board", size: 3) |> render_change() =~ "Clear those first"
+      assert has_element?(live, "#resize-board option[selected][value='5']")
+    end
+
+    test "shows how teams are doing", %{conn: conn} do
+      event = event()
+      team = team(event)
+      [tile | _rest] = board(event).tiles
+      Bingo.force_complete_tile!(tile.id, team.id)
+
+      {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
+      assert has_element?(live, "#tile-#{tile.id}", "1/1 teams")
+      assert has_element?(live, "#standings", team.team_name)
+
+      live |> form("#view-team", team_id: team.id) |> render_change()
+      assert has_element?(live, "#tile-#{tile.id}.border-success")
+    end
+
+    defp tiles(event), do: Bingo.board_for_event!(event.id, load: [:tiles]).tiles
   end
 
   describe "opening registration" do
@@ -220,5 +255,174 @@ defmodule YabetWeb.EventLiveTest do
 
       refute html =~ "Event settings saved"
     end
+  end
+
+  test "an ended event offers nothing that needs it live, and can be given more time", %{
+    conn: conn
+  } do
+    now = DateTime.utc_now()
+
+    attrs = %{
+      status: :running,
+      discord_channel_id: @channel_id,
+      ends_at: DateTime.add(now, -1, :day)
+    }
+
+    ended = event(attrs)
+
+    {:ok, live, html} = live(conn, ~p"/app/events/#{ended.id}")
+    assert html =~ "Finished"
+    refute has_element?(live, "button", "Finish event")
+    refute has_element?(live, "button", "Post announcement")
+
+    live |> element("button", "Settings") |> render_click()
+    live |> form("#event-settings", form: %{ends_at: "2040-01-01T12:00"}) |> render_submit()
+
+    assert has_element?(live, "button", "Finish event")
+    assert Bingo.get_event!(ended.id).ends_at == ~U[2040-01-01 12:00:00.000000Z]
+  end
+
+  test "a date cannot be cleared", %{conn: conn} do
+    event = event()
+    {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
+
+    live |> element("button", "Settings") |> render_click()
+
+    assert live |> form("#event-settings", form: %{ends_at: ""}) |> render_submit() =~
+             "is required"
+
+    assert Bingo.get_event!(event.id).ends_at == event.ends_at
+  end
+
+  test "opening registration keeps what is being typed under settings", %{conn: conn} do
+    draft = event(%{status: :draft})
+    {:ok, live, _html} = live(conn, ~p"/app/events/#{draft.id}")
+
+    live |> element("button", "Settings") |> render_click()
+    live |> form("#event-settings", form: %{name: "Half typed"}) |> render_change()
+    live |> element("button", "Open registration") |> render_click()
+
+    assert has_element?(live, ~s(#event-settings input[value="Half typed"]))
+    refute has_element?(live, "button", "Open registration")
+  end
+
+  test "a page left open past the end does not announce", %{conn: conn} do
+    event = event(%{status: :open, discord_channel_id: @channel_id})
+    {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
+    Bingo.update_event!(event, %{ends_at: DateTime.add(DateTime.utc_now(), -1, :minute)})
+
+    assert live |> element("button", "Post announcement") |> render_click() =~
+             "This event is over"
+
+    refute has_element?(live, "button", "Post announcement")
+  end
+
+  test "a refused resize replaces the size picker", %{conn: conn} do
+    event = event()
+    event |> board(4) |> Map.fetch!(:tiles) |> List.last() |> root() |> item_goal()
+    {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
+
+    live |> form("#resize-board", %{size: "3"}) |> render_change()
+
+    refute has_element?(live, "#board-size-0")
+    assert has_element?(live, "#board-size-1 option[selected]", "4")
+  end
+
+  test "a running event can be finished by hand", %{conn: conn} do
+    event = event(%{status: :open})
+    {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
+
+    assert live |> element("#finish-event[data-confirm]") |> render_click() =~
+             "The event is finished"
+
+    refute has_element?(live, "#finish-event")
+    assert has_element?(live, "h1", "Finished")
+    assert Bingo.get_event!(event.id).status == :finished
+  end
+
+  test "an event that has not started has nothing to finish", %{conn: conn} do
+    event = event(%{status: :open, starts_at: DateTime.add(DateTime.utc_now(), 1, :day)})
+    {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
+
+    refute has_element?(live, "#finish-event")
+    assert render_hook(live, "finish-event", %{}) =~ "Only an event that is running"
+    assert Bingo.get_event!(event.id).status == :open
+  end
+
+  test "picks up what another admin changed", %{conn: conn} do
+    event = event(%{status: :open, discord_channel_id: nil})
+    {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
+    Bingo.update_event!(event, %{name: "Renamed", discord_channel_id: @channel_id})
+    send(live.pid, :submissions_changed)
+
+    assert has_element?(live, "h1", "Renamed")
+    assert has_element?(live, "button:not([disabled])", "Post announcement")
+  end
+
+  test "a finished event can be reopened", %{conn: conn} do
+    event = event(%{status: :open})
+    {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
+
+    live |> element("#finish-event") |> render_click()
+    assert live |> element("#reopen-event") |> render_click() =~ "open again"
+
+    assert has_element?(live, "#finish-event")
+    refute has_element?(live, "#reopen-event")
+  end
+
+  test "reopening past the end date leads to the settings, where a new one revives it", %{
+    conn: conn
+  } do
+    ends_at = DateTime.add(DateTime.utc_now(), -1, :hour)
+
+    for status <- [:open, :finished] do
+      event = event(%{status: status, ends_at: ends_at})
+      {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
+
+      assert live |> element("#reopen-event") |> render_click() =~ "end date has passed"
+      # Not even its status changes yet, or its gains would start syncing again.
+      assert Bingo.get_event!(event.id).status == status
+
+      live |> form("#event-settings", form: %{ends_at: "2040-01-01T12:00"}) |> render_submit()
+      if status == :finished, do: live |> element("#reopen-event") |> render_click()
+      assert has_element?(live, "h1", "Running")
+    end
+  end
+
+  test "registration can be opened and taken back until the event starts", %{conn: conn} do
+    event = event(%{status: :draft, starts_at: DateTime.add(DateTime.utc_now(), 1, :day)})
+    {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
+
+    live |> element("button", "Open registration") |> render_click()
+    assert live |> element("#return-to-draft") |> render_click() =~ "draft again"
+    assert has_element?(live, "button", "Open registration")
+
+    Bingo.update_event!(event, %{
+      status: :open,
+      starts_at: DateTime.add(DateTime.utc_now(), -1, :day)
+    })
+
+    assert render_hook(live, "return-to-draft", %{}) =~ "has not started"
+    assert has_element?(live, "h1", "Running")
+  end
+
+  test "a stale page neither announces a draft nor claims to have reopened one", %{conn: conn} do
+    open = event(%{status: :open, discord_channel_id: @channel_id})
+    {:ok, live, _html} = live(conn, ~p"/app/events/#{open.id}")
+    Bingo.update_event!(open, %{status: :draft})
+
+    assert live |> element("button", "Post announcement") |> render_click() =~ "not open"
+    assert render_hook(live, "reopen-event", %{}) =~ "not finished anymore"
+    assert Bingo.get_event!(open.id).status == :draft
+  end
+
+  test "reopens an event finished after this page saw it run out of time", %{conn: conn} do
+    event = event(%{status: :open, ends_at: DateTime.add(DateTime.utc_now(), -1, :hour)})
+    {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
+    ends_at = DateTime.add(DateTime.utc_now(), 7, :day)
+    event |> Bingo.update_event!(%{ends_at: ends_at}) |> Bingo.finish_event!()
+
+    assert live |> element("#reopen-event") |> render_click() =~ "open again"
+    assert Bingo.get_event!(event.id).status == :open
   end
 end

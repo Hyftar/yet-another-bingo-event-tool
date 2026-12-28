@@ -99,6 +99,15 @@ dispatch-team-summary: ## Post a single team's daily standings now, picking the 
 	docker exec "$$container" /app/bin/yabet rpc \
 		"{:ok, job} = Oban.insert(Yabet.Workers.DaySummaryWorker.new(%{team_id: $$team_id})); IO.puts(\"Enqueued DaySummaryWorker for team $$team_id as job \" <> to_string(job.id))"
 
+.PHONY: import-items
+import-items: ## Refresh the OSRS item list from the wiki on the deployed app (run from your machine, against the deploy context). In dev, use `mix yabet.import_items`
+	@container=$$(docker ps -q -f name=yabet_app -f status=running | head -n 1); \
+	if [ -z "$$container" ]; then \
+		echo "No running yabet_app container. Is the stack deployed, and is docker pointed at the deploy host? (docker context ls)"; \
+		exit 1; \
+	fi; \
+	docker exec "$$container" /app/bin/yabet rpc 'Yabet.Release.import_items()'
+
 .PHONY: i18n-sync
 i18n-sync: ## Extract and merge command combined for gettext
 	mix gettext.extract

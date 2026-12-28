@@ -3,7 +3,7 @@ defmodule Yabet.Discord.Commands.Context do
   Resolves the two things every command needs before it can do anything: which
   event, and on whose behalf.
 
-  Both `/register` and `/unregister` fail in exactly the same ways here -- no
+  `/register`, `/unregister` and `/submit` fail in exactly the same ways here -- no
   bingo in this server, two bingos in this server, a player pointing the
   optional member argument at somebody else without being allowed to -- so the
   refusals and their copy live in one place instead of being duplicated and
@@ -37,9 +37,17 @@ defmodule Yabet.Discord.Commands.Context do
           on_behalf?: boolean()
         }
 
+  @doc """
+  Resolves the context, or the refusal to answer with.
+
+  `:lookup` picks the event and defaults to `EventLookup.for_guild/2`; every other
+  option goes to Ash.
+  """
   @spec build(Invocation.t(), keyword()) :: {:ok, t()} | {:error, String.t()}
   def build(%Invocation{} = invocation, opts \\ []) do
-    with {:ok, event} <- fetch_event(invocation, opts) do
+    {lookup, opts} = Keyword.pop(opts, :lookup, &EventLookup.for_guild/2)
+
+    with {:ok, event} <- fetch_event(invocation, lookup, opts) do
       organiser? = Permissions.organiser?(invocation)
 
       case target(invocation, organiser?) do
@@ -63,8 +71,8 @@ defmodule Yabet.Discord.Commands.Context do
   @spec target_mention(t()) :: String.t()
   def target_mention(%__MODULE__{target_id: id}), do: Mention.user(id)
 
-  defp fetch_event(invocation, opts) do
-    case EventLookup.for_guild(invocation.guild_id, opts) do
+  defp fetch_event(invocation, lookup, opts) do
+    case lookup.(invocation.guild_id, opts) do
       {:ok, event} ->
         {:ok, event}
 

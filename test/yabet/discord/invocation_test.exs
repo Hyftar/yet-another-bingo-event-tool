@@ -57,6 +57,30 @@ defmodule Yabet.Discord.InvocationTest do
       assert Invocation.user_option(invocation, "member") == {target_id, "Someone Else"}
     end
 
+    test "resolves an attachment option to its file" do
+      id = "120000000000000000"
+      url = "https://cdn.discordapp.com/attachments/1/2/drop.png"
+
+      interaction =
+        gateway_interaction(%{
+          data: %{
+            id: "110000000000000000",
+            name: "submit",
+            type: 1,
+            options: [%{name: "screenshot", type: 11, value: id}],
+            resolved: %{
+              attachments: %{
+                String.to_integer(id) => %{id: id, filename: "drop.png", size: 10, url: url}
+              }
+            }
+          }
+        })
+
+      assert {:ok, invocation} = Invocation.from_gateway(interaction)
+      assert Invocation.attachment_option(invocation, "screenshot") == %{url: url, size: 10}
+      assert Invocation.attachment_option(invocation, "nothing") == nil
+    end
+
     test "returns nil for an option that was not supplied" do
       assert {:ok, invocation} = Invocation.from_gateway(gateway_interaction())
 

@@ -3,8 +3,7 @@ defmodule Yabet.Bingo.Event do
   One bingo event: a window of time, a set of teams, and the rules for who may
   enter it.
 
-  Only the fields participants need are here. The board and its tiles are a
-  separate slice; see the TODOs in `Yabet.Bingo`.
+  The board it is played on is `Yabet.Bingo.Board`.
   """
 
   use Ash.Resource,
@@ -17,6 +16,20 @@ defmodule Yabet.Bingo.Event do
     repo Yabet.Repo
   end
 
+  # What an admin fills in, whether creating the event or changing it later.
+  # `status` is deliberately not one of them: it moves through actions of its own.
+  @settings [
+    :name,
+    :starts_at,
+    :ends_at,
+    :registration_closes_at,
+    :prize_pool,
+    :max_accounts_per_participant,
+    :discord_guild_id,
+    :discord_channel_id,
+    :wom_competition_id
+  ]
+
   attributes do
     uuid_primary_key :id
 
@@ -27,6 +40,12 @@ defmodule Yabet.Bingo.Event do
     end
 
     attribute :status, :atom do
+      description """
+      Where an admin last moved the event. It does not follow the clock, so an
+      event that has started, or run out of time, still says `:open` here. Load
+      `phase` for what the event is now.
+      """
+
       allow_nil? false
       default :draft
       constraints one_of: [:draft, :open, :running, :finished]
@@ -52,7 +71,8 @@ defmodule Yabet.Bingo.Event do
     end
 
     attribute :prize_pool, :integer do
-      constraints min: 0
+      # The most the column holds.
+      constraints min: 0, max: 9_223_372_036_854_775_807
 
       description """
       The pot, in gp. Stored as a plain integer so it sorts and compares; it is
@@ -65,7 +85,7 @@ defmodule Yabet.Bingo.Event do
 
     attribute :max_accounts_per_participant, :integer do
       default 1
-      constraints min: 1
+      constraints min: 1, max: 2_147_483_647
 
       description """
       How many OSRS accounts one participant may register. `nil` means unlimited;
@@ -97,6 +117,9 @@ defmodule Yabet.Bingo.Event do
     end
 
     attribute :wom_competition_id, :integer do
+      # WOM's own ids are 32-bit.
+      constraints min: 1, max: 2_147_483_647
+
       description """
       The WOM competition the board is scored from. `Yabet.BingoTools.MetricSummarizer`
       still reads this from `WOM_COMPETITION_ID`.
@@ -122,36 +145,55 @@ defmodule Yabet.Bingo.Event do
       destination_attribute :event_id
       public? true
     end
+
+    has_one :board, Yabet.Bingo.Board, public?: true
+    has_many :submissions, Yabet.Bingo.Submission, public?: true
   end
 
   actions do
     defaults [:read, :destroy]
 
-    default_accept [
-      :name,
-      :status,
-      :starts_at,
-      :ends_at,
-      :registration_closes_at,
-      :prize_pool,
-      :max_accounts_per_participant,
-      :discord_guild_id,
-      :discord_channel_id,
-      :wom_competition_id
-    ]
+    default_accept [:status | @settings]
 
     create :create, primary?: true
     update :update, primary?: true
 
+    create :plan do
+      description "A new draft, from the admin form."
+      accept @settings
+
+      validate present(:starts_at), message: "is required"
+      validate present(:ends_at), message: "is required"
+    end
+
     read :running do
-      filter expr(status == :running)
+      description "Events being played right now."
+      filter expr(in_play?)
       prepare build(sort: [starts_at: :asc])
     end
 
     read :active do
       description "Events that can still accept registrations or submissions."
-      filter expr(status in [:open, :running])
+      filter expr(phase in [:open, :running])
       prepare build(sort: [starts_at: :asc])
+    end
+
+    read :awaiting_review do
+      description "Events with submissions nobody has decided on, busiest first."
+      filter expr(pending_submissions > 0)
+      prepare build(sort: [pending_submissions: :desc])
+    end
+
+    read :needing_gains do
+      description """
+      Events whose metric gains are worth reading: those in play, and those that
+      ended within the last day, so the last hours of a bingo are counted.
+      """
+
+      filter expr(
+               in_play? or
+                 (status in [:open, :running] and ended? and ends_at > ago(1, :day))
+             )
     end
 
     read :for_discord_guild do
@@ -166,13 +208,13 @@ defmodule Yabet.Bingo.Event do
 
       argument :discord_guild_id, :string, allow_nil?: false
 
-      filter expr(discord_guild_id == ^arg(:discord_guild_id) and status in [:open, :running])
+      filter expr(discord_guild_id == ^arg(:discord_guild_id) and phase in [:open, :running])
       prepare build(sort: [starts_at: :asc])
     end
 
     update :update_settings do
       description """
-      The fields the bot reads, and nothing else.
+      Everything on the admin form.
 
       Narrower than `:update` on purpose. The admin form is built from an action's
       accepted fields, and `:update` accepts `status` -- so the form that exists to
@@ -180,7 +222,10 @@ defmodule Yabet.Bingo.Event do
       going through the actions that do that properly.
       """
 
-      accept [:discord_guild_id, :discord_channel_id, :registration_closes_at, :prize_pool]
+      accept @settings
+
+      validate present(:starts_at), message: "is required"
+      validate present(:ends_at), message: "is required"
     end
 
     update :open_registration do
@@ -190,17 +235,74 @@ defmodule Yabet.Bingo.Event do
       The announcement is enqueued rather than sent inline: posting to Discord is
       a network call, and an event that opened but failed to announce should be
       retried, not rolled back.
+
+      Only a draft can be opened, going by the database: a page left open since then
+      would otherwise bring a finished event back.
       """
 
       accept []
       require_atomic? false
 
+      validate compare(:ends_at, greater_than: &DateTime.utc_now/0) do
+        where present(:ends_at)
+        message "has already passed"
+      end
+
+      change filter(expr(status == :draft))
       change set_attribute(:status, :open)
       change {Yabet.Bingo.Changes.AnnounceRegistration, []}
+    end
+
+    update :finish do
+      description """
+      Ends an event being played, whatever its end date says.
+
+      The filter is part of the update itself, so an event that ended or was
+      finished by someone else in the meantime comes back as a stale record.
+      """
+
+      accept []
+      require_atomic? false
+
+      change filter(expr(in_play?))
+      change set_attribute(:status, :finished)
+      change {Yabet.Bingo.Changes.SyncFinalGains, []}
+    end
+
+    update :reopen do
+      description """
+      Takes back `:finish`, as long as there is time left. One whose end date has
+      gone by needs a later one first: opened as it is, it would still be over, but
+      `:needing_gains` would go on adding to the gains `:finish` settled.
+      """
+
+      accept []
+      require_atomic? false
+
+      change filter(expr(status == :finished and (is_nil(ends_at) or ends_at > now())))
+      change set_attribute(:status, :open)
+    end
+
+    update :return_to_draft do
+      description """
+      Takes back `:open_registration`, until the event starts. Whoever registered
+      stays registered, and an announcement already posted stays on Discord.
+      """
+
+      accept []
+      require_atomic? false
+
+      change filter(expr(phase == :open))
+      change set_attribute(:status, :draft)
     end
   end
 
   aggregates do
+    count :pending_submissions, :submissions do
+      filter expr(status == :pending)
+      description "How many submissions are waiting on an admin."
+    end
+
     count :team_count, :teams do
       description "How many teams are competing, for the admin pages."
     end
@@ -214,16 +316,51 @@ defmodule Yabet.Bingo.Event do
   end
 
   calculations do
+    calculate :ended?,
+              :boolean,
+              expr(status == :finished or (not is_nil(ends_at) and ends_at <= now())),
+              description: "Whether it is over, by an admin's hand or by its end date."
+
+    calculate :phase,
+              :atom,
+              expr(
+                cond do
+                  ended? -> :finished
+                  in_play? -> :running
+                  true -> status
+                end
+              ),
+              constraints: [one_of: [:draft, :open, :running, :finished]],
+              description: """
+              What the event is now: its status, moved along by its dates. An open
+              event is running from its start date, and anything past its end date
+              is finished. A draft stays one until registration is opened.
+              """
+
+    calculate :in_play?,
+              :boolean,
+              expr(
+                not ended? and
+                  (status == :running or (status == :open and starts_at <= now()))
+              ),
+              description: """
+              Whether drops count yet. An event whose start date has passed is in
+              play, though its status still says `:open`.
+              """
+
     calculate :registration_open?,
               :boolean,
               expr(
-                status == :open and
+                status == :open and not ended? and
                   (is_nil(registration_closes_at) or registration_closes_at > now())
               ),
               description: "Whether `/register` should still be accepted for this event."
   end
 
   validations do
+    validate {Yabet.Bingo.Validations.Snowflake, attribute: :discord_guild_id}
+    validate {Yabet.Bingo.Validations.Snowflake, attribute: :discord_channel_id}
+
     validate compare(:ends_at, greater_than: :starts_at) do
       where [present(:starts_at), present(:ends_at)]
       message "must be after the start"

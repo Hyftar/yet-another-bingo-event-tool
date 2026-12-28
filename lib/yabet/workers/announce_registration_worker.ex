@@ -6,7 +6,8 @@ defmodule Yabet.Workers.AnnounceRegistrationWorker do
   inline, so opening an event is a database write that either happened or did
   not, and the Discord post retries on its own if Discord is having a bad day.
 
-  Anything that cannot come good on a retry -- a deleted event, no channel
+  Anything that cannot come good on a retry -- a deleted or ended event, one put
+  back to draft, no channel
   configured, no bot token -- is cancelled rather than failed.
   """
 
@@ -32,7 +33,9 @@ defmodule Yabet.Workers.AnnounceRegistrationWorker do
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"event_id" => event_id}}) do
-    case Yabet.Bingo.get_event(event_id) do
+    case Yabet.Bingo.get_event(event_id, load: [:ended?]) do
+      {:ok, %{ended?: true}} -> {:cancel, :event_ended}
+      {:ok, %{status: :draft}} -> {:cancel, :registration_not_open}
       {:ok, event} -> announce(event)
       {:error, _not_found} -> {:cancel, {:event_not_found, event_id}}
     end

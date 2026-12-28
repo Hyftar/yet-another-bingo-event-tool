@@ -21,7 +21,9 @@ defmodule Yabet.Discord.EventLookup do
   def for_guild(nil, _opts), do: {:error, :not_in_guild}
 
   def for_guild(guild_id, opts) do
-    case Yabet.Bingo.list_events_for_discord_guild!(guild_id, opts) do
+    guild_id
+    |> Yabet.Bingo.list_events_for_discord_guild!([load: [:registration_open?]] ++ opts)
+    |> case do
       [] ->
         {:error, :no_event}
 
@@ -29,24 +31,34 @@ defmodule Yabet.Discord.EventLookup do
         {:ok, event}
 
       several ->
-        several
-        |> only_open_events()
-        |> case do
-          [] -> {:error, :no_event}
-          [event] -> {:ok, event}
-          _several -> {:error, :ambiguous}
-        end
+        only_registrable(several)
     end
   end
 
-  defp only_open_events(events) do
-    now = DateTime.utc_now()
+  @doc """
+  The event a drop belongs to: the one in play, ignoring any only open for
+  registration, so announcing the next bingo does not make `/submit` ambiguous.
+  """
+  @spec in_play_for_guild(String.t() | nil, keyword()) ::
+          {:ok, Event.t()} | {:error, :no_event | :ambiguous | :not_in_guild}
+  def in_play_for_guild(nil, _opts), do: {:error, :not_in_guild}
 
-    events
-    |> Enum.filter(fn event ->
-      (DateTime.after?(event.ends_at, now) and is_nil(event.registration_closes_at)) or
-        (not is_nil(event.registration_closes_at) and
-           DateTime.before?(event.registration_closes_at, now))
-    end)
+  def in_play_for_guild(guild_id, opts) do
+    guild_id
+    |> Yabet.Bingo.list_events_for_discord_guild!([load: [:in_play?]] ++ opts)
+    |> Enum.filter(& &1.in_play?)
+    |> case do
+      [] -> {:error, :no_event}
+      [event] -> {:ok, event}
+      _several -> {:error, :ambiguous}
+    end
+  end
+
+  # Several live events are only clear-cut when a single one takes registrations.
+  defp only_registrable(events) do
+    case Enum.filter(events, & &1.registration_open?) do
+      [event] -> {:ok, event}
+      _none_or_several -> {:error, :ambiguous}
+    end
   end
 end
