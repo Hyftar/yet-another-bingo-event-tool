@@ -4,7 +4,6 @@
 
 .git
 .direnv
-.elixir_ls
 .expert
 .dexter
 

@@ -38,6 +38,9 @@ clan_events-*.tar
 npm-debug.log
 /assets/node_modules/
 
+# Language server (Expert) artifacts
+.expert
+
 # Nix Related
 .nix-mix
 .nix-hex
