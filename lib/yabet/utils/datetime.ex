@@ -37,6 +37,17 @@ defmodule Yabet.Utils.DateTime do
   end
 
   @doc """
+  Formats a `DateTime` as the day it falls on in `timezone`, as `Aug 18, 2026`.
+
+  ## Examples
+
+      iex> Yabet.Utils.DateTime.format_date(~U[2026-08-18 02:00:00Z], "America/Toronto")
+      "Aug 17, 2026"
+
+  """
+  def format_date(%DateTime{} = at, timezone), do: at |> in_zone(timezone) |> localized(:yMMMd)
+
+  @doc """
   Formats a start/end pair as a single range, as `Aug 18 to Aug 31, 2026`.
 
   Only the end carries the year: a range that crosses one is rare enough that

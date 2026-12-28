@@ -37,7 +37,7 @@ msgid_plural "%{count} submissions to review"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet/utils/datetime.ex:50
+#: lib/yabet/utils/datetime.ex:61
 #, elixir-autogen, elixir-format
 msgid "Dates not set"
 msgstr ""
@@ -91,37 +91,49 @@ msgid_plural "%{count} pts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet/utils/datetime.ex:57
+#: lib/yabet/utils/datetime.ex:68
 #, elixir-autogen, elixir-format
 msgid "%{from} to %{to}, %{timezone}"
 msgstr ""
 
 #: lib/yabet_web/components/bingo_components/item_tags.ex:16
+#: lib/yabet_web/live/item_live.ex:130
+#: lib/yabet_web/live/item_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "Collection log"
 msgstr ""
 
 #: lib/yabet_web/components/bingo_components/item_tags.ex:25
+#: lib/yabet_web/live/item_live.ex:137
+#: lib/yabet_web/live/item_live.ex:334
 #, elixir-autogen, elixir-format
 msgid "Free to play"
 msgstr ""
 
 #: lib/yabet_web/components/bingo_components/item_tags.ex:25
+#: lib/yabet_web/live/item_live.ex:137
+#: lib/yabet_web/live/item_live.ex:333
 #, elixir-autogen, elixir-format
 msgid "Members"
 msgstr ""
 
 #: lib/yabet_web/components/bingo_components/item_tags.ex:28
+#: lib/yabet_web/live/item_live.ex:150
+#: lib/yabet_web/live/item_live.ex:348
 #, elixir-autogen, elixir-format
 msgid "Not in the main game"
 msgstr ""
 
 #: lib/yabet_web/components/bingo_components/item_tags.ex:20
+#: lib/yabet_web/live/item_live.ex:143
+#: lib/yabet_web/live/item_live.ex:340
 #, elixir-autogen, elixir-format
 msgid "Tradeable"
 msgstr ""
 
 #: lib/yabet_web/components/bingo_components/item_tags.ex:21
+#: lib/yabet_web/live/item_live.ex:143
+#: lib/yabet_web/live/item_live.ex:341
 #, elixir-autogen, elixir-format
 msgid "Untradeable"
 msgstr ""

@@ -62,6 +62,13 @@ defmodule Yabet.Osrs.Wiki do
     config(:base_url, "https://oldschool.runescape.wiki") <> "/images/" <> path
   end
 
+  @doc "The wiki page of the item with this game id, whatever its version is called."
+  @spec item_url(integer()) :: String.t()
+  def item_url(game_id) do
+    config(:base_url, "https://oldschool.runescape.wiki") <>
+      "/w/Special:Lookup?type=item&id=#{game_id}"
+  end
+
   defp all_rows(where, offset \\ 0, pages \\ []) do
     with {:ok, rows} <- page(where, offset) do
       if length(rows) < @page_size do

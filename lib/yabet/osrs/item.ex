@@ -115,6 +115,61 @@ defmodule Yabet.Osrs.Item do
       ]
     end
 
+    read :browse do
+      description """
+      A page of items, all of them unless narrowed.
+
+      `query` matches part of the name, or the whole game id. Each flag is `nil` for
+      either, and `true` or `false` for only those that are or are not.
+      """
+
+      argument :query, :string
+      argument :members, :boolean
+      argument :tradeable, :boolean
+      argument :obtainable, :boolean
+      argument :collection_log, :boolean
+      argument :collection_log_tab, :string
+
+      pagination offset?: true, countable: true, default_limit: 50, max_page_size: 100
+
+      filter expr(
+               is_nil(^arg(:query)) or
+                 fragment("position(lower(?) in lower(?)) > 0", ^arg(:query), name) or
+                 fragment("?::text = ?", game_id, ^arg(:query))
+             )
+
+      filter expr(is_nil(^arg(:members)) or members == ^arg(:members))
+      filter expr(is_nil(^arg(:tradeable)) or tradeable == ^arg(:tradeable))
+      filter expr(is_nil(^arg(:obtainable)) or obtainable == ^arg(:obtainable))
+      filter expr(is_nil(^arg(:collection_log)) or collection_log == ^arg(:collection_log))
+
+      filter expr(
+               is_nil(^arg(:collection_log_tab)) or
+                 fragment("? = any(?)", ^arg(:collection_log_tab), collection_log_tabs)
+             )
+
+      # With something to search for, the closest names first, as in `:search`.
+      prepare fn query, _context ->
+        if Ash.Query.get_argument(query, :query) do
+          Ash.Query.sort(query,
+            default_variant: :desc,
+            name_length: :asc,
+            name: :asc,
+            game_id: :asc
+          )
+        else
+          Ash.Query.sort(query, name: :asc, default_variant: :desc, game_id: :asc)
+        end
+      end
+    end
+
+    read :named do
+      description "Every item going by exactly this name, the wiki's leading one first."
+      argument :name, :string, allow_nil?: false
+      filter expr(name == ^arg(:name))
+      prepare build(sort: [default_variant: :desc, game_id: :asc])
+    end
+
     read :search do
       description """
       Items whose name contains `query`, best match first: the wiki's leading

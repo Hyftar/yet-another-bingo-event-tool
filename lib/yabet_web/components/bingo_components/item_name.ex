@@ -6,8 +6,8 @@ defmodule YabetWeb.BingoComponents.ItemName do
 
   def item_name(assigns) do
     ~H"""
-    <span class="inline-flex min-w-0 items-center gap-2">
-      <span class="flex size-7 shrink-0 items-center justify-center">
+    <span class="inline-flex max-w-full min-w-0 items-center gap-2 align-middle">
+      <span class="flex size-7 shrink-0 items-center justify-center rounded-field dark:bg-base-content/12">
         <img
           :if={@item.image}
           src={Yabet.Osrs.Wiki.image_url(@item.image)}

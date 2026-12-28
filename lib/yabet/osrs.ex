@@ -25,12 +25,16 @@ defmodule Yabet.Osrs do
 
   use Ash.Domain
 
+  import Ecto.Query, only: [from: 2]
+
   require Ash.Query
 
   resources do
     resource Yabet.Osrs.Item do
       define :get_item, action: :read, get_by: [:id]
       define :search_items, action: :search, args: [:query]
+      define :browse_items, action: :browse
+      define :list_items_named, action: :named, args: [:name]
     end
 
     resource Yabet.Osrs.Account do
@@ -66,6 +70,15 @@ defmodule Yabet.Osrs do
   end
 
   @default_grace_seconds 172_800
+
+  @doc "The names of the collection log pages that items are on, in alphabetical order."
+  @spec collection_log_tabs() :: [String.t()]
+  def collection_log_tabs do
+    from(item in Yabet.Osrs.Item, select: fragment("unnest(?)", item.collection_log_tabs))
+    |> Yabet.Repo.all()
+    |> Enum.uniq()
+    |> Enum.sort()
+  end
 
   @doc """
   Finds an account on WOM by name and records it locally.

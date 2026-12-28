@@ -32,8 +32,8 @@ msgstr ""
 msgid "Progress tracking powered by Wise Old Man"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:101
-#: lib/yabet_web/components/layouts/admin.ex:104
+#: lib/yabet_web/components/layouts/admin.ex:107
+#: lib/yabet_web/components/layouts/admin.ex:110
 #, elixir-autogen, elixir-format
 msgid "Sign out"
 msgstr ""
@@ -63,18 +63,18 @@ msgstr ""
 msgid "YABET - Yet Another Bingo Event Tool"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:75
+#: lib/yabet_web/components/layouts/admin.ex:81
 #, elixir-autogen, elixir-format
 msgid "Admins"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:169
+#: lib/yabet_web/components/layouts/admin.ex:175
 #, elixir-autogen, elixir-format
 msgid "Nothing needs your attention right now."
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:157
-#: lib/yabet_web/components/layouts/admin.ex:167
+#: lib/yabet_web/components/layouts/admin.ex:163
+#: lib/yabet_web/components/layouts/admin.ex:173
 #, elixir-autogen, elixir-format
 msgid "Notifications"
 msgstr ""
@@ -84,7 +84,12 @@ msgstr ""
 msgid "Open navigation"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:81
+#: lib/yabet_web/components/layouts/admin.ex:87
 #, elixir-autogen, elixir-format
 msgid "Theme"
+msgstr ""
+
+#: lib/yabet_web/components/layouts/admin.ex:75
+#, elixir-autogen, elixir-format
+msgid "Items"
 msgstr ""
