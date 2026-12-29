@@ -12,7 +12,7 @@ defmodule Yabet.Bingo.Board do
     data_layer: AshPostgres.DataLayer,
     notifiers: [Yabet.Bingo.BoardNotifier]
 
-  @sizes [3, 4, 5, 6] 6]
+  @sizes [3, 4, 5, 6]
 
   postgres do
     table "boards"
