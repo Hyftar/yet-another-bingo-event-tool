@@ -93,7 +93,7 @@ defmodule YabetWeb.Layouts.Admin do
 
       <div class="navbar-center">
         <.link navigate={~p"/app"} class="btn btn-ghost gap-2 px-2">
-          <img src={~p"/images/logo.svg"} width="28" height="19" alt="" />
+          <img src={~p"/images/logo.svg"} width="28" height="28" alt="" />
           <span class="text-base font-semibold tracking-tight">YABET</span>
         </.link>
       </div>

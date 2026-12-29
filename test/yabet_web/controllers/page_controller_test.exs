@@ -26,4 +26,20 @@ defmodule YabetWeb.PageControllerTest do
     assert body =~ ~s|localStorage.getItem("phx:theme")|
     assert body =~ ~s|document.documentElement.setAttribute("data-theme", systemTheme())|
   end
+
+  test "every icon the page links to is served", %{conn: conn} do
+    icons =
+      conn
+      |> get(~p"/")
+      |> html_response(200)
+      |> LazyHTML.from_document()
+      |> LazyHTML.query("link[rel=icon], link[rel=apple-touch-icon]")
+      |> LazyHTML.attribute("href")
+
+    assert length(icons) == 3
+
+    for icon <- icons do
+      assert conn |> get(icon) |> response(200)
+    end
+  end
 end

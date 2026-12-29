@@ -31,7 +31,7 @@ defmodule YabetWeb.Layouts.Landing do
     <header class="navbar border-b border-base-200 bg-base-100 px-4 sm:px-6 lg:px-8">
       <div class="navbar-start">
         <.link navigate={~p"/"} class="flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="32" height="22" alt="" />
+          <img src={~p"/images/logo.svg"} width="32" height="32" alt="" />
           <span class="text-base font-semibold tracking-tight">YABET</span>
         </.link>
       </div>
