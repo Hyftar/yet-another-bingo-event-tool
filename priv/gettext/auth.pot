@@ -11,138 +11,102 @@
 msgid ""
 msgstr ""
 
-#: lib/yabet_web/controllers/session_html.ex:16
 #, elixir-autogen, elixir-format
 msgid "Organiser accounts only. Players do not need one."
 msgstr ""
 
-#: lib/yabet_web/controllers/session_controller.ex:46
 #, elixir-autogen, elixir-format
 msgid "Signed out."
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_controller.ex:60
-#: lib/yabet_web/controllers/invitation_html.ex:14
 #, elixir-autogen, elixir-format
 msgid "Accept your invitation"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_html.ex:81
 #, elixir-autogen, elixir-format
 msgid "Ask an admin to send you a new one."
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_html.ex:84
 #, elixir-autogen, elixir-format
 msgid "Back to the start"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_html.ex:51
 #, elixir-autogen, elixir-format
 msgid "Confirm password"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_html.ex:56
 #, elixir-autogen, elixir-format
 msgid "Create my account"
 msgstr ""
 
-#: lib/yabet_web/controllers/session_controller.ex:39
 #, elixir-autogen, elixir-format
 msgid "Enter a username and a password."
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_controller.ex:70
-#: lib/yabet_web/controllers/invitation_html.ex:77
 #, elixir-autogen, elixir-format
 msgid "Invitation"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_controller.ex:122
-#: lib/yabet_web/controllers/invitation_html.ex:44
-#: lib/yabet_web/controllers/session_html.ex:38
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_controller.ex:123
 #, elixir-autogen, elixir-format
 msgid "Password confirmation"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_html.ex:16
 #, elixir-autogen, elixir-format
 msgid "Pick a username and a password. That is the whole account."
 msgstr ""
 
-#: lib/yabet_web/controllers/session_controller.ex:15
-#: lib/yabet_web/controllers/session_controller.ex:27
-#: lib/yabet_web/controllers/session_controller.ex:38
-#: lib/yabet_web/controllers/session_html.ex:14
-#: lib/yabet_web/controllers/session_html.ex:43
 #, elixir-autogen, elixir-format
 msgid "Sign in"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_controller.ex:96
 #, elixir-autogen, elixir-format
 msgid "Something was wrong with that."
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_controller.ex:86
 #, elixir-autogen, elixir-format
 msgid "That did not work. Check the form and retry."
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_controller.ex:124
 #, elixir-autogen, elixir-format
 msgid "That invitation"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_controller.ex:19
 #, elixir-autogen, elixir-format
 msgid "That invitation has expired."
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_controller.ex:27
 #, elixir-autogen, elixir-format
 msgid "That invitation link is not valid any more."
 msgstr ""
 
-#: lib/yabet_web/controllers/session_html.ex:48
 #, elixir-autogen, elixir-format
 msgid "There is no sign-up. Accounts are created from an invitation sent by an existing admin."
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_html.ex:61
 #, elixir-autogen, elixir-format
 msgid "This link works once, and only for the account you create now."
 msgstr ""
 
-#: lib/yabet_web/controllers/session_controller.ex:28
 #, elixir-autogen, elixir-format
 msgid "Those credentials do not match an account."
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_controller.ex:121
-#: lib/yabet_web/controllers/invitation_html.ex:35
-#: lib/yabet_web/controllers/session_html.ex:29
 #, elixir-autogen, elixir-format
 msgid "Username"
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_controller.ex:48
 #, elixir-autogen, elixir-format
 msgid "Welcome. Your admin account is ready."
 msgstr ""
 
-#: lib/yabet_web/admin_auth.ex:46
-#: lib/yabet_web/admin_auth.ex:122
 #, elixir-autogen, elixir-format
 msgid "You have to sign in to see that."
 msgstr ""
 
-#: lib/yabet_web/controllers/invitation_controller.ex:119
 #, elixir-autogen, elixir-format
 msgid "was not accepted"
 msgstr ""

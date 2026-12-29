@@ -11,85 +11,66 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/yabet_web/components/layouts/landing.ex:40
 #, elixir-autogen, elixir-format
 msgid "Admin sign in"
 msgstr ""
 
-#: lib/yabet_web/components/layouts.ex:107
-#: lib/yabet_web/components/layouts.ex:122
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:60
 #, elixir-autogen, elixir-format
 msgid "Dashboard"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/landing.ex:53
 #, elixir-autogen, elixir-format
 msgid "Progress tracking powered by Wise Old Man"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:107
-#: lib/yabet_web/components/layouts/admin.ex:110
 #, elixir-autogen, elixir-format
 msgid "Sign out"
 msgstr ""
 
-#: lib/yabet_web/components/layouts.ex:114
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/landing.ex:57
 #, elixir-autogen, elixir-format
 msgid "Source"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:69
 #, elixir-autogen, elixir-format
 msgid "Submissions"
 msgstr ""
 
-#: lib/yabet_web/components/layouts.ex:99
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/landing.ex:52
 #, elixir-autogen, elixir-format
 msgid "YABET - Yet Another Bingo Event Tool"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:81
 #, elixir-autogen, elixir-format
 msgid "Admins"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:175
 #, elixir-autogen, elixir-format
 msgid "Nothing needs your attention right now."
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:163
-#: lib/yabet_web/components/layouts/admin.ex:173
 #, elixir-autogen, elixir-format
 msgid "Notifications"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:45
 #, elixir-autogen, elixir-format
 msgid "Open navigation"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:87
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr ""
 
-#: lib/yabet_web/components/layouts/admin.ex:75
 #, elixir-autogen, elixir-format
 msgid "Items"
 msgstr ""

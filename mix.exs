@@ -10,6 +10,9 @@ defmodule Yabet.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
+      # Where a string is used moves with every edit, which buries the real changes to
+      # the translations in noise.
+      gettext: [write_reference_comments: false],
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader],
       # Ash builds a lot of protocol implementations at compile time; skipping

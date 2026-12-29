@@ -11,8 +11,6 @@
 msgid ""
 msgstr ""
 
-#: lib/yabet/utils/datetime.ex:31
-#: lib/yabet/utils/datetime.ex:51
 #, elixir-autogen, elixir-format
 msgid "%{datetime} %{zone}"
 msgstr ""

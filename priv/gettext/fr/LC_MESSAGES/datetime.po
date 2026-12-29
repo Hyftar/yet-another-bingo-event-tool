@@ -11,8 +11,6 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/yabet/utils/datetime.ex:31
-#: lib/yabet/utils/datetime.ex:51
 #, elixir-autogen, elixir-format
 msgid "%{datetime} %{zone}"
 msgstr ""

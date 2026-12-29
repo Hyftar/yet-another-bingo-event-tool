@@ -11,321 +11,254 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:150
 #, elixir-autogen, elixir-format
 msgid "%{bosses} and %{count} more"
 msgid_plural "%{bosses} and %{count} more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:85
 #, elixir-autogen, elixir-format
 msgid "%{count} player has no stats from Wise Old Man, and counts as average."
 msgid_plural "%{count} players have no stats from Wise Old Man, and count as average."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/components/bingo_components/measure.ex:61
 #, elixir-autogen, elixir-format
 msgid "+%{percent}%"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/measure.ex:63
 #, elixir-autogen, elixir-format
 msgid "-%{percent}%"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:50
-#: lib/yabet_web/live/event_live/teams.ex:70
 #, elixir-autogen, elixir-format
 msgid "A team needs a name."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:50
 #, elixir-autogen, elixir-format
 msgid "Add team"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:169
 #, elixir-autogen, elixir-format
 msgid "Asking Wise Old Man for %{count} account. The numbers here follow as it answers."
 msgid_plural "Asking Wise Old Man for %{count} accounts, one at a time. The numbers here follow as it answers."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:35
 #, elixir-autogen, elixir-format
 msgid "Auto balance"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/team_comparison.ex:16
 #, elixir-autogen, elixir-format
 msgid "Average per player, and how far that is from everybody in the event. The boss percentage compares kills boss by boss, so every boss weighs the same."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:108
 #, elixir-autogen, elixir-format
 msgid "Balance teams"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:220
 #, elixir-autogen, elixir-format
 msgid "Balancing takes at least two teams."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:126
-#: lib/yabet_web/components/bingo_components/player_list.ex:26
-#: lib/yabet_web/components/bingo_components/team_comparison.ex:30
 #, elixir-autogen, elixir-format
 msgid "Boss KC"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:166
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/player_list.ex:25
-#: lib/yabet_web/components/bingo_components/team_comparison.ex:29
 #, elixir-autogen, elixir-format
 msgid "Combat"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:125
 #, elixir-autogen, elixir-format
 msgid "Combat level"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:196
 #, elixir-autogen, elixir-format
 msgid "Delete"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:204
 #, elixir-autogen, elixir-format
 msgid "Deleted %{team}."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:138
 #, elixir-autogen, elixir-format
 msgid "Every boss counts."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/team_comparison.ex:44
 #, elixir-autogen, elixir-format
 msgid "Everybody"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:217
 #, elixir-autogen, elixir-format
 msgid "Everybody has a team already. Pick everybody to start over."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:96
 #, elixir-autogen, elixir-format
 msgid "Everybody, from scratch"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/player_list.ex:24
 #, elixir-autogen, elixir-format
 msgid "Exp"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:114
-#: lib/yabet_web/live/event_live/teams.ex:214
 #, elixir-autogen, elixir-format
 msgid "Give at least one of them a weight."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/player_list.ex:23
 #, elixir-autogen, elixir-format
 msgid "Level"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:47
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:48
 #, elixir-autogen, elixir-format
 msgid "Name of a new team"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/player_list.ex:73
 #, elixir-autogen, elixir-format
 msgid "No account registered"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/player_list.ex:55
 #, elixir-autogen, elixir-format
 msgid "No team"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:98
 #, elixir-autogen, elixir-format
 msgid "No teams and no players yet"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:134
 #, elixir-autogen, elixir-format
 msgid "Nobody is on this team yet."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:85
 #, elixir-autogen, elixir-format
 msgid "Number of teams"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:69
 #, elixir-autogen, elixir-format
 msgid "Only count bosses that are on the board"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:97
 #, elixir-autogen, elixir-format
 msgid "Only those without a team"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/team_comparison.ex:28
 #, elixir-autogen, elixir-format
 msgid "Overall exp"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/player_list.ex:22
 #, elixir-autogen, elixir-format
 msgid "Player"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:100
 #, elixir-autogen, elixir-format
 msgid "Players appear here once they use /register in Discord. Teams can be added now, or created when balancing."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:94
 #, elixir-autogen, elixir-format
 msgid "Players to place"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:60
 #, elixir-autogen, elixir-format
 msgid "Refresh stats"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:187
 #, elixir-autogen, elixir-format
 msgid "Rename"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:163
 #, elixir-autogen, elixir-format
 msgid "Save"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:143
 #, elixir-autogen, elixir-format
 msgid "Say how many teams there should be."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:37
 #, elixir-autogen, elixir-format
 msgid "Spreads the players so that the teams come out about equally strong. The weights say what matters more; at 0 it is ignored."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:159
 #, elixir-autogen, elixir-format
 msgid "Team name"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/player_list.ex:51
 #, elixir-autogen, elixir-format
 msgid "Team of %{player}"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:208
 #, elixir-autogen, elixir-format
 msgid "Teams balanced: %{count} player changed team."
 msgid_plural "Teams balanced: %{count} players changed team."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/live/event_live/teams.ex:157
 #, elixir-autogen, elixir-format
 msgid "That could not be undone."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:101
 #, elixir-autogen, elixir-format
 msgid "That player could not be moved."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:134
 #, elixir-autogen, elixir-format
 msgid "The event has started since this page was opened, so nobody was moved. Balance again if everybody should be."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:201
 #, elixir-autogen, elixir-format
 msgid "The teams are already as balanced as they get."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:226
 #, elixir-autogen, elixir-format
 msgid "The teams could not be balanced."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:142
 #, elixir-autogen, elixir-format
 msgid "There are no bosses on the board yet, so every boss counts for now."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:223
 #, elixir-autogen, elixir-format
 msgid "There are not enough players for that many teams."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:131
 #, elixir-autogen, elixir-format
 msgid "This event is being played. Skill and boss gains follow players to their new team, but drops they already submitted do not. Balance everybody anyway?"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:213
 #, elixir-autogen, elixir-format
 msgid "This event is over."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:86
 #, elixir-autogen, elixir-format
 msgid "This team already has submissions or progress, so it cannot be deleted."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/teams.ex:265
 #, elixir-autogen, elixir-format
 msgid "Those settings could not be saved."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/team_comparison.ex:27
 #, elixir-autogen, elixir-format
 msgid "Total level"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/balance_form.ex:123
 #, elixir-autogen, elixir-format
 msgid "Total level and exp"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:72
 #, elixir-autogen, elixir-format
 msgid "Undo"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/player_list.ex:71
 #, elixir-autogen, elixir-format
 msgid "Unknown player"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/teams_panel.ex:113
 #, elixir-autogen, elixir-format
 msgid "Without a team"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/measure.ex:58
 #, elixir-autogen, elixir-format
 msgid "average"
 msgstr ""

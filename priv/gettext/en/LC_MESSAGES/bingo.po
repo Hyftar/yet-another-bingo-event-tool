@@ -11,143 +11,102 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/yabet_web/components/bingo_components/event_card.ex:77
 #, elixir-autogen, elixir-format
 msgid "%{completed}/%{total} tiles"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/event_card.ex:74
 #, elixir-autogen, elixir-format
 msgid "%{count} player"
 msgid_plural "%{count} players"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/components/bingo_components/event_card.ex:72
 #, elixir-autogen, elixir-format
 msgid "%{count} team"
 msgid_plural "%{count} teams"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet_web/components/bingo_components/event_card.ex:63
 #, elixir-autogen, elixir-format
 msgid "1 submission to review"
 msgid_plural "%{count} submissions to review"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet/utils/datetime.ex:81
 #, elixir-autogen, elixir-format
 msgid "Dates not set"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/status_badge.ex:35
 #, elixir-autogen, elixir-format
 msgid "Draft"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/status_badge.ex:38
 #, elixir-autogen, elixir-format
 msgid "Finished"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/status_badge.ex:36
 #, elixir-autogen, elixir-format
 msgid "Open for registration"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/team_comparison.ex:26
-#: lib/yabet_web/live/event_live/show.ex:578
-#: lib/yabet_web/live/event_live/show.ex:600
 #, elixir-autogen, elixir-format
 msgid "Players"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/status_badge.ex:37
 #, elixir-autogen, elixir-format
 msgid "Running"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/board_panel.ex:97
-#: lib/yabet_web/components/bingo_components/player_list.ex:27
-#: lib/yabet_web/components/bingo_components/team_comparison.ex:25
-#: lib/yabet_web/live/submission_review_live.ex:363
 #, elixir-autogen, elixir-format
 msgid "Team"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:577
 #, elixir-autogen, elixir-format
 msgid "Teams"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/status_badge.ex:39
 #, elixir-autogen, elixir-format
 msgid "Unknown"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/board_grid.ex:142
 #, elixir-autogen, elixir-format
 msgid "%{count} pt"
 msgid_plural "%{count} pts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet/utils/datetime.ex:88
 #, elixir-autogen, elixir-format
 msgid "%{from} to %{to}, %{timezone}"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/item_tags.ex:16
-#: lib/yabet_web/live/item_live.ex:130
-#: lib/yabet_web/live/item_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "Collection log"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/item_tags.ex:25
-#: lib/yabet_web/live/item_live.ex:137
-#: lib/yabet_web/live/item_live.ex:334
 #, elixir-autogen, elixir-format
 msgid "Free to play"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/item_tags.ex:25
-#: lib/yabet_web/live/item_live.ex:137
-#: lib/yabet_web/live/item_live.ex:333
 #, elixir-autogen, elixir-format
 msgid "Members"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/item_tags.ex:28
-#: lib/yabet_web/live/item_live.ex:150
-#: lib/yabet_web/live/item_live.ex:348
 #, elixir-autogen, elixir-format
 msgid "Not in the main game"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/item_tags.ex:20
-#: lib/yabet_web/live/item_live.ex:143
-#: lib/yabet_web/live/item_live.ex:340
 #, elixir-autogen, elixir-format
 msgid "Tradeable"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/item_tags.ex:21
-#: lib/yabet_web/live/item_live.ex:143
-#: lib/yabet_web/live/item_live.ex:341
 #, elixir-autogen, elixir-format
 msgid "Untradeable"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/gp_amount.ex:31
-#: lib/yabet_web/components/bingo_components/gp_amount.ex:35
 #, elixir-autogen, elixir-format, fuzzy
 msgid "%{amount} gp"
 msgstr ""
 
-#: lib/yabet/bingo/balance_teams.ex:196
 #, elixir-autogen, elixir-format
 msgid "Team %{number}"
 msgstr ""
