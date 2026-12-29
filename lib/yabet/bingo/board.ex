@@ -9,9 +9,10 @@ defmodule Yabet.Bingo.Board do
   use Ash.Resource,
     otp_app: :yabet,
     domain: Yabet.Bingo,
-    data_layer: AshPostgres.DataLayer
+    data_layer: AshPostgres.DataLayer,
+    notifiers: [Yabet.Bingo.BoardNotifier]
 
-  @sizes [3, 4, 5, 6]
+  @sizes [3, 4, 5, 6] 6]
 
   postgres do
     table "boards"

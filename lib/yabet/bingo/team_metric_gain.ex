@@ -10,7 +10,8 @@ defmodule Yabet.Bingo.TeamMetricGain do
   use Ash.Resource,
     otp_app: :yabet,
     domain: Yabet.Bingo,
-    data_layer: AshPostgres.DataLayer
+    data_layer: AshPostgres.DataLayer,
+    notifiers: [Yabet.Bingo.BoardNotifier]
 
   postgres do
     table "team_metric_gains"

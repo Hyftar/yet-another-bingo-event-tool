@@ -1,43 +1,96 @@
 defmodule YabetWeb.PublicBoardLive do
   @moduledoc """
-  Every team's board of one event, for anybody with the link.
+  The board of one event, for anybody with the link, a tab per team.
 
-  There is no signing in and nothing to click. A board only shows once its event has
-  started, so the tiles are not given away beforehand, and a draft does not exist as
-  far as this page is concerned.
+  The team is in the URL, so that a link can lead to a particular one. There is no
+  signing in and nothing to change. Picking a tile opens what it asks for and how the
+  team is doing on it, all of which is on the scoreboard already. A board only shows
+  once its event has started, so the tiles are not given away beforehand, and a draft
+  does not exist as far as this page is concerned.
 
-  Reads everything again once a minute instead of listening for changes: gains,
-  approvals and edits all move a board, and a page left open by a whole clan should
-  cost the same however busy the event is.
+  Follows `Yabet.Bingo.BoardNotifier`. Changes come in bursts and a whole clan may have
+  the page open, so it reads everything again at most once per `@settles_after`. An
+  event starts and ends without anything being written, so there is a timer for that,
+  which also picks up what was never announced; see `@longest_wait`.
   """
 
   use YabetWeb, :live_view
 
   alias Yabet.Bingo
+  alias Yabet.Bingo.BoardNotifier
   alias Yabet.Bingo.Scoreboard
 
-  @refresh_every :timer.minutes(1)
+  @settles_after 500
+
+  # The database decides whether an event has started, and its clock may be behind.
+  @clock_margin :timer.seconds(1)
+
+  # A change does not get here when it was made by the version a deploy is replacing,
+  # since the two do not share their PubSub, nor when it was an import of items.
+  @longest_wait :timer.minutes(5)
 
   @impl Phoenix.LiveView
   def mount(%{"id" => id}, _session, socket) do
-    if connected?(socket), do: :timer.send_interval(@refresh_every, :refresh)
+    if connected?(socket), do: BoardNotifier.subscribe()
 
-    socket |> assign(:event_id, id) |> load() |> wrap(:ok)
+    socket
+    |> assign(event_id: id, team_param: nil, team_id: nil, tile_id: nil)
+    |> assign(reload_timer: nil, catch_up_timer: nil)
+    |> load()
+    |> wrap(:ok)
   end
 
   @impl Phoenix.LiveView
-  def handle_info(:refresh, socket), do: socket |> load() |> wrap(:noreply)
+  def handle_params(params, _uri, socket) do
+    socket
+    |> assign(team_param: params["team"], team_id: nil)
+    |> assign_team()
+    |> wrap(:noreply)
+  end
+
+  @impl Phoenix.LiveView
+  def handle_info({:board_changed, subject}, %{assigns: %{reload_timer: nil}} = socket) do
+    if BoardNotifier.concerns?(subject, socket.assigns.event_id, socket.assigns.scoreboard) do
+      assign(socket, :reload_timer, Process.send_after(self(), :reload, @settles_after))
+    else
+      socket
+    end
+    |> wrap(:noreply)
+  end
+
+  def handle_info({:board_changed, _subject}, socket), do: wrap(socket, :noreply)
+
+  def handle_info(:reload, socket) do
+    socket |> assign(:reload_timer, nil) |> load() |> wrap(:noreply)
+  end
+
+  def handle_info(:catch_up, socket), do: socket |> load() |> wrap(:noreply)
+
+  # What is sent is only looked up on the scoreboard, never in the database, and what
+  # is not on it does not open.
+  @impl Phoenix.LiveView
+  def handle_event("open-tile", %{"tile" => tile_id}, socket) do
+    socket |> assign(:tile_id, tile_id) |> wrap(:noreply)
+  end
+
+  def handle_event("close-tile", _params, socket) do
+    socket |> assign(:tile_id, nil) |> wrap(:noreply)
+  end
 
   # The status, because a draft whose dates have gone by counts as finished.
   defp load(socket) do
     with {:ok, id} <- Ecto.UUID.cast(socket.assigns.event_id),
          {:ok, %{status: status} = event} when status != :draft <-
            Bingo.get_event(id, load: [:phase]) do
-      assign(socket,
+      socket
+      |> assign(
         page_title: event.name,
+        event_id: id,
         event: event,
         scoreboard: if(event.phase in [:running, :finished], do: Scoreboard.build(event.id))
       )
+      |> assign_team()
+      |> schedule_catch_up()
     else
       _not_public ->
         socket
@@ -45,6 +98,42 @@ defmodule YabetWeb.PublicBoardLive do
         |> put_flash(:error, dgettext("boards", "There is no such board."))
         |> redirect(to: ~p"/")
     end
+  end
+
+  # The one in the URL, or else the one ahead. Whoever that is stays on screen when
+  # another team overtakes it, until it is gone.
+  defp assign_team(%{assigns: %{scoreboard: nil}} = socket), do: assign(socket, :team_id, nil)
+
+  defp assign_team(%{assigns: assigns} = socket) do
+    ids = assigns.scoreboard |> Scoreboard.standings() |> Enum.map(& &1.team.id)
+
+    team_id =
+      Enum.find(ids, &(to_string(&1) == assigns.team_param)) ||
+        Enum.find(ids, List.first(ids), &(&1 == assigns.team_id))
+
+    assign(socket, :team_id, team_id)
+  end
+
+  defp schedule_catch_up(socket) do
+    if timer = socket.assigns.catch_up_timer, do: Process.cancel_timer(timer)
+
+    timer =
+      if connected?(socket) do
+        Process.send_after(self(), :catch_up, catch_up_in(socket.assigns.event))
+      end
+
+    assign(socket, :catch_up_timer, timer)
+  end
+
+  defp catch_up_in(event) do
+    now = DateTime.utc_now()
+
+    [event.starts_at, event.ends_at]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.map(&(DateTime.diff(&1, now, :millisecond) + @clock_margin))
+    |> Enum.filter(&(&1 > 0))
+    |> Enum.min(fn -> @longest_wait end)
+    |> min(@longest_wait)
   end
 
   @impl Phoenix.LiveView
@@ -66,31 +155,31 @@ defmodule YabetWeb.PublicBoardLive do
           title={waiting(@event)}
         />
 
-        <div :if={@scoreboard} id="boards" class="flex flex-wrap gap-x-10 gap-y-8">
-          <.slim_board :if={@scoreboard.teams == []} id="board" scoreboard={@scoreboard} />
+        <.team_tabs :if={@team_id} scoreboard={@scoreboard} team_id={@team_id} controls="board" />
 
-          <article
-            :for={standing <- Scoreboard.standings(@scoreboard)}
-            :key={standing.team.id}
-            id={"board-#{standing.team.id}"}
-            class="w-min space-y-2"
-          >
-            <%!-- No width of its own, so a long name is cut off at the board's edge. --%>
-            <header class="flex w-0 min-w-full items-baseline justify-between gap-3">
-              <h2 class="min-w-0 truncate font-semibold" title={standing.team.team_name}>
-                {standing.team.team_name}
-              </h2>
-              <span class="shrink-0 text-sm tabular-nums text-base-content/60">
-                {standing.tiles}/{length(@scoreboard.board.tiles)}
-              </span>
-            </header>
-            <.slim_board scoreboard={@scoreboard} team_id={standing.team.id} />
-          </article>
+        <div
+          :if={@scoreboard}
+          id="board"
+          role={@team_id && "tabpanel"}
+          aria-labelledby={@team_id && "team-tab-#{@team_id}"}
+        >
+          <.slim_board scoreboard={@scoreboard} team_id={@team_id} open_tile_id={@tile_id} />
         </div>
       </section>
+
+      <.tile_panel
+        :if={tile = open_tile(@scoreboard, @tile_id)}
+        scoreboard={@scoreboard}
+        tile={tile}
+        team_id={@team_id}
+      />
     </Layouts.Landing.shell>
     """
   end
+
+  # Looked up on every render, as a change may have taken it off the board.
+  defp open_tile(nil, _tile_id), do: nil
+  defp open_tile(scoreboard, id), do: Enum.find(scoreboard.board.tiles, &(&1.id == id))
 
   defp waiting(%{phase: :open}) do
     dgettext("boards", "The board is revealed when the event starts.")

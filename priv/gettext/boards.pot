@@ -38,3 +38,57 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Untitled tile"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "All of these"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Any one of these"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "At least %{count} of these"
+msgid_plural "At least %{count} of these"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "Close"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Completed"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "In progress"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Marked as completed by an admin"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No progress yet"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Nothing in here yet."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "This tile has no goals yet."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "experience, as a team"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "kills, as a team"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "score, as a team"
+msgstr ""

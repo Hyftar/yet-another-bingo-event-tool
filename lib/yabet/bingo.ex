@@ -206,7 +206,7 @@ defmodule Yabet.Bingo do
   def undo_force_complete(tile_id, team_id, opts \\ []) do
     Yabet.Bingo.TileOverride
     |> Ash.Query.filter(tile_id == ^tile_id and team_id == ^team_id)
-    |> Ash.bulk_destroy!(:destroy, %{}, opts)
+    |> Ash.bulk_destroy!(:destroy, %{}, [notify?: true] ++ opts)
 
     :ok
   end

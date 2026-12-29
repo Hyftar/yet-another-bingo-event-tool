@@ -19,7 +19,7 @@ defmodule Yabet.Bingo.Submission do
     otp_app: :yabet,
     domain: Yabet.Bingo,
     data_layer: AshPostgres.DataLayer,
-    notifiers: [Yabet.Bingo.SubmissionNotifier]
+    notifiers: [Yabet.Bingo.SubmissionNotifier, Yabet.Bingo.BoardNotifier]
 
   postgres do
     table "submissions"

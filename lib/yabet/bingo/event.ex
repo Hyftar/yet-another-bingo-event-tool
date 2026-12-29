@@ -10,6 +10,7 @@ defmodule Yabet.Bingo.Event do
     otp_app: :yabet,
     domain: Yabet.Bingo,
     data_layer: AshPostgres.DataLayer,
+    notifiers: [Yabet.Bingo.BoardNotifier],
     extensions: [AshCloak]
 
   # Turns the attribute into `encrypted_wom_verification_code`, plus a calculation under

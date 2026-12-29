@@ -96,6 +96,7 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.BoardUpdateFields
       import YabetWeb.BingoComponents.CompetitionFields
       import YabetWeb.BingoComponents.EventFields
+      import YabetWeb.BingoComponents.GoalProgress
       import YabetWeb.BingoComponents.GpAmount
       import YabetWeb.BingoComponents.ItemName
       import YabetWeb.BingoComponents.ItemTags
@@ -108,7 +109,9 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.StatusBadge
       import YabetWeb.BingoComponents.SummaryTile
       import YabetWeb.BingoComponents.TeamComparison
+      import YabetWeb.BingoComponents.TeamTabs
       import YabetWeb.BingoComponents.TeamsPanel
+      import YabetWeb.BingoComponents.TilePanel
       # Display formatting for DateTimes
       import Yabet.Utils.DateTime
 
