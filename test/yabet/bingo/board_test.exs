@@ -2,6 +2,7 @@ defmodule Yabet.Bingo.BoardTest do
   use Yabet.DataCase, async: true
 
   alias Yabet.Bingo
+  alias Yabet.Bingo.ArrangeTiles
   alias Yabet.Bingo.Scoreboard
 
   import Yabet.Fixtures
@@ -71,6 +72,90 @@ defmodule Yabet.Bingo.BoardTest do
 
       assert :ok = Ash.destroy(event)
       assert Bingo.list_submissions!() == []
+    end
+  end
+
+  describe "arranging the tiles" do
+    setup do
+      %{board: board(event())}
+    end
+
+    defp layout(board) do
+      board = Bingo.board_for_event!(board.event_id, load: [:tiles])
+      Map.new(board.tiles, &{&1.id, {&1.row, &1.column}})
+    end
+
+    test "swaps two and leaves the rest alone, until undone", %{board: board} do
+      before = layout(board)
+      [first, second | _rest] = board.tiles
+      last = List.last(board.tiles)
+
+      assert {:ok, swapped} = ArrangeTiles.swap(board.id, first.id, last.id)
+      assert layout(board) == %{before | first.id => {2, 2}, last.id => {0, 0}}
+
+      # Sharing neither tile, this does not stand in the way.
+      other = Enum.at(board.tiles, 4)
+      assert {:ok, _swapped} = ArrangeTiles.swap(board.id, second.id, other.id)
+
+      assert :ok = ArrangeTiles.undo(swapped)
+      assert layout(board) == %{before | second.id => {1, 1}, other.id => {0, 1}}
+    end
+
+    test "shuffles them over the same squares, whatever the size, until undone" do
+      for size <- 3..6 do
+        board = board(event(), size)
+        before = layout(board)
+
+        assert {:ok, shuffled} = ArrangeTiles.shuffle(board.id)
+        assert Enum.sort(Map.values(layout(board))) == Enum.sort(Map.values(before))
+        assert Map.keys(layout(board)) == Map.keys(before)
+        # One in 9! to stay as it was, on the smallest.
+        assert layout(board) != before
+
+        assert :ok = ArrangeTiles.undo(shuffled)
+        assert layout(board) == before
+      end
+    end
+
+    test "takes what is on a tile along", %{board: board} do
+      [tile, other | _rest] = board.tiles
+      goal = item_goal(root(tile))
+      Bingo.update_tile!(tile, %{name: "Zulrah"})
+
+      assert {:ok, _swapped} = ArrangeTiles.swap(board.id, tile.id, other.id)
+
+      moved = Bingo.get_tile!(tile.id, load: [:requirements])
+      assert %{name: "Zulrah", row: 0, column: 1} = moved
+      assert goal.id in Enum.map(moved.requirements, & &1.id)
+    end
+
+    test "cannot be undone once one of them has moved again", %{board: board} do
+      [a, b, c | _rest] = board.tiles
+      {:ok, swapped} = ArrangeTiles.swap(board.id, a.id, b.id)
+      {:ok, _swapped} = ArrangeTiles.swap(board.id, b.id, c.id)
+      now = layout(board)
+
+      assert ArrangeTiles.undo(swapped) == {:error, :moved_since}
+      assert layout(board) == now
+    end
+
+    test "cannot be undone once a tile went with a smaller board" do
+      board = board(event(), 4)
+      {:ok, swapped} = ArrangeTiles.swap(board.id, hd(board.tiles).id, List.last(board.tiles).id)
+      Bingo.resize_board!(board, 3)
+
+      assert ArrangeTiles.undo(swapped) == {:error, :moved_since}
+    end
+
+    test "refuses what is not on the board", %{board: board} do
+      tile = hd(board.tiles)
+      elsewhere = hd(board(event()).tiles)
+
+      assert ArrangeTiles.swap(board.id, tile.id, elsewhere.id) == {:error, :not_found}
+      assert ArrangeTiles.swap(board.id, tile.id, "nope") == {:error, :not_found}
+      assert ArrangeTiles.shuffle(Ash.UUID.generate()) == {:error, :not_found}
+      assert {:ok, %{moves: moves}} = ArrangeTiles.swap(board.id, tile.id, tile.id)
+      assert moves == %{}
     end
   end
 

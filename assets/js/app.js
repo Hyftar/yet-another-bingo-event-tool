@@ -24,6 +24,7 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/yabet"
 import {RequirementSortable} from "./hooks/requirement_sortable"
+import {TileArranger} from "./hooks/tile_arranger"
 import topbar from "../vendor/topbar"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
@@ -34,7 +35,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
     _csrf_token: csrfToken,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   }),
-  hooks: {...colocatedHooks, RequirementSortable},
+  hooks: {...colocatedHooks, RequirementSortable, TileArranger},
 })
 
 // Show progress bar on live navigation and form submits

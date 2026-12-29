@@ -11,65 +11,65 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/yabet_web/live/event_live/show.ex:581
-#: lib/yabet_web/live/event_live/show.ex:600
+#: lib/yabet_web/live/event_live/show.ex:585
+#: lib/yabet_web/live/event_live/show.ex:604
 #, elixir-autogen, elixir-format
 msgid "Awaiting review"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:622
+#: lib/yabet_web/live/event_live/show.ex:626
 #, elixir-autogen, elixir-format
 msgid "Board"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:483
+#: lib/yabet_web/live/event_live/show.ex:487
 #, elixir-autogen, elixir-format
 msgid "Competition"
 msgstr ""
 
 #: lib/yabet_web/live/event_live/new.ex:57
-#: lib/yabet_web/live/event_live/show.ex:346
+#: lib/yabet_web/live/event_live/show.ex:348
 #, elixir-autogen, elixir-format
 msgid "Dashboard"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:484
+#: lib/yabet_web/live/event_live/show.ex:488
 #, elixir-autogen, elixir-format
 msgid "Not created yet"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:374
+#: lib/yabet_web/live/event_live/show.ex:376
 #, elixir-autogen, elixir-format
 msgid "Open registration"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:625
+#: lib/yabet_web/live/event_live/show.ex:629
 #, elixir-autogen, elixir-format
 msgid "Settings"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:624
+#: lib/yabet_web/live/event_live/show.ex:628
 #, elixir-autogen, elixir-format
 msgid "Submissions"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:623
+#: lib/yabet_web/live/event_live/show.ex:627
 #, elixir-autogen, elixir-format
 msgid "Teams"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:55
+#: lib/yabet_web/live/event_live/show.ex:57
 #, elixir-autogen, elixir-format
 msgid "That event does not exist."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:576
-#: lib/yabet_web/live/event_live/show.ex:598
+#: lib/yabet_web/live/event_live/show.ex:580
+#: lib/yabet_web/live/event_live/show.ex:602
 #, elixir-autogen, elixir-format
 msgid "Tiles done"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:475
+#: lib/yabet_web/live/event_live/show.ex:479
 #, elixir-autogen, elixir-format
 msgid "Wise Old Man"
 msgstr ""
@@ -79,27 +79,27 @@ msgstr ""
 msgid "Announcement channel ID"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:129
+#: lib/yabet_web/live/event_live/show.ex:131
 #, elixir-autogen, elixir-format
 msgid "Could not open registration."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:270
+#: lib/yabet_web/live/event_live/show.ex:272
 #, elixir-autogen, elixir-format
 msgid "Could not queue the announcement."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:397
+#: lib/yabet_web/live/event_live/show.ex:399
 #, elixir-autogen, elixir-format
 msgid "Finish event"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:558
+#: lib/yabet_web/live/event_live/show.ex:562
 #, elixir-autogen, elixir-format
 msgid "No Discord channel is set, so nothing can be announced. Add one under Settings."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:384
+#: lib/yabet_web/live/event_live/show.ex:386
 #, elixir-autogen, elixir-format
 msgid "Post announcement"
 msgstr ""
@@ -114,17 +114,17 @@ msgstr ""
 msgid "Registration closes"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:329
+#: lib/yabet_web/live/event_live/show.ex:331
 #, elixir-autogen, elixir-format
 msgid "Registration is open. Nothing was announced: this event has no Discord channel set."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:336
+#: lib/yabet_web/live/event_live/show.ex:338
 #, elixir-autogen, elixir-format
 msgid "Registration is open. The announcement is on its way to Discord."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:518
+#: lib/yabet_web/live/event_live/show.ex:522
 #, elixir-autogen, elixir-format
 msgid "Save"
 msgstr ""
@@ -134,12 +134,12 @@ msgstr ""
 msgid "Server ID"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:265
+#: lib/yabet_web/live/event_live/show.ex:267
 #, elixir-autogen, elixir-format
 msgid "The announcement is on its way to Discord."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:520
+#: lib/yabet_web/live/event_live/show.ex:524
 #, elixir-autogen, elixir-format
 msgid "The bot is accepting /register right now."
 msgstr ""
@@ -149,32 +149,32 @@ msgstr ""
 msgid "The server slash commands are answered in, and the channel the registration announcement is posted to. Both are snowflakes: turn on Developer Mode in Discord, then right click the server or channel and Copy ID."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:159
+#: lib/yabet_web/live/event_live/show.ex:161
 #, elixir-autogen, elixir-format
 msgid "Event settings saved."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:504
+#: lib/yabet_web/live/event_live/show.ex:508
 #, elixir-autogen, elixir-format
 msgid "General settings"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:477
+#: lib/yabet_web/live/event_live/show.ex:481
 #, elixir-autogen, elixir-format
 msgid "Metric tiles resolve from a WOM competition created for the event. A worker keeps the participant list in sync."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:578
+#: lib/yabet_web/live/event_live/show.ex:582
 #, elixir-autogen, elixir-format
 msgid "Across all teams"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:468
+#: lib/yabet_web/live/event_live/show.ex:472
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Open the review queue"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:461
+#: lib/yabet_web/live/event_live/show.ex:465
 #, elixir-autogen, elixir-format
 msgid "Players send drops in with /submit. They count once an admin has said which goal they are for and approved them."
 msgstr ""
@@ -230,72 +230,72 @@ msgstr ""
 msgid "Starts"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:256
+#: lib/yabet_web/live/event_live/show.ex:258
 #, elixir-autogen, elixir-format
 msgid "This event is over, so there is nothing to announce."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:404
+#: lib/yabet_web/live/event_live/show.ex:406
 #, elixir-autogen, elixir-format
 msgid "Back to draft"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:391
+#: lib/yabet_web/live/event_live/show.ex:393
 #, elixir-autogen, elixir-format
 msgid "Finish this event now? Players can no longer submit drops until it is reopened."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:240
+#: lib/yabet_web/live/event_live/show.ex:242
 #, elixir-autogen, elixir-format
 msgid "Its end date has passed. Set a later one here to bring the event back."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:235
+#: lib/yabet_web/live/event_live/show.ex:237
 #, elixir-autogen, elixir-format
 msgid "Its end date has passed. Set a later one here, then reopen the event."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:215
+#: lib/yabet_web/live/event_live/show.ex:217
 #, elixir-autogen, elixir-format
 msgid "Only an event that has not started can go back to draft."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:181
+#: lib/yabet_web/live/event_live/show.ex:183
 #, elixir-autogen, elixir-format
 msgid "Only an event that is running can be finished."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:205
+#: lib/yabet_web/live/event_live/show.ex:207
 #, elixir-autogen, elixir-format
 msgid "Registration is closed and the event is a draft again. Players who registered are still in."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:247
+#: lib/yabet_web/live/event_live/show.ex:249
 #, elixir-autogen, elixir-format
 msgid "Registration is not open, so there is nothing to announce."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:411
+#: lib/yabet_web/live/event_live/show.ex:413
 #, elixir-autogen, elixir-format
 msgid "Reopen event"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:174
+#: lib/yabet_web/live/event_live/show.ex:176
 #, elixir-autogen, elixir-format
 msgid "The event is finished."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:222
+#: lib/yabet_web/live/event_live/show.ex:224
 #, elixir-autogen, elixir-format
 msgid "The event is open again."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:231
+#: lib/yabet_web/live/event_live/show.ex:233
 #, elixir-autogen, elixir-format
 msgid "This event is not finished anymore."
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:366
+#: lib/yabet_web/live/event_live/show.ex:368
 #, elixir-autogen, elixir-format
 msgid "Public board"
 msgstr ""
@@ -330,7 +330,7 @@ msgstr ""
 msgid "Timezone of the schedule"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:491
+#: lib/yabet_web/live/event_live/show.ex:495
 #, elixir-autogen, elixir-format
 msgid "Not set, so the players are not refreshed"
 msgstr ""
@@ -340,7 +340,7 @@ msgstr ""
 msgid "Remove the saved code"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:489
+#: lib/yabet_web/live/event_live/show.ex:493
 #, elixir-autogen, elixir-format
 msgid "Saved, encrypted"
 msgstr ""
@@ -356,7 +356,7 @@ msgid "The Wise Old Man competition that metric goals are read from. With its ve
 msgstr ""
 
 #: lib/yabet_web/components/bingo_components/competition_fields.ex:45
-#: lib/yabet_web/live/event_live/show.ex:486
+#: lib/yabet_web/live/event_live/show.ex:490
 #, elixir-autogen, elixir-format
 msgid "Verification code"
 msgstr ""

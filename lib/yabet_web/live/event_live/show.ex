@@ -17,6 +17,7 @@ defmodule YabetWeb.EventLive.Show do
 
   import Yabet.Utils.Form
 
+  alias YabetWeb.EventLive.BoardLayout
   alias YabetWeb.EventLive.Teams
   alias YabetWeb.EventParams
 
@@ -47,6 +48,7 @@ defmodule YabetWeb.EventLive.Show do
         |> assign(page_title: event.name)
         |> assign(tab: :board, team_id: nil, refused_resizes: 0, roster_timer: nil)
         |> assign_event(event)
+        |> BoardLayout.attach()
         |> Teams.attach()
         |> assign_scoreboard()
 
@@ -442,6 +444,8 @@ defmodule YabetWeb.EventLive.Show do
           scoreboard={@scoreboard}
           team_id={@team_id}
           refused_resizes={@refused_resizes}
+          arranging?={@arranging?}
+          layout_undoable?={@layout_undo != []}
         >
           <.no_channel_warning event={@event} />
           <.counts event={@event} scoreboard={@scoreboard} />

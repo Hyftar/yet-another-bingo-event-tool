@@ -11,7 +11,7 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/yabet_web/components/bingo_components/board_grid.ex:80
+#: lib/yabet_web/components/bingo_components/board_grid.ex:151
 #, elixir-autogen, elixir-format
 msgid "%{done}/%{total} teams"
 msgstr ""
@@ -46,7 +46,7 @@ msgstr ""
 msgid "All of these"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/board_panel.ex:63
+#: lib/yabet_web/components/bingo_components/board_panel.ex:71
 #, elixir-autogen, elixir-format
 msgid "All teams"
 msgstr ""
@@ -86,7 +86,7 @@ msgstr ""
 msgid "Completed by an admin"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:98
+#: lib/yabet_web/live/event_live/show.ex:100
 #, elixir-autogen, elixir-format
 msgid "Could not create the board."
 msgstr ""
@@ -96,6 +96,7 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
+#: lib/yabet_web/components/bingo_components/layout_toolbar.ex:47
 #: lib/yabet_web/live/tile_live.ex:522
 #, elixir-autogen, elixir-format
 msgid "Done"
@@ -126,7 +127,7 @@ msgstr ""
 msgid "Group"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/board_panel.ex:28
+#: lib/yabet_web/components/bingo_components/board_panel.ex:31
 #, elixir-autogen, elixir-format
 msgid "How big is the board?"
 msgstr ""
@@ -141,7 +142,7 @@ msgstr ""
 msgid "How this group is completed"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/board_panel.ex:30
+#: lib/yabet_web/components/bingo_components/board_panel.ex:33
 #, elixir-autogen, elixir-format
 msgid "It can be resized later."
 msgstr ""
@@ -177,7 +178,7 @@ msgstr ""
 msgid "Needs more than the group contains, so it cannot be completed."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/board_grid.ex:74
+#: lib/yabet_web/components/bingo_components/board_grid.ex:145
 #, elixir-autogen, elixir-format
 msgid "No goals"
 msgstr ""
@@ -192,7 +193,7 @@ msgstr ""
 msgid "Not completed"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/board_panel.ex:91
+#: lib/yabet_web/components/bingo_components/board_panel.ex:99
 #: lib/yabet_web/live/tile_live.ex:386
 #, elixir-autogen, elixir-format
 msgid "Points"
@@ -229,13 +230,13 @@ msgstr ""
 msgid "Show a team's progress"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/board_panel.ex:59
+#: lib/yabet_web/components/bingo_components/board_panel.ex:67
 #: lib/yabet_web/live/tile_live.ex:326
 #, elixir-autogen, elixir-format
 msgid "Show progress for"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/board_panel.ex:74
+#: lib/yabet_web/components/bingo_components/board_panel.ex:82
 #, elixir-autogen, elixir-format
 msgid "Size"
 msgstr ""
@@ -245,7 +246,7 @@ msgstr ""
 msgid "Skills (experience)"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:106
+#: lib/yabet_web/live/event_live/show.ex:108
 #, elixir-autogen, elixir-format
 msgid "Some tiles that would no longer fit have something on them. Clear those first."
 msgstr ""
@@ -282,7 +283,7 @@ msgstr ""
 msgid "Tile saved."
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/board_panel.ex:90
+#: lib/yabet_web/components/bingo_components/board_panel.ex:98
 #, elixir-autogen, elixir-format
 msgid "Tiles"
 msgstr ""
@@ -292,13 +293,14 @@ msgstr ""
 msgid "Tradeable only"
 msgstr ""
 
+#: lib/yabet_web/components/bingo_components/layout_toolbar.ex:29
 #: lib/yabet_web/live/tile_live.ex:360
 #: lib/yabet_web/live/tile_live.ex:495
 #, elixir-autogen, elixir-format
 msgid "Undo"
 msgstr ""
 
-#: lib/yabet_web/components/bingo_components/board_grid.ex:66
+#: lib/yabet_web/components/bingo_components/board_grid.ex:137
 #, elixir-autogen, elixir-format
 msgid "Untitled"
 msgstr ""
@@ -377,4 +379,29 @@ msgstr ""
 #: lib/yabet_web/live/tile_live.ex:189
 #, elixir-autogen, elixir-format
 msgid "That could not be put back: the group it was in is gone."
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/layout_toolbar.ex:20
+#, elixir-autogen, elixir-format
+msgid "Drag a tile onto another to swap them."
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/layout_toolbar.ex:49
+#, elixir-autogen, elixir-format
+msgid "Edit layout"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/layout_toolbar.ex:38
+#, elixir-autogen, elixir-format
+msgid "Shuffle"
+msgstr ""
+
+#: lib/yabet_web/live/event_live/board_layout.ex:54
+#, elixir-autogen, elixir-format
+msgid "That could not be undone: the board has changed since."
+msgstr ""
+
+#: lib/yabet_web/live/event_live/board_layout.ex:72
+#, elixir-autogen, elixir-format
+msgid "Those tiles could not be moved."
 msgstr ""

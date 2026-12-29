@@ -99,6 +99,7 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.GpAmount
       import YabetWeb.BingoComponents.ItemName
       import YabetWeb.BingoComponents.ItemTags
+      import YabetWeb.BingoComponents.LayoutToolbar
       import YabetWeb.BingoComponents.Measure
       import YabetWeb.BingoComponents.NotBuiltYet
       import YabetWeb.BingoComponents.PlayerList

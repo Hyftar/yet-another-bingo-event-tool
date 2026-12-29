@@ -118,5 +118,10 @@ defmodule Yabet.Bingo.Tile do
       description "Pick the item shown on the tile, or `nil` for none."
       accept [:image_item_id]
     end
+
+    update :place do
+      description "Used by `Yabet.Bingo.ArrangeTiles`, which keeps two tiles off the same square."
+      accept [:row, :column]
+    end
   end
 end

@@ -3,7 +3,8 @@ defmodule YabetWeb.BingoComponents.BoardPanel do
   The board tab of an event: a size to pick when there is no board yet, and the
   board with its standings beside it once there is.
 
-  Sends `create-board`, `resize-board` and `view-team`.
+  Sends `create-board`, `resize-board` and `view-team`, and what
+  `YabetWeb.BingoComponents.BoardGrid` sends.
   """
   use Phoenix.Component
   use Gettext, backend: YabetWeb.Gettext
@@ -17,6 +18,8 @@ defmodule YabetWeb.BingoComponents.BoardPanel do
   attr :scoreboard, Scoreboard, default: nil
   attr :team_id, :integer, default: nil
   attr :refused_resizes, :integer, default: 0, doc: "bump it to put the size picker back"
+  attr :arranging?, :boolean, default: false, doc: "whether the tiles can be moved around"
+  attr :layout_undoable?, :boolean, default: false
   slot :inner_block, doc: "shown beside the board, under the standings"
 
   def board_panel(%{scoreboard: nil} = assigns) do
@@ -50,7 +53,12 @@ defmodule YabetWeb.BingoComponents.BoardPanel do
   def board_panel(assigns) do
     ~H"""
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
-      <.board_grid scoreboard={@scoreboard} team_id={@team_id} />
+      <.board_grid
+        scoreboard={@scoreboard}
+        team_id={@team_id}
+        arranging?={@arranging?}
+        layout_undoable?={@layout_undoable?}
+      />
 
       <aside class="space-y-4">
         <div class="flex flex-wrap items-end gap-4">
