@@ -58,8 +58,8 @@ msgid "Open for registration"
 msgstr ""
 
 #: lib/yabet_web/components/bingo_components/team_comparison.ex:26
-#: lib/yabet_web/live/event_live/show.ex:554
-#: lib/yabet_web/live/event_live/show.ex:576
+#: lib/yabet_web/live/event_live/show.ex:574
+#: lib/yabet_web/live/event_live/show.ex:596
 #, elixir-autogen, elixir-format
 msgid "Players"
 msgstr ""
@@ -77,7 +77,7 @@ msgstr ""
 msgid "Team"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:553
+#: lib/yabet_web/live/event_live/show.ex:573
 #, elixir-autogen, elixir-format
 msgid "Teams"
 msgstr ""

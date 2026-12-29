@@ -9,12 +9,17 @@ defmodule YabetWeb.BingoComponents.EventFields do
   use Gettext, backend: YabetWeb.Gettext
 
   import YabetWeb.BingoComponents.BoardUpdateFields, only: [board_update_fields: 1]
+  import YabetWeb.BingoComponents.CompetitionFields, only: [competition_fields: 1]
   import YabetWeb.BingoComponents.GpAmount, only: [gp_amount: 1]
   import YabetWeb.CoreComponents, only: [input: 1]
   import YabetWeb.DatetimeInput, only: [datetime_input: 1]
 
   attr :form, Phoenix.HTML.Form, required: true
   attr :timezone, :string, required: true
+
+  attr :code_saved?, :boolean,
+    default: false,
+    doc: "whether the event has a Wise Old Man verification code already"
 
   def event_fields(assigns) do
     ~H"""
@@ -62,14 +67,9 @@ defmodule YabetWeb.BingoComponents.EventFields do
         />
         <.gp_amount id="prize-pool-amount" value={@form[:prize_pool].value} class="-mt-1 block" />
       </div>
-      <.input
-        field={@form[:wom_competition_id]}
-        type="number"
-        min="1"
-        step="1"
-        label={dgettext("events", "Wise Old Man competition ID")}
-      />
     </div>
+
+    <.competition_fields form={@form} code_saved?={@code_saved?} />
 
     <p class="mt-4 mb-2 text-sm text-base-content/70">
       {dgettext(

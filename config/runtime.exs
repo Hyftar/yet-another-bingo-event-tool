@@ -101,6 +101,24 @@ if config_env() == :prod do
         You can generate one by calling: mix phx.gen.secret
         """)
 
+  cloak_key =
+    with encoded when is_binary(encoded) <- System.get_env("CLOAK_KEY"),
+         {:ok, <<key::binary-size(32)>>} <- encoded |> String.trim() |> Base.decode64() do
+      key
+    else
+      _missing_or_malformed ->
+        raise """
+        environment variable CLOAK_KEY is missing, or is not 32 bytes in base64.
+        It encrypts the secrets in the database, which cannot be read without it.
+        You can generate one by calling: head -c 32 /dev/urandom | base64
+        """
+    end
+
+  config :yabet, Yabet.Vault,
+    ciphers: [
+      default: {Cloak.Ciphers.AES.GCM, tag: "AES.GCM.V1", key: cloak_key, iv_length: 12}
+    ]
+
   # The secret key base is used to sign/encrypt cookies and other secrets.
   # A default value is used in config/dev.exs and config/test.exs but you
   # want to use a different value for prod and you most likely don't want

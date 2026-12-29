@@ -1,139 +1,134 @@
 defmodule Yabet.Workers.UpdateCompetitionWorkerTest do
   # The WOM stub is global, so these run serially.
-  use ExUnit.Case, async: false
+  use Yabet.DataCase, async: false
   use Oban.Testing, repo: Yabet.Repo
 
   import ExUnit.CaptureLog
+  import Yabet.Fixtures
 
-  require Logger
-
+  alias Yabet.Repo
+  alias Yabet.Workers.UpdateCompetitionDispatchWorker
   alias Yabet.Workers.UpdateCompetitionWorker
 
-  @competition_id "12345"
-  @verification_code "super-secret-code"
+  @code "123-456-789"
 
   setup do
-    System.put_env("WOM_COMPETITION_ID", @competition_id)
-    System.put_env("WOM_VERIFICATION_CODE", @verification_code)
-
-    on_exit(fn ->
-      System.delete_env("WOM_COMPETITION_ID")
-      System.delete_env("WOM_VERIFICATION_CODE")
-    end)
-
-    :ok
+    # What is refreshed, or not, is logged at :info, which the test config leaves out.
+    level = Logger.level()
+    Logger.configure(level: :info)
+    on_exit(fn -> Logger.configure(level: level) end)
   end
 
-  # Answers the update-all call with `status`/`body` and reports the request back
-  # so the test can assert on the method, path and payload.
+  defp with_competition(attrs \\ %{}) do
+    event(Map.merge(%{wom_competition_id: 12_345, wom_verification_code: @code}, attrs))
+  end
+
+  # Answers with `status`/`body` and reports the request back to the test.
   defp stub_wom(status, body) do
     test_pid = self()
 
     Req.Test.stub(Yabet.WOM.Client, fn conn ->
       {:ok, raw, conn} = Plug.Conn.read_body(conn)
       send(test_pid, {:wom, conn.method, conn.request_path, Jason.decode!(raw)})
-
-      conn
-      |> Plug.Conn.put_status(status)
-      |> Req.Test.json(body)
+      conn |> Plug.Conn.put_status(status) |> Req.Test.json(body)
     end)
   end
 
-  defp requests do
-    receive do
-      {:wom, method, path, body} -> [{method, path, body} | requests()]
-    after
-      0 -> []
-    end
+  # The result and what was logged, which must never have the code in it.
+  defp refresh(event) do
+    {result, log} =
+      with_log(fn -> perform_job(UpdateCompetitionWorker, %{event_id: event.id}) end)
+
+    refute log =~ @code
+    refute inspect(result) =~ @code
+    {result, log}
   end
 
-  test "asks WOM to update every participant of the configured competition" do
-    # The success line is logged at :info, which the test config filters out.
-    previous_level = Logger.level()
-    Logger.configure(level: :info)
-    on_exit(fn -> Logger.configure(level: previous_level) end)
-
+  test "asks WOM to update every participant of the event's competition" do
     stub_wom(200, %{"count" => 42, "message" => "42 outdated players are being updated."})
 
-    log = capture_log(fn -> assert :ok = perform_job(UpdateCompetitionWorker, %{}) end)
-
-    assert [{"POST", "/v2/competitions/12345/update-all", body}] = requests()
-    assert body == %{"verificationCode" => @verification_code}
-
+    assert {:ok, log} = refresh(with_competition())
+    assert_received {:wom, "POST", "/v2/competitions/12345/update-all", body}
+    assert body == %{"verificationCode" => @code}
     assert log =~ "42 outdated players are being updated."
-    # The verification code is a secret and must never reach the logs.
-    refute log =~ @verification_code
   end
 
-  test "cancels without calling WOM when the competition id is missing" do
-    System.delete_env("WOM_COMPETITION_ID")
+  test "leaves WOM alone without a competition, a code, or an event" do
     stub_wom(200, %{})
 
-    log =
-      capture_log(fn ->
-        assert {:cancel, {:missing_env, "WOM_COMPETITION_ID"}} =
-                 perform_job(UpdateCompetitionWorker, %{})
-      end)
+    assert {{:cancel, :no_competition}, _log} =
+             refresh(with_competition(%{wom_competition_id: nil}))
 
-    assert requests() == []
-    assert log =~ "not configured"
+    assert {{:cancel, :no_code}, log} = refresh(with_competition(%{wom_verification_code: nil}))
+    assert log =~ "no verification code"
+    assert {{:cancel, {:event_not_found, _id}}, _log} = refresh(%{id: Ecto.UUID.generate()})
+    refute_received {:wom, _method, _path, _body}
   end
 
-  test "cancels without calling WOM when the competition id is not a number" do
-    System.put_env("WOM_COMPETITION_ID", "not-a-number")
+  test "says so when the code was saved with another key" do
     stub_wom(200, %{})
+    event = with_competition()
 
-    capture_log(fn ->
-      assert {:cancel, {:invalid_env, "WOM_COMPETITION_ID", "not-a-number"}} =
-               perform_job(UpdateCompetitionWorker, %{})
-    end)
+    # The same cipher and tag, which is what a replaced CLOAK_KEY looks like.
+    {:ok, encrypted} =
+      Cloak.Ciphers.AES.GCM.encrypt(:erlang.term_to_binary(@code),
+        tag: "AES.GCM.V1",
+        key: :crypto.strong_rand_bytes(32),
+        iv_length: 12
+      )
 
-    assert requests() == []
+    Repo.query!("UPDATE events SET encrypted_wom_verification_code = $1", [
+      Base.encode64(encrypted)
+    ])
+
+    assert {{:cancel, :unreadable_code}, log} = refresh(event_again(event))
+    assert log =~ "another CLOAK_KEY"
+    refute_received {:wom, _method, _path, _body}
   end
 
-  test "cancels without calling WOM when the verification code is missing" do
-    System.delete_env("WOM_VERIFICATION_CODE")
-    stub_wom(200, %{})
+  defp event_again(event), do: Yabet.Bingo.get_event!(event.id)
 
-    capture_log(fn ->
-      assert {:cancel, {:missing_env, "WOM_VERIFICATION_CODE"}} =
-               perform_job(UpdateCompetitionWorker, %{})
-    end)
+  test "gives up on a wrong code, and says where to change it" do
+    stub_wom(403, %{"message" => "Incorrect verification code."})
 
-    assert requests() == []
+    assert {{:cancel, {:wrong_code, 12_345}}, log} = refresh(with_competition())
+    assert log =~ "[warning]"
+    assert log =~ "not the right one"
   end
 
-  test "cancels when WOM rejects the verification code" do
-    stub_wom(400, %{"message" => "Invalid verification code."})
+  test "is not alarmed when there is nobody to update" do
+    stub_wom(400, %{"message" => "This competition has no outdated participants"})
 
-    log =
-      capture_log(fn ->
-        assert {:cancel, {:bad_request, 12_345}} = perform_job(UpdateCompetitionWorker, %{})
-      end)
-
-    assert log =~ "WOM rejected the update"
-    refute log =~ @verification_code
+    assert {{:cancel, {:bad_request, 12_345}}, log} = refresh(with_competition())
+    assert log =~ "no outdated participants"
+    refute log =~ "[warning]"
   end
 
-  test "cancels when the competition no longer exists" do
+  test "gives up when the competition no longer exists" do
     stub_wom(404, %{"message" => "Competition not found."})
-
-    capture_log(fn ->
-      assert {:cancel, {:not_found, 12_345}} = perform_job(UpdateCompetitionWorker, %{})
-    end)
+    assert {{:cancel, {:not_found, 12_345}}, _log} = refresh(with_competition())
   end
 
-  test "fails, so Oban retries, when WOM is rate limiting" do
+  test "fails, so Oban retries, when WOM is rate limiting or down" do
     stub_wom(429, %{"message" => "Too many requests."})
+    assert {{:error, {:rate_limited, _message}}, _log} = refresh(with_competition())
 
-    assert {:error, {:rate_limited, "Too many requests."}} =
-             perform_job(UpdateCompetitionWorker, %{})
+    stub_wom(503, %{"message" => "Service unavailable."})
+    assert {{:error, {:server_error, 503, _message}}, _log} = refresh(with_competition())
   end
 
-  test "fails, so Oban retries, when WOM is down" do
-    stub_wom(503, %{"message" => "Service unavailable."})
+  test "every event being played gets a job of its own, without the code in it" do
+    first = with_competition()
+    second = with_competition(%{wom_competition_id: 678, status: :open})
 
-    assert {:error, {:server_error, 503, "Service unavailable."}} =
-             perform_job(UpdateCompetitionWorker, %{})
+    event()
+    with_competition(%{status: :draft})
+    with_competition(%{status: :finished})
+    with_competition(%{ends_at: DateTime.add(DateTime.utc_now(), -1, :hour)})
+
+    assert :ok = perform_job(UpdateCompetitionDispatchWorker, %{})
+
+    args = [worker: UpdateCompetitionWorker] |> all_enqueued() |> Enum.map(& &1.args)
+    assert Enum.sort(args) == Enum.sort([%{"event_id" => first.id}, %{"event_id" => second.id}])
   end
 end

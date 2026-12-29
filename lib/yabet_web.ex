@@ -94,6 +94,7 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.EmptyState
       import YabetWeb.BingoComponents.EventCard
       import YabetWeb.BingoComponents.BoardUpdateFields
+      import YabetWeb.BingoComponents.CompetitionFields
       import YabetWeb.BingoComponents.EventFields
       import YabetWeb.BingoComponents.GpAmount
       import YabetWeb.BingoComponents.ItemName

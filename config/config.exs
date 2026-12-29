@@ -93,7 +93,7 @@ config :yabet, Oban,
     {
       Oban.Plugins.Cron,
       crontab: [
-        {"15,35 * * * *", Yabet.Workers.UpdateCompetitionWorker},
+        {"15,35 * * * *", Yabet.Workers.UpdateCompetitionDispatchWorker},
         {"0 0 * * *", Yabet.Workers.DaySummaryDispatchWorker},
         # Snapshots only back the review page, not scoring, so half-hourly is
         # plenty and it stays clear of the competition update above.
@@ -139,6 +139,17 @@ config :logger, :default_formatter,
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
+
+# Left out of the logged params, by any name that contains one of these. The first two are
+# Phoenix's own default, which this replaces. A LiveView form arrives as one URL-encoded
+# string, where a name ends in "%5D", and is what a crash report shows.
+config :phoenix, :filter_parameters, [
+  "password",
+  "token",
+  "verification_code",
+  "password%5D",
+  "verification_code%5D"
+]
 
 # Gettext. Every user-facing string goes through a domain (`dgettext/3`) so the
 # .pot files stay split per page instead of piling up in default.pot.

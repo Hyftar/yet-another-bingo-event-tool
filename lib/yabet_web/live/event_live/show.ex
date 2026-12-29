@@ -26,7 +26,14 @@ defmodule YabetWeb.EventLive.Show do
   # `registration_open?` is what decides whether the bot still accepts `/register`,
   # so the page shows the same answer the bot would give rather than re-deriving
   # it from the status and the closing date.
-  @loads [:phase, :team_count, :participant_count, :pending_submissions, :registration_open?]
+  @loads [
+    :phase,
+    :team_count,
+    :participant_count,
+    :pending_submissions,
+    :registration_open?,
+    :wom_verification_code_saved?
+  ]
 
   @impl Phoenix.LiveView
   def mount(%{"id" => id}, _session, socket) do
@@ -476,6 +483,15 @@ defmodule YabetWeb.EventLive.Show do
                 <:item title={dgettext("events", "Competition")}>
                   {@event.wom_competition_id || dgettext("events", "Not created yet")}
                 </:item>
+                <:item title={dgettext("events", "Verification code")}>
+                  <span id="wom-code-status">
+                    <%= if @event.wom_verification_code_saved? do %>
+                      {dgettext("events", "Saved, encrypted")}
+                    <% else %>
+                      {dgettext("events", "Not set, so the players are not refreshed")}
+                    <% end %>
+                  </span>
+                </:item>
               </.list>
               <%!-- TODO: a button that creates the WOM competition through
             `Yabet.WOM.Competitions` and stores the returned id and verification
@@ -492,7 +508,11 @@ defmodule YabetWeb.EventLive.Show do
                 phx-change="validate-event"
                 phx-submit="save-event"
               >
-                <.event_fields form={@event_form} timezone={@timezone} />
+                <.event_fields
+                  form={@event_form}
+                  timezone={@timezone}
+                  code_saved?={@event.wom_verification_code_saved?}
+                />
 
                 <div class="mt-4 flex items-center gap-3">
                   <.button variant="primary">{dgettext("events", "Save")}</.button>

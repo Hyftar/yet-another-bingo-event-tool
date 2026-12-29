@@ -124,7 +124,7 @@ defmodule Yabet.Bingo.EventTest do
       assert {:ok, finished} = Bingo.finish_event(event, load: @loads)
       assert %{status: :finished, phase: :finished, in_play?: false} = finished
       assert EventLookup.in_play_for_guild(guild, []) == {:error, :no_event}
-      assert_enqueued(worker: UpdateCompetitionWorker)
+      assert_enqueued(worker: UpdateCompetitionWorker, args: %{event_id: event.id})
 
       assert_enqueued(
         worker: SyncMetricGainsDispatchWorker,

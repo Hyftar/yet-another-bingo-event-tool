@@ -55,7 +55,8 @@ defmodule Yabet.WOM.Competitions do
   @doc """
   Asks WOM to update every outdated participant of a competition.
 
-  Requires the competition's `verification_code`.
+  Requires the competition's `verification_code`, which is a secret: see
+  `Yabet.Bingo.CompetitionCode`.
   """
   @spec update_all(integer(), String.t()) :: Client.result()
   def update_all(id, verification_code) do

@@ -9,7 +9,16 @@ defmodule Yabet.Bingo.Event do
   use Ash.Resource,
     otp_app: :yabet,
     domain: Yabet.Bingo,
-    data_layer: AshPostgres.DataLayer
+    data_layer: AshPostgres.DataLayer,
+    extensions: [AshCloak]
+
+  # Turns the attribute into `encrypted_wom_verification_code`, plus a calculation under
+  # its own name that decrypts it when it is loaded.
+  cloak do
+    vault(Yabet.Vault)
+    attributes([:wom_verification_code])
+    encrypt_nil?(false)
+  end
 
   postgres do
     table "events"
@@ -30,7 +39,8 @@ defmodule Yabet.Bingo.Event do
     :board_updates,
     :board_updates_cron,
     :board_updates_timezone,
-    :wom_competition_id
+    :wom_competition_id,
+    :wom_verification_code
   ]
 
   attributes do
@@ -164,13 +174,18 @@ defmodule Yabet.Bingo.Event do
       description """
       The WOM competition the board is scored from. `Yabet.BingoTools.MetricSummarizer`
       still reads this from `WOM_COMPETITION_ID`.
-
-      TODO: the matching verification code is also still an env var. Per-event
-      codes are secrets and need encryption at rest (`ash_cloak`) before they can
-      live in this table.
       """
 
       public? true
+    end
+
+    attribute :wom_verification_code, :string do
+      constraints max_length: 100
+
+      description """
+      What WOM asks for before it refreshes the competition's players. Encrypted, and
+      only to be read through `Yabet.Bingo.CompetitionCode`.
+      """
     end
 
     attribute :balance_level_weight, :integer do
@@ -314,10 +329,17 @@ defmodule Yabet.Bingo.Event do
       accept @settings
       require_atomic? false
 
+      argument :remove_wom_verification_code, :boolean do
+        default false
+        description "Forgets the saved code. One given along with this is saved instead."
+      end
+
       validate present(:starts_at), message: "is required"
       validate present(:ends_at), message: "is required"
 
       change Yabet.Bingo.Changes.StampBoardUpdateSchedule
+
+      change Yabet.Bingo.Changes.RemoveWomVerificationCode
     end
 
     update :configure_balancing do
@@ -450,6 +472,11 @@ defmodule Yabet.Bingo.Event do
               Whether drops count yet. An event whose start date has passed is in
               play, though its status still says `:open`.
               """
+
+    calculate :wom_verification_code_saved?,
+              :boolean,
+              expr(not is_nil(encrypted_wom_verification_code)),
+              description: "All that the admin pages say about the code."
 
     calculate :registration_open?,
               :boolean,

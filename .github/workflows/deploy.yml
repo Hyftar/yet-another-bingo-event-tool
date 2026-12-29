@@ -1,6 +1,6 @@
 # Builds the production image, publishes it to GitHub's container registry
-# (ghcr.io/<owner>/<repo>), and deploys it to the Docker Swarm with
-# deploy/stack.yaml.
+# (ghcr.io/<owner>/<repo>), and has the server deploy it with deploy/stack.yaml. The
+# server looks for the image by the full commit SHA.
 #
 # Every push to main is built and deployed. A v* tag is only built. Running it by hand
 # from main builds and deploys again, which is how changed settings are applied.
@@ -25,8 +25,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-    outputs:
-      digest: ${{ steps.build.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
 
@@ -46,9 +44,9 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
             type=sha
+            type=sha,format=long
 
-      - id: build
-        uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v6
         with:
           context: .
           push: true
@@ -66,9 +64,6 @@ jobs:
     environment:
       name: Production
       url: ${{ vars.PHX_SCHEME || 'https' }}://${{ vars.PHX_HOST }}
-    permissions:
-      contents: read
-      packages: read
     # One at a time, and never cut off halfway.
     concurrency:
       group: deploy-production
@@ -76,41 +71,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The swarm is handed this login to pull the image with. It stops working when the
-      # job ends, by when the server has the image.
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Connect to the server
+      - name: Deploy the stack
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_HOST_KEY: ${{ vars.DEPLOY_HOST_KEY }}
           DEPLOY_USER: ${{ vars.DEPLOY_USER }}
           DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
-        run: ./scripts/connect.sh
-
-      - name: Deploy the stack
-        env:
-          DEPLOY_CONTEXT: yabet-server
-          IMAGE_DIGEST: ${{ needs.build.outputs.digest }}
           DB_USER: ${{ secrets.DB_USER }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           DB_NAME: ${{ secrets.DB_NAME }}
           SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
           TOKEN_SIGNING_SECRET: ${{ secrets.TOKEN_SIGNING_SECRET }}
+          CLOAK_KEY: ${{ secrets.CLOAK_KEY }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           WOM_API_KEY: ${{ secrets.WOM_API_KEY }}
-          WOM_VERIFICATION_CODE: ${{ secrets.WOM_VERIFICATION_CODE }}
           WOM_COMPETITION_ID: ${{ vars.WOM_COMPETITION_ID }}
           PHX_HOST: ${{ vars.PHX_HOST }}
           PHX_SCHEME: ${{ vars.PHX_SCHEME }}
           PHX_PORT: ${{ vars.PHX_PORT }}
           PHX_CHECK_ORIGIN: ${{ vars.PHX_CHECK_ORIGIN }}
           APP_PORT: ${{ vars.APP_PORT }}
-        run: |
-          export YABET_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}@${IMAGE_DIGEST}"
-          ./scripts/deploy.sh
+        run: ./scripts/deploy.sh

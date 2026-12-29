@@ -11,6 +11,7 @@ defmodule Yabet.Application do
       [
         YabetWeb.Telemetry,
         Yabet.Repo,
+        Yabet.Vault,
         {DNSCluster, query: Application.get_env(:yabet, :dns_cluster_query) || :ignore},
         {Phoenix.PubSub, name: Yabet.PubSub},
         {Oban, Application.fetch_env!(:yabet, Oban)}

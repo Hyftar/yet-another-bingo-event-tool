@@ -36,6 +36,11 @@ Every push to `main` is built and deployed by GitHub Actions
 server's Docker Swarm with PostgreSQL. The app runs its migrations on start. An update that
 does not become healthy is rolled back and fails the workflow, but its migrations stay.
 
+The key GitHub holds can do nothing on the server but run its `bingo-deploy` script (in the
+server's NixOS configuration), and that only deploys commits on `main`. It pulls the image
+without logging in, so the package has to be public (Package settings, Change visibility).
+A new setting has to be added to that script too, which refuses names it does not know.
+
 The settings are in the `Production` environment (Settings, Environments). After changing
 one, run the workflow again from the Actions tab. The logs of a public repository are
 public, and only secrets are hidden in them.
@@ -43,27 +48,32 @@ public, and only secrets are hidden in them.
 | Secret                  |                                                                  |
 | ----------------------- | ---------------------------------------------------------------- |
 | `DEPLOY_HOST`           | Address of the server, reachable from the internet over SSH      |
-| `DEPLOY_SSH_KEY`        | Private key without a passphrase, for a user that can use Docker |
+| `DEPLOY_SSH_KEY`        | Private key without a passphrase, of the deploy user below       |
 | `DB_USER`, `DB_NAME`    | The database, created on the first deploy                        |
 | `DB_PASSWORD`           | Its password. Only the first deploy sets it, see below           |
 | `SECRET_KEY_BASE`       | Signs cookies, 64 characters or more (`mix phx.gen.secret`)      |
 | `TOKEN_SIGNING_SECRET`  | Signs admin sessions, likewise                                   |
+| `CLOAK_KEY`             | Encrypts secrets in the database: 32 random bytes in base64      |
 | `DISCORD_BOT_TOKEN`     | Blank runs the web pages without the bot                         |
 | `WOM_API_KEY`           | Optional, raises the rate limit                                  |
-| `WOM_VERIFICATION_CODE` | Of the competition below: whoever has it can edit that one       |
 
 | Variable                                |                                                                                          |
 | --------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `PHX_HOST`                              | The domain, also used in the links the bot posts                                         |
 | `PHX_SCHEME`, `PHX_PORT`                | `https` and `443` unless set                                                             |
 | `PHX_CHECK_ORIGIN`                      | Every address allowed for live updates, comma separated, if there is more than the domain |
-| `WOM_COMPETITION_ID`                    | The competition refreshed twice an hour and posted in the nightly summaries              |
+| `WOM_COMPETITION_ID`                    | The competition posted in the nightly summaries                                          |
 | `DEPLOY_HOST_KEY`                       | The server's public key: `cat /etc/ssh/ssh_host_ed25519_key.pub` on it                   |
-| `DEPLOY_USER`, `DEPLOY_PORT`            | `hyftar` and `22` unless set                                                             |
+| `DEPLOY_USER`, `DEPLOY_PORT`            | `bingo-deploy` and `22` unless set                                                       |
 | `APP_PORT`                              | Published on the server, `4001` unless set (Subcipher has 4000)                          |
 
 PostgreSQL keeps the password it was first started with, so to change `DB_PASSWORD` later,
 change it in the database as well (`ALTER USER`).
+
+Generate `CLOAK_KEY` with `head -c 32 /dev/urandom | base64`, and keep a copy apart from the
+database backups. The verification codes of the Wise Old Man
+competitions, which are settings of each event, are encrypted with it: with another key they
+cannot be read and have to be entered again.
 
 The reverse proxy forwards the domain to `yabet_app:4000` over the `cia-overlay` network.
 With Caddy:

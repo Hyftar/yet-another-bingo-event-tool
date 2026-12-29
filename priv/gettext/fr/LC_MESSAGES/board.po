@@ -86,7 +86,7 @@ msgstr ""
 msgid "Completed by an admin"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:91
+#: lib/yabet_web/live/event_live/show.ex:98
 #, elixir-autogen, elixir-format
 msgid "Could not create the board."
 msgstr ""
@@ -245,7 +245,7 @@ msgstr ""
 msgid "Skills (experience)"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:99
+#: lib/yabet_web/live/event_live/show.ex:106
 #, elixir-autogen, elixir-format
 msgid "Some tiles that would no longer fit have something on them. Clear those first."
 msgstr ""

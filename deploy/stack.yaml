@@ -1,9 +1,9 @@
 # YABET on a Docker Swarm: the app (web pages and Discord bot) and its PostgreSQL
 # database.
 #
-# Built and deployed by GitHub Actions (.github/workflows/deploy.yml) with
-# scripts/deploy.sh, which checks the settings, puts DATABASE_URL together and runs
-# `docker stack deploy`. The settings are listed in the README.
+# Deployed by the server's bingo-deploy script when GitHub Actions asks it to
+# (.github/workflows/deploy.yml). That script checks the settings, which are listed in
+# the README, and fills in YABET_IMAGE and DATABASE_URL.
 #
 # Both services are pinned to the manager node, because the database lives in a
 # local volume there (pgdata). Screenshots are in the database too, so that volume
@@ -21,6 +21,7 @@ services:
       DATABASE_URL: ${DATABASE_URL:?}
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:?}
       TOKEN_SIGNING_SECRET: ${TOKEN_SIGNING_SECRET:?}
+      CLOAK_KEY: ${CLOAK_KEY:?}
       PHX_HOST: ${PHX_HOST:?}
       PHX_SCHEME: ${PHX_SCHEME:-https}
       PHX_PORT: ${PHX_PORT:-443}
@@ -28,7 +29,6 @@ services:
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
       WOM_API_KEY: ${WOM_API_KEY:-}
       WOM_COMPETITION_ID: ${WOM_COMPETITION_ID:-}
-      WOM_VERIFICATION_CODE: ${WOM_VERIFICATION_CODE:-}
     healthcheck:
       test:
         [

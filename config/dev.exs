@@ -36,6 +36,16 @@ config :yabet, dev_routes: true
 # survive a restart; `config/runtime.exs` demands a real one in production.
 config :yabet, token_signing_secret: "dev_only_token_signing_secret_do_not_use_in_prod"
 
+# Encrypts the secrets in the database. Likewise.
+config :yabet, Yabet.Vault,
+  ciphers: [
+    default:
+      {Cloak.Ciphers.AES.GCM,
+       tag: "AES.GCM.V1",
+       key: Base.decode64!("Xqu5meFbtGs2375qAaLl8usvUIg1K945hlKtcrF7a2s="),
+       iv_length: 12}
+  ]
+
 # Do not include metadata nor timestamps in development logs
 config :logger, :default_formatter, format: "[$level] $message\n"
 

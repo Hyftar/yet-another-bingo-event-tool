@@ -77,6 +77,9 @@ defmodule Yabet.MixProject do
       {:ash_authentication, "~> 4.14"},
       {:ash_authentication_phoenix, "~> 2.17"},
       {:bcrypt_elixir, "~> 3.3"},
+      # Encrypts what the database must not hold in the clear. See `Yabet.Vault`.
+      {:ash_cloak, "~> 0.5"},
+      {:cloak, "~> 1.1"},
       # Ash policies compile to a boolean formula and need a solver to decide
       # them. A NIF, but the image already builds one for bcrypt.
       {:picosat_elixir, "~> 0.2"},

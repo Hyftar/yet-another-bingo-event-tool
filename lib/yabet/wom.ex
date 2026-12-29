@@ -27,7 +27,6 @@ defmodule Yabet.WOM do
   import Yabet.Utils.Env
 
   @competition_id_var "WOM_COMPETITION_ID"
-  @verification_code_var "WOM_VERIFICATION_CODE"
 
   @doc """
   The bingo competition's WOM id, read from `WOM_COMPETITION_ID`.
@@ -53,17 +52,5 @@ defmodule Yabet.WOM do
       _not_an_integer ->
         {:error, {:invalid_env, @competition_id_var, value}}
     end
-  end
-
-  @doc """
-  The competition's verification code, read from `WOM_VERIFICATION_CODE`.
-
-  Required by every endpoint that mutates a competition, such as
-  `Yabet.WOM.Competitions.update_all/2`. Treat it as a secret: never log it or
-  put it in an error message.
-  """
-  @spec verification_code() :: {:ok, String.t()} | {:error, term()}
-  def verification_code do
-    fetch_env(@verification_code_var)
   end
 end

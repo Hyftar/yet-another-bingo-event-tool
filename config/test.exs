@@ -20,6 +20,15 @@ config :yabet, YabetWeb.Endpoint,
 
 config :yabet, token_signing_secret: "test_only_token_signing_secret"
 
+config :yabet, Yabet.Vault,
+  ciphers: [
+    default:
+      {Cloak.Ciphers.AES.GCM,
+       tag: "AES.GCM.V1",
+       key: Base.decode64!("4Wpe4PuwW56fazSb0zItWikqq8UzDwTmklib+9FdhUg="),
+       iv_length: 12}
+  ]
+
 # The lowest cost bcrypt accepts. Auth tests hash and verify constantly, and at
 # the production work factor that alone would dominate the suite.
 config :bcrypt_elixir, log_rounds: 4

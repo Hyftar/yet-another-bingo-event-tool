@@ -1,76 +1,66 @@
 #!/usr/bin/env bash
-# Deploys (or updates) the YABET stack on a Docker Swarm, and waits until it runs.
+# Asks the server to deploy a commit. Run by .github/workflows/deploy.yml.
 #
-# Run by .github/workflows/deploy.yml, which has the settings: they come from the
-# environment, and deploy/stack.yaml says which. The Docker context to deploy to is
-# DEPLOY_CONTEXT, and YABET_IMAGE the image.
+# The deploy key can only do one thing on the server, which is to run its bingo-deploy
+# script (declared in the server's own NixOS configuration). That takes the SHA of a
+# commit on main as the command and the settings on stdin, as KEY="value" lines, then
+# deploys deploy/stack.yaml and the image of that commit, and waits until it runs.
+#
+#   GITHUB_SHA       the commit
+#   DEPLOY_HOST      address of the server, reachable from the internet
+#   DEPLOY_SSH_KEY   private key, without a passphrase
+#   DEPLOY_HOST_KEY  public key of the server ("ssh-ed25519 AAAA..."), so that the
+#                    settings are not handed to a machine posing as it
+#   DEPLOY_USER      defaults to "bingo-deploy"
+#   DEPLOY_PORT      defaults to 22
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+# What deploy/stack.yaml reads. The server refuses names it does not know, so a new one
+# has to be added to its script as well.
+settings=(
+  DB_USER DB_PASSWORD DB_NAME
+  SECRET_KEY_BASE TOKEN_SIGNING_SECRET CLOAK_KEY
+  PHX_HOST PHX_SCHEME PHX_PORT PHX_CHECK_ORIGIN APP_PORT
+  DISCORD_BOT_TOKEN
+  WOM_API_KEY WOM_COMPETITION_ID
+)
 
-: "${DEPLOY_CONTEXT:?set DEPLOY_CONTEXT to the Docker context of the server}"
-: "${YABET_IMAGE:?set YABET_IMAGE to the image to deploy}"
-stack="${STACK_NAME:-yabet}"
-
-missing=()
-for name in DB_USER DB_PASSWORD DB_NAME SECRET_KEY_BASE TOKEN_SIGNING_SECRET PHX_HOST; do
-  [[ -n "${!name:-}" ]] || missing+=("$name")
-done
-if ((${#missing[@]})); then
-  echo "::error::Not set, or not of the right kind (secret or variable, see the README): ${missing[*]}"
-  exit 1
-fi
-
-# A password can hold characters that mean something in a URL.
-encode() {
-  local LC_ALL=C text="$1" out="" char i
-  for ((i = 0; i < ${#text}; i++)); do
-    char="${text:i:1}"
-    case "$char" in
-      [a-zA-Z0-9._~-]) out+="$char" ;;
-      *) printf -v char '%%%02X' "$(($(printf '%d' "'$char") & 255))"; out+="$char" ;;
-    esac
-  done
-  printf '%s' "$out"
-}
-
-# Not taken from the outside: in the stack, the database is always at db:5432.
-DATABASE_URL="ecto://$(encode "$DB_USER"):$(encode "$DB_PASSWORD")@db:5432/$(encode "$DB_NAME")"
-export DATABASE_URL
-
-remote() { docker --context "$DEPLOY_CONTEXT" "$@"; }
-
-remote stack deploy \
-  --with-registry-auth \
-  --resolve-image always \
-  --prune \
-  --detach=true \
-  -c deploy/stack.yaml \
-  "$stack"
-
-# Swarm answers before anything has started, and puts the previous version back when the
-# new one does not become healthy. Neither shows unless it is looked for.
-echo "Waiting for ${stack}_app to be healthy..."
-deadline=$((SECONDS + ${DEPLOY_TIMEOUT:-300}))
-while ((SECONDS < deadline)); do
-  read -r image state < <(remote service inspect "${stack}_app" --format \
-    '{{.Spec.TaskTemplate.ContainerSpec.Image}} {{if .UpdateStatus}}{{.UpdateStatus.State}}{{else}}none{{end}}')
-
-  if [[ "$state" == rollback* || "$state" == paused || "$image" != "$YABET_IMAGE"* ]]; then
-    break
+for name in GITHUB_SHA DEPLOY_HOST DEPLOY_SSH_KEY DEPLOY_HOST_KEY; do
+  if [[ -z "${!name:-}" ]]; then
+    echo "::error::$name is not set in the Production environment (see the README)."
+    exit 1
   fi
-
-  # A task only counts as running once its health check has passed. Its image is checked
-  # too, since for a moment after the update was asked for there is only the old one.
-  tasks=$(remote service ps "${stack}_app" --no-trunc --filter desired-state=running --format '{{.Image}} {{.CurrentState}}')
-  if [[ "$state" != updating && "$tasks" == *"$YABET_IMAGE Running"* ]]; then
-    echo "Deployed $YABET_IMAGE"
-    exit 0
-  fi
-  sleep 3
 done
 
-echo "::error::The new version did not become healthy. Its state and last tries:"
-remote service ps "${stack}_app" --no-trunc --format '{{.Name}} {{.CurrentState}} {{.Error}}' | head -10
-echo "Its log is on the server: docker service logs ${stack}_app"
-exit 1
+# Blank ones are left out: the stack has a default, or the server says what is missing.
+lines=""
+for name in "${settings[@]}"; do
+  value="${!name:-}"
+  # Pasting can leave a line break at the end. One in the middle is a mistake.
+  value="${value%$'\n'}"
+  value="${value%$'\r'}"
+  if [[ "$value" == *$'\n'* ]]; then
+    echo "::error::The setting $name has several lines."
+    exit 1
+  fi
+  # The server takes off one pair of quotes, and everything inside literally.
+  [[ -z "$value" ]] || lines+="$name=\"$value\""$'\n'
+done
+
+umask 077
+files="$(mktemp -d)"
+# A key pasted on Windows, or without its last line break, is refused as malformed.
+printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > "$files/key"
+printf 'yabet-server %s\n' "$DEPLOY_HOST_KEY" > "$files/known_hosts"
+
+printf '%s' "$lines" | ssh \
+  -i "$files/key" \
+  -p "${DEPLOY_PORT:-22}" \
+  -o IdentitiesOnly=yes \
+  -o BatchMode=yes \
+  -o ConnectTimeout=20 \
+  -o ServerAliveInterval=30 \
+  -o HostKeyAlias=yabet-server \
+  -o UserKnownHostsFile="$files/known_hosts" \
+  -o StrictHostKeyChecking=yes \
+  "${DEPLOY_USER:-bingo-deploy}@$DEPLOY_HOST" "$GITHUB_SHA"

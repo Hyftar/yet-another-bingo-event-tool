@@ -25,7 +25,7 @@ defmodule Yabet.Bingo.Changes.SyncFinalGains do
       sync =
         SyncMetricGainsDispatchWorker.new(%{event_id: event.id}, schedule_in: @seconds_for_wom)
 
-      with {:ok, _job} <- Oban.insert(UpdateCompetitionWorker.new(%{})),
+      with {:ok, _job} <- Oban.insert(UpdateCompetitionWorker.new(%{event_id: event.id})),
            {:ok, _job} <- Oban.insert(sync) do
         {:ok, event}
       end
