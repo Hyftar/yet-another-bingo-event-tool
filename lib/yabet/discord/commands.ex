@@ -7,7 +7,8 @@ defmodule Yabet.Discord.Commands do
   propagate -- which is a miserable feedback loop for something you only find out
   is wrong by trying it in Discord.
 
-  `Yabet.Discord.Consumer` re-registers them on every `GUILD_AVAILABLE`, so the
+  `Yabet.Discord.Consumer` registers them on every `GUILD_AVAILABLE` (a server
+  the bot was already in) and `GUILD_CREATE` (one that has just invited it), so the
   set Discord shows is whatever this module currently says, self-healing after a
   deploy that changed a description.
 

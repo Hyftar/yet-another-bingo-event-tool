@@ -15,11 +15,14 @@ defmodule Yabet.Discord.Consumer do
   usually be fast enough: one path is easier to reason about than two, and a
   slow database would otherwise turn a rare hiccup into a dropped command.
 
-  ## Commands are re-registered on every connect
+  ## Commands are registered on every connect, and on joining a server
 
   `GUILD_AVAILABLE` fires for each server the bot is in whenever it connects, so
   overwriting the guild's command set there means Discord always shows whatever
   `Yabet.Discord.Commands` currently defines, with no deploy step to forget.
+
+  A server that invites the bot while it is already connected arrives as
+  `GUILD_CREATE` instead, and needs its commands just the same.
   """
 
   use Nostrum.Consumer
@@ -33,7 +36,7 @@ defmodule Yabet.Discord.Consumer do
   require Logger
 
   @impl Nostrum.Consumer
-  def handle_event({:GUILD_AVAILABLE, guild, _ws_state}) do
+  def handle_event({event, guild, _ws_state}) when event in [:GUILD_AVAILABLE, :GUILD_CREATE] do
     case Commands.register_for_guild(guild.id) do
       {:ok, _commands} ->
         :ok

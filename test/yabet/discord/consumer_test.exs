@@ -66,4 +66,13 @@ defmodule Yabet.Discord.ConsumerTest do
       assert commands == Commands.definitions()
     end
   end
+
+  describe "GUILD_CREATE" do
+    test "registers the commands in a server that invites the bot while it is connected" do
+      assert :ok = Consumer.handle_event({:GUILD_CREATE, %{id: 600_000}, nil})
+
+      assert_received {:discord, :bulk_overwrite_guild_commands, [600_000, commands]}
+      assert commands == Commands.definitions()
+    end
+  end
 end
