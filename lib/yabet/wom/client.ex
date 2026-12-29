@@ -79,6 +79,10 @@ defmodule Yabet.WOM.Client do
       {:ok, %Req.Response{status: status, body: body}} ->
         {:error, {:unexpected_status, status, body}}
 
+      # Without the value: it may be the API key, and these errors get logged.
+      {:error, %Req.HTTPError{reason: {:invalid_header_value, name, _value}}} ->
+        {:error, {:transport, {:invalid_header_value, name}}}
+
       {:error, exception} ->
         {:error, {:transport, exception}}
     end

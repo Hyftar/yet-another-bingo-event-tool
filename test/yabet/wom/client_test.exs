@@ -67,5 +67,23 @@ defmodule Yabet.WOM.ClientTest do
       assert {:error, {:transport, %Req.TransportError{reason: :econnrefused}}} =
                Players.details("Zezima")
     end
+
+    test "leaves a malformed API key out of the error" do
+      # Only the real adapter checks headers, so this needs something to connect to.
+      {:ok, listener} = :gen_tcp.listen(0, [])
+      {:ok, port} = :inet.port(listener)
+
+      config = Application.get_env(:yabet, Yabet.WOM)
+      on_exit(fn -> Application.put_env(:yabet, Yabet.WOM, config) end)
+
+      Application.put_env(:yabet, Yabet.WOM,
+        base_url: "http://localhost:#{port}",
+        api_key: "secret\n",
+        max_retries: 0
+      )
+
+      assert {:error, {:transport, {:invalid_header_value, "x-api-key"}}} =
+               Players.details("Zezima")
+    end
   end
 end

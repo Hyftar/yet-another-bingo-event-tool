@@ -8,6 +8,7 @@ defmodule Yabet.Discord.Commands.RegisterTest do
   alias Yabet.Discord.Commands.Register
   alias Yabet.WOM.Client
 
+  import ExUnit.CaptureLog
   import Yabet.DiscordFixtures
   import Yabet.Fixtures
 
@@ -83,6 +84,19 @@ defmodule Yabet.Discord.Commands.RegisterTest do
       assert {:error, message} = register()
       assert message =~ "never heard of"
       assert {:ok, nil} = Bingo.find_participant(event.id, caller_id())
+    end
+
+    test "logs why Wise Old Man could not be used" do
+      stub_wom(%{{"GET", "/players/Zezima"} => {403, %{"message" => "Invalid API Key."}}})
+
+      log =
+        capture_log(fn ->
+          assert {:error, message} = register()
+          assert message =~ "did not answer"
+        end)
+
+      assert log =~ "403"
+      assert log =~ "Invalid API Key."
     end
 
     test "refuses an account already playing for somebody else", %{event: event} do

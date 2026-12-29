@@ -36,6 +36,7 @@ defmodule Yabet.Bingo.Registration do
   alias Yabet.Workers.RefreshAccountWorker
 
   require Ash.Query
+  require Logger
 
   @type error ::
           :registration_closed
@@ -122,9 +123,16 @@ defmodule Yabet.Bingo.Registration do
 
   defp resolve_account(osrs_username, opts) do
     case Yabet.Osrs.register_from_wom(osrs_username, opts) do
-      {:ok, account} -> {:ok, account}
-      {:error, :not_on_hiscores} -> {:error, :not_on_hiscores}
-      {:error, reason} -> {:error, {:wom_unavailable, reason}}
+      {:ok, account} ->
+        {:ok, account}
+
+      {:error, :not_on_hiscores} ->
+        {:error, :not_on_hiscores}
+
+      # The player is only told to try again, so the log is where the cause shows.
+      {:error, reason} ->
+        Logger.error("Registration: could not get an account from WOM: #{inspect(reason)}")
+        {:error, {:wom_unavailable, reason}}
     end
   end
 
