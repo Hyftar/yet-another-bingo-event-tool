@@ -28,12 +28,17 @@ defmodule YabetWeb.Router do
     get "/health", HealthController, :show, log: false
   end
 
-  # Public side: the landing page, signing in, and redeeming an invitation.
+  # Public side: the landing page and the boards.
   scope "/", YabetWeb do
     pipe_through :browser
 
     get "/", PageController, :home
     delete "/log-out", SessionController, :delete
+
+    # For anybody with the link, signed in or not.
+    live_session :public, on_mount: {YabetWeb.BrowserTimezone, :assign_timezone} do
+      live "/boards/:id", PublicBoardLive, :show
+    end
   end
 
   # Reachable only while signed out. There is no register route: the app is
@@ -47,8 +52,8 @@ defmodule YabetWeb.Router do
     post "/invite/:token", InvitationController, :create
   end
 
-  # Admin side. Everything here needs an account; there is no player-facing UI
-  # because players interact with events entirely through Discord.
+  # Admin side. Everything here needs an account. All that players get to see is the
+  # public board above; the rest they do through Discord.
   scope "/app", YabetWeb do
     pipe_through [:browser, :require_admin]
 

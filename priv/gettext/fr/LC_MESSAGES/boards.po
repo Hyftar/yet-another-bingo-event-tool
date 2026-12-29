@@ -1,0 +1,47 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n>1);\n"
+
+#: lib/yabet_web/components/bingo_components/slim_board.ex:54
+#, elixir-autogen, elixir-format
+msgid "%{tile}: completed"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/slim_board.ex:53
+#, elixir-autogen, elixir-format
+msgid "%{tile}: in progress"
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/slim_board.ex:52
+#, elixir-autogen, elixir-format
+msgid "%{tile}: no progress"
+msgstr ""
+
+#: lib/yabet_web/live/public_board_live.ex:96
+#, elixir-autogen, elixir-format
+msgid "The board is revealed when the event starts."
+msgstr ""
+
+#: lib/yabet_web/live/public_board_live.ex:45
+#, elixir-autogen, elixir-format
+msgid "There is no such board."
+msgstr ""
+
+#: lib/yabet_web/live/public_board_live.ex:99
+#, elixir-autogen, elixir-format
+msgid "This event has no board yet."
+msgstr ""
+
+#: lib/yabet_web/components/bingo_components/slim_board.ex:56
+#, elixir-autogen, elixir-format
+msgid "Untitled tile"
+msgstr ""

@@ -349,6 +349,16 @@ defmodule YabetWeb.EventLive.Show do
             </:subtitle>
             <:actions>
               <div class="flex gap-2 max-sm:flex-col">
+                <.link
+                  :if={@event.status != :draft}
+                  id="public-board"
+                  href={~p"/boards/#{@event.id}"}
+                  target="_blank"
+                  class="btn btn-ghost"
+                >
+                  {dgettext("events", "Public board")}
+                  <.icon name="hero-arrow-top-right-on-square" class="size-4" />
+                </.link>
                 <.button
                   :if={@event.phase == :draft}
                   variant="primary"

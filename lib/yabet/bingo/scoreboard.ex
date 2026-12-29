@@ -48,6 +48,23 @@ defmodule Yabet.Bingo.Scoreboard do
   @spec result(t(), integer(), Ash.UUID.t()) :: result()
   def result(%__MODULE__{results: results}, team_id, tile_id), do: results[{team_id, tile_id}]
 
+  @doc """
+  How far a team is on a tile, in broad strokes.
+
+  `:started` takes something that counts: an approved submission or a gain towards
+  one of its goals. A submission still waiting for review does not.
+  """
+  @spec progress(t(), integer(), Ash.UUID.t()) :: :none | :started | :done
+  def progress(%__MODULE__{} = scoreboard, team_id, tile_id) do
+    %{done?: done?, requirements: requirements} = result(scoreboard, team_id, tile_id)
+
+    cond do
+      done? -> :done
+      Enum.any?(requirements, fn {_id, status} -> status.current > 0 end) -> :started
+      true -> :none
+    end
+  end
+
   @doc "The teams that have completed a tile."
   @spec teams_done(t(), Ash.UUID.t()) :: [Yabet.Bingo.Team.t()]
   def teams_done(%__MODULE__{} = scoreboard, tile_id) do

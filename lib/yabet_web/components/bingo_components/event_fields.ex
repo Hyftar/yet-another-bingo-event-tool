@@ -8,6 +8,7 @@ defmodule YabetWeb.BingoComponents.EventFields do
   use Phoenix.Component
   use Gettext, backend: YabetWeb.Gettext
 
+  import YabetWeb.BingoComponents.BoardUpdateFields, only: [board_update_fields: 1]
   import YabetWeb.BingoComponents.GpAmount, only: [gp_amount: 1]
   import YabetWeb.CoreComponents, only: [input: 1]
   import YabetWeb.DatetimeInput, only: [datetime_input: 1]
@@ -88,6 +89,8 @@ defmodule YabetWeb.BingoComponents.EventFields do
         label={dgettext("events", "Announcement channel ID")}
       />
     </div>
+
+    <.board_update_fields form={@form} timezone={@timezone} />
     """
   end
 end

@@ -49,14 +49,17 @@ config :yabet, YabetWeb.Endpoint, http: [port: String.to_integer(System.get_env(
 # counts as an organiser; interactions arrive regardless of intents.
 discord_token = if config_env() != :test, do: System.get_env("DISCORD_BOT_TOKEN")
 
-if discord_token do
+# A stack file cannot leave a variable out, only blank.
+if discord_token not in [nil, ""] do
   config :nostrum,
     token: discord_token,
     gateway_intents: [:guilds]
 end
 
 # Optional: raises the WOM rate limit from 20 to 100 requests per 60 seconds.
-if api_key = System.get_env("WOM_API_KEY") do
+api_key = System.get_env("WOM_API_KEY")
+
+if api_key not in [nil, ""] do
   config :yabet, Yabet.WOM, api_key: api_key
 end
 

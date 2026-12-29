@@ -1,3 +1,8 @@
+# Where the stack runs, for the targets that act on the deployed app.
+DEPLOY_CONTEXT ?= subcipher-server
+export DEPLOY_CONTEXT
+REMOTE = docker --context $(DEPLOY_CONTEXT)
+
 .PHONY: setup
 setup: deps assets create-db ## Initial project setup (deps + assets + database)
 
@@ -37,10 +42,18 @@ drop-db: boot-db
 .PHONY: reset-db ## Reset the local database
 reset-db: drop-db create-db
 
-.PHONY: deploy
-deploy:
-	docker compose build
-	docker stack deploy -c docker-compose.yml --resolve-image never yabet
+.PHONY: create-admin
+create-admin: ## Create the first admin of the deployed app, asking for a username and password
+	@container=$$($(REMOTE) ps -q -f name=yabet_app -f status=running | head -n 1); \
+	if [ -z "$$container" ]; then \
+		echo "No running yabet_app container on $(DEPLOY_CONTEXT). Is the stack deployed?"; \
+		exit 1; \
+	fi; \
+	printf "Username: "; read -r ADMIN_USERNAME; \
+	trap 'stty echo' EXIT; stty -echo; \
+	printf "Password (8 characters or more): "; read -r ADMIN_PASSWORD; echo; \
+	export ADMIN_USERNAME ADMIN_PASSWORD; \
+	$(REMOTE) exec -e ADMIN_USERNAME -e ADMIN_PASSWORD "$$container" /app/bin/yabet eval 'Yabet.Release.create_admin()'
 
 .PHONY: start
 start: start-server ## Boot the database and start dev server
@@ -53,29 +66,24 @@ migrate: boot-db ## Run the database migrations (after booting the database if n
 start-server: ## Start the development server
 	iex --sname yabet --cookie livebook_cookie -S mix phx.server
 
-.PHONY: deploy-start
-deploy-start: ## Migrate then boot the release (run inside the container)
-	/app/bin/migrate
-	exec /app/bin/yabet start
-
 .PHONY: dispatch-day-summary
-dispatch-day-summary: ## Post the daily standings now instead of waiting for the 00:00 cron (run from your machine, against the deploy context)
-	@container=$$(docker ps -q -f name=yabet_app -f status=running | head -n 1); \
+dispatch-day-summary: ## Post the daily standings now instead of waiting for the 00:00 cron
+	@container=$$($(REMOTE) ps -q -f name=yabet_app -f status=running | head -n 1); \
 	if [ -z "$$container" ]; then \
-		echo "No running yabet_app container. Is the stack deployed, and is docker pointed at the deploy host? (docker context ls)"; \
+		echo "No running yabet_app container on $(DEPLOY_CONTEXT). Is the stack deployed?"; \
 		exit 1; \
 	fi; \
-	docker exec "$$container" /app/bin/yabet rpc \
+	$(REMOTE) exec "$$container" /app/bin/yabet rpc \
 		'{:ok, job} = Oban.insert(Yabet.Workers.DaySummaryDispatchWorker.new(%{})); IO.puts("Enqueued DaySummaryDispatchWorker as job " <> to_string(job.id))'
 
 .PHONY: dispatch-team-summary
-dispatch-team-summary: ## Post a single team's daily standings now, picking the team from a prompt (run from your machine, against the deploy context)
-	@container=$$(docker ps -q -f name=yabet_app -f status=running | head -n 1); \
+dispatch-team-summary: ## Post a single team's daily standings now, picking the team from a prompt
+	@container=$$($(REMOTE) ps -q -f name=yabet_app -f status=running | head -n 1); \
 	if [ -z "$$container" ]; then \
-		echo "No running yabet_app container. Is the stack deployed, and is docker pointed at the deploy host? (docker context ls)"; \
+		echo "No running yabet_app container on $(DEPLOY_CONTEXT). Is the stack deployed?"; \
 		exit 1; \
 	fi; \
-	teams=$$(docker exec "$$container" /app/bin/yabet rpc \
+	teams=$$($(REMOTE) exec "$$container" /app/bin/yabet rpc \
 		'import Ecto.Query; Yabet.Repo.all(from(t in Yabet.Schemas.Team, order_by: t.team_name, select: {t.id, t.team_name, t.webhook_url})) |> Enum.each(fn {id, name, url} -> IO.puts(Enum.join([to_string(id), name, if(is_binary(url) and url != "", do: "yes", else: "no")], "\t")) end)'); \
 	if [ -z "$$teams" ]; then \
 		echo "No teams found."; \
@@ -96,17 +104,17 @@ dispatch-team-summary: ## Post a single team's daily standings now, picking the 
 	fi; \
 	team_id=$$(printf '%s' "$$entry" | cut -f1); \
 	echo "Dispatching the daily summary for $$(printf '%s' "$$entry" | cut -f2) ..."; \
-	docker exec "$$container" /app/bin/yabet rpc \
+	$(REMOTE) exec "$$container" /app/bin/yabet rpc \
 		"{:ok, job} = Oban.insert(Yabet.Workers.DaySummaryWorker.new(%{team_id: $$team_id})); IO.puts(\"Enqueued DaySummaryWorker for team $$team_id as job \" <> to_string(job.id))"
 
 .PHONY: import-items
-import-items: ## Refresh the OSRS item list from the wiki on the deployed app (run from your machine, against the deploy context). In dev, use `mix yabet.import_items`
-	@container=$$(docker ps -q -f name=yabet_app -f status=running | head -n 1); \
+import-items: ## Refresh the OSRS item list from the wiki on the deployed app. In dev, use `mix yabet.import_items`
+	@container=$$($(REMOTE) ps -q -f name=yabet_app -f status=running | head -n 1); \
 	if [ -z "$$container" ]; then \
-		echo "No running yabet_app container. Is the stack deployed, and is docker pointed at the deploy host? (docker context ls)"; \
+		echo "No running yabet_app container on $(DEPLOY_CONTEXT). Is the stack deployed?"; \
 		exit 1; \
 	fi; \
-	docker exec "$$container" /app/bin/yabet rpc 'Yabet.Release.import_items()'
+	$(REMOTE) exec "$$container" /app/bin/yabet rpc 'Yabet.Release.import_items()'
 
 .PHONY: i18n-sync
 i18n-sync: ## Extract and merge command combined for gettext

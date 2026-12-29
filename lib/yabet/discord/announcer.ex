@@ -3,7 +3,7 @@ defmodule Yabet.Discord.Announcer do
   Posts an event's announcements into its Discord channel.
 
   Every failure here is classified as either worth retrying or not, because the
-  caller is `Yabet.Workers.AnnounceRegistrationWorker` and an Oban job that keeps
+  callers are Oban workers, and a job that keeps
   retrying something structurally impossible -- an event with no channel
   configured, a bot with no token -- is just noise in the queue.
   """
@@ -26,6 +26,12 @@ defmodule Yabet.Discord.Announcer do
       Announcement.registration_open(event)
       |> post(channel_id)
     end
+  end
+
+  @doc "Posts an update made by `Yabet.Discord.BoardUpdate`. Fails like `registration_open/1`."
+  @spec board_update(Event.t(), map()) :: {:ok, term()} | {:error, error()}
+  def board_update(%Event{} = event, message) do
+    with {:ok, channel_id} <- channel_id(event), do: post(message, channel_id)
   end
 
   defp channel_id(%Event{discord_channel_id: id}) when is_binary(id) and id != "" do

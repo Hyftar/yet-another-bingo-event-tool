@@ -55,6 +55,7 @@ defmodule Yabet.Bingo do
       define :list_running_events, action: :running
       define :list_active_events, action: :active
       define :list_events_needing_gains, action: :needing_gains
+      define :list_events_with_board_updates, action: :with_board_updates
       define :list_events_awaiting_review, action: :awaiting_review
 
       # The bot only ever knows which Discord server a command came from, so this

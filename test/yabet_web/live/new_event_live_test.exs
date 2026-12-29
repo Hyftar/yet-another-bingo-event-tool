@@ -54,6 +54,55 @@ defmodule YabetWeb.NewEventLiveTest do
            )
   end
 
+  test "shows what a schedule comes down to while it is typed", %{conn: conn} do
+    conn = put_connect_params(conn, %{"timezone" => "America/Toronto"})
+    {:ok, live, _html} = live(conn, ~p"/app/events/new")
+    refute has_element?(live, "#board-update-schedule")
+
+    params = %{
+      name: "Scheduled",
+      starts_at: "2040-01-10T18:00",
+      ends_at: "2040-01-14T18:00",
+      board_updates: true
+    }
+
+    live |> form("#new-event", form: params) |> render_change()
+    # Blank: every 24 hours from the start.
+    assert has_element?(live, "#board-update-preview", "Wed, Jan 11, 18:00 EST")
+
+    assert has_element?(
+             live,
+             "#board-update-schedule option[value='America/Toronto'][selected]"
+           )
+
+    change = fn cron ->
+      params = Map.put(params, :board_updates_cron, cron)
+      live |> form("#new-event", form: params) |> render_change()
+    end
+
+    change.("0 9,21 * * *")
+
+    assert has_element?(
+             live,
+             "#board-update-preview",
+             "Tue, Jan 10, 21:00 EST / Wed, Jan 11, 09:00 EST / Wed, Jan 11, 21:00 EST"
+           )
+
+    change.("0 0 1 1 *")
+    assert has_element?(live, "#board-update-preview", "Nothing is due")
+
+    assert change.("0 9") =~ "must be a cron expression"
+    refute has_element?(live, "#board-update-preview")
+    assert change.("* 9 * * *") =~ "more than once an hour"
+
+    change.("0 9 * * *")
+    {:error, {:live_redirect, %{to: to}}} = live |> form("#new-event") |> render_submit()
+
+    event = to |> Path.basename() |> Bingo.get_event!()
+    assert event.board_updates_cron == "0 9 * * *"
+    assert event.board_updates_timezone == "America/Toronto"
+  end
+
   test "asks for the dates", %{conn: conn} do
     {:ok, live, _html} = live(conn, ~p"/app/events/new")
 

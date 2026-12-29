@@ -37,7 +37,7 @@ msgid_plural "%{count} submissions to review"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet/utils/datetime.ex:61
+#: lib/yabet/utils/datetime.ex:81
 #, elixir-autogen, elixir-format
 msgid "Dates not set"
 msgstr ""
@@ -58,8 +58,8 @@ msgid "Open for registration"
 msgstr ""
 
 #: lib/yabet_web/components/bingo_components/team_comparison.ex:26
-#: lib/yabet_web/live/event_live/show.ex:544
-#: lib/yabet_web/live/event_live/show.ex:566
+#: lib/yabet_web/live/event_live/show.ex:554
+#: lib/yabet_web/live/event_live/show.ex:576
 #, elixir-autogen, elixir-format
 msgid "Players"
 msgstr ""
@@ -77,7 +77,7 @@ msgstr ""
 msgid "Team"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:543
+#: lib/yabet_web/live/event_live/show.ex:553
 #, elixir-autogen, elixir-format
 msgid "Teams"
 msgstr ""
@@ -94,7 +94,7 @@ msgid_plural "%{count} pts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/yabet/utils/datetime.ex:68
+#: lib/yabet/utils/datetime.ex:88
 #, elixir-autogen, elixir-format
 msgid "%{from} to %{to}, %{timezone}"
 msgstr ""

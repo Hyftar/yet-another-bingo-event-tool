@@ -116,3 +116,12 @@ msgstr ""
 
 msgid "must be a Discord ID: 17 to 20 digits, nothing else"
 msgstr ""
+
+msgid "must be a cron expression, like 0 20 * * *"
+msgstr ""
+
+msgid "must not run more than once an hour"
+msgstr ""
+
+msgid "is not a known timezone"
+msgstr ""

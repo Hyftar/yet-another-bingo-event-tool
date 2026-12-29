@@ -1,54 +1,11 @@
-services:
-  app:
-    image: yabet-app:latest
-    build:
-      context: .
-      dockerfile: infra/app.dockerfile
-    networks:
-      - cia-overlay
-      - default
-    ports:
-      - 4000:4000
-    restart: unless-stopped
-    environment:
-      DB_USER: ${DB_USER:-postgres}
-      DB_PASSWORD: ${DB_PASSWORD:-postgres}
-      DB_PORT: 5432
-      DB_HOST: db
-      DATABASE_URL: postgres://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_NAME:-yabet}
-      # A release does not start the web server unless this is set.
-      PHX_SERVER: "true"
-      # Signs admin session tokens. Comes from .env; changing it signs every
-      # admin out, so treat it like SECRET_KEY_BASE.
-      TOKEN_SIGNING_SECRET: ${TOKEN_SIGNING_SECRET:?set TOKEN_SIGNING_SECRET in .env}
-      PORT: 4000
-      PHX_HOST: ${PHX_HOST:-localhost}
-      PHX_SCHEME: ${PHX_SCHEME:-http}
-      PHX_PORT: ${PHX_PORT:-4000}
-      PHX_CHECK_ORIGIN: ${PHX_CHECK_ORIGIN:-}
-    depends_on:
-      - db
-    env_file: .env
-    healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:4000/health"]
-      start_period: 60s
-      interval: 10s
-      timeout: 5s
-      retries: 3
-    deploy:
-      replicas: 1
-      update_config:
-        order: start-first
-        failure_action: rollback
-        monitor: 90s
+# The development database. Production is deploy/stack.yaml.
 
+services:
   db:
     image: yabet-db:latest
     build:
       context: .
       dockerfile: infra/db.dockerfile
-    networks:
-      - default
     environment:
       - POSTGRES_USER=${DB_USER:-postgres}
       - POSTGRES_PASSWORD=${DB_PASSWORD:-postgres}
@@ -68,7 +25,3 @@ services:
 
 volumes:
   pgdata:
-
-networks:
-  cia-overlay:
-    external: true

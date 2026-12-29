@@ -93,6 +93,7 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.BoardPanel
       import YabetWeb.BingoComponents.EmptyState
       import YabetWeb.BingoComponents.EventCard
+      import YabetWeb.BingoComponents.BoardUpdateFields
       import YabetWeb.BingoComponents.EventFields
       import YabetWeb.BingoComponents.GpAmount
       import YabetWeb.BingoComponents.ItemName
@@ -101,6 +102,7 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.NotBuiltYet
       import YabetWeb.BingoComponents.PlayerList
       import YabetWeb.BingoComponents.RequirementNode
+      import YabetWeb.BingoComponents.SlimBoard
       import YabetWeb.BingoComponents.StatusBadge
       import YabetWeb.BingoComponents.SummaryTile
       import YabetWeb.BingoComponents.TeamComparison

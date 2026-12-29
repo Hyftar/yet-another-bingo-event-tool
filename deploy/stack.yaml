@@ -1,0 +1,92 @@
+# YABET on a Docker Swarm: the app (web pages and Discord bot) and its PostgreSQL
+# database.
+#
+# Built and deployed by GitHub Actions (.github/workflows/deploy.yml) with
+# scripts/deploy.sh, which checks the settings, puts DATABASE_URL together and runs
+# `docker stack deploy`. The settings are listed in the README.
+#
+# Both services are pinned to the manager node, because the database lives in a
+# local volume there (pgdata). Screenshots are in the database too, so that volume
+# is everything there is to back up.
+
+services:
+  app:
+    image: ${YABET_IMAGE:?}
+    ports:
+      - "${APP_PORT:-4001}:4000"
+    networks:
+      - default
+      - cia-overlay
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?}
+      TOKEN_SIGNING_SECRET: ${TOKEN_SIGNING_SECRET:?}
+      PHX_HOST: ${PHX_HOST:?}
+      PHX_SCHEME: ${PHX_SCHEME:-https}
+      PHX_PORT: ${PHX_PORT:-443}
+      PHX_CHECK_ORIGIN: ${PHX_CHECK_ORIGIN:-}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      WOM_API_KEY: ${WOM_API_KEY:-}
+      WOM_COMPETITION_ID: ${WOM_COMPETITION_ID:-}
+      WOM_VERIFICATION_CODE: ${WOM_VERIFICATION_CODE:-}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "-fsS",
+          "--max-time",
+          "3",
+          "http://localhost:4000/health",
+        ]
+      interval: 5s
+      timeout: 4s
+      retries: 3
+      start_period: 60s
+    # Oban gives running jobs 15 seconds to finish when it is told to stop.
+    stop_grace_period: 30s
+    deploy:
+      # Exactly one: every copy would be another connection of the same bot. Two
+      # overlap for a moment during an update, which is fine, since a command is
+      # only carried out by whichever acknowledged it first.
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        order: start-first
+        monitor: 30s
+        failure_action: rollback
+      rollback_config:
+        parallelism: 1
+        order: start-first
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:?}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_DB: ${DB_NAME:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      restart_policy:
+        condition: any
+
+networks:
+  cia-overlay:
+    external: true
+
+volumes:
+  pgdata:

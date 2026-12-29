@@ -14,6 +14,9 @@ defmodule Yabet.Timezone do
   """
 
   @utc "Etc/UTC"
+  # Not Timex: it reads the sign of `Etc/GMT+5` the wrong way around, and takes offsets
+  # like `+05:00` for zones.
+  @database Tzdata.TimeZoneDatabase
 
   @type zone :: String.t()
   @type error :: :unknown_time_zone | :nonexistent_wall_clock
@@ -39,8 +42,12 @@ defmodule Yabet.Timezone do
       false
 
   """
-  def known?(timezone) when is_binary(timezone), do: Timex.Timezone.exists?(timezone)
+  def known?(timezone) when is_binary(timezone), do: Tzdata.zone_exists?(timezone)
   def known?(_timezone), do: false
+
+  @doc "The current name of every zone, for picking one from a list."
+  @spec all() :: [zone()]
+  def all, do: Tzdata.canonical_zone_list()
 
   @doc """
   Moves an instant into `timezone`, keeping the moment and changing the clock.
@@ -57,9 +64,9 @@ defmodule Yabet.Timezone do
   """
   @spec to_zone(DateTime.t(), zone()) :: {:ok, DateTime.t()} | {:error, error()}
   def to_zone(%DateTime{} = at, timezone) do
-    case Timex.Timezone.convert(at, timezone) do
-      %DateTime{} = converted -> {:ok, converted}
-      _error -> {:error, :unknown_time_zone}
+    case DateTime.shift_zone(at, timezone, @database) do
+      {:ok, converted} -> {:ok, converted}
+      {:error, _reason} -> {:error, :unknown_time_zone}
     end
   end
 
@@ -104,18 +111,30 @@ defmodule Yabet.Timezone do
   """
   @spec to_utc(NaiveDateTime.t(), zone()) :: {:ok, DateTime.t()} | {:error, error()}
   def to_utc(%NaiveDateTime{} = at, timezone) do
-    if known?(timezone) do
-      at |> Timex.to_datetime(timezone) |> resolve_wall_clock()
-    else
-      {:error, :unknown_time_zone}
+    with {:ok, [first | _second]} <- readings(at, timezone), do: {:ok, first}
+  end
+
+  @doc """
+  Every instant a wall clock in `timezone` showed this time, in UTC and in order.
+
+  That is one, or two for an hour that a jump back repeated. The errors are those of
+  `to_utc/2`.
+
+  ## Examples
+
+      iex> Yabet.Timezone.readings(~N[2026-11-01 01:30:00], "America/Toronto")
+      {:ok, [~U[2026-11-01 05:30:00Z], ~U[2026-11-01 06:30:00Z]]}
+
+  """
+  @spec readings(NaiveDateTime.t(), zone()) :: {:ok, [DateTime.t(), ...]} | {:error, error()}
+  def readings(%NaiveDateTime{} = at, timezone) do
+    case DateTime.from_naive(at, timezone, @database) do
+      {:ok, at} -> {:ok, [utc!(at)]}
+      {:ambiguous, first, second} -> {:ok, [utc!(first), utc!(second)]}
+      {:gap, _before, _after} -> {:error, :nonexistent_wall_clock}
+      {:error, _reason} -> {:error, :unknown_time_zone}
     end
   end
 
-  defp resolve_wall_clock(%DateTime{} = at), do: to_utc(at)
-
-  # The repeated hour. `:before` is the first of the two readings.
-  defp resolve_wall_clock(%Timex.AmbiguousDateTime{before: at}), do: to_utc(at)
-
-  # The skipped hour, which is the only remaining shape Timex returns here.
-  defp resolve_wall_clock(_error), do: {:error, :nonexistent_wall_clock}
+  defp utc!(at), do: DateTime.shift_zone!(at, @utc, @database)
 end

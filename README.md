@@ -13,7 +13,7 @@ to register without having to click on a sketchy link.
 | ----------- | ---------------------------------------------- |
 | Web backend | Phoenix 1.8, Ash 3 and LiveView 1.2 frameworks |
 | Front-end   | Tailwind CSS v4 and daisyUI 5                  |
-| Database    | PostgreSQL 16                                  |
+| Database    | PostgreSQL 17                                  |
 
 ## Running the web app
 
@@ -27,3 +27,61 @@ make start    # iex + phx.server on http://localhost:4000
 ```
 
 `make setup` needs Docker for the database (`make boot-db` on its own boots just that).
+
+## Deploying (Docker Swarm)
+
+Every push to `main` is built and deployed by GitHub Actions
+(`.github/workflows/deploy.yml`): the image goes to
+`ghcr.io/hyftar/yet-another-bingo-event-tool`, and `deploy/stack.yaml` runs it on the
+server's Docker Swarm with PostgreSQL. The app runs its migrations on start. An update that
+does not become healthy is rolled back and fails the workflow, but its migrations stay.
+
+The settings are in the `Production` environment (Settings, Environments). After changing
+one, run the workflow again from the Actions tab. The logs of a public repository are
+public, and only secrets are hidden in them.
+
+| Secret                  |                                                                  |
+| ----------------------- | ---------------------------------------------------------------- |
+| `DEPLOY_HOST`           | Address of the server, reachable from the internet over SSH      |
+| `DEPLOY_SSH_KEY`        | Private key without a passphrase, for a user that can use Docker |
+| `DB_USER`, `DB_NAME`    | The database, created on the first deploy                        |
+| `DB_PASSWORD`           | Its password. Only the first deploy sets it, see below           |
+| `SECRET_KEY_BASE`       | Signs cookies, 64 characters or more (`mix phx.gen.secret`)      |
+| `TOKEN_SIGNING_SECRET`  | Signs admin sessions, likewise                                   |
+| `DISCORD_BOT_TOKEN`     | Blank runs the web pages without the bot                         |
+| `WOM_API_KEY`           | Optional, raises the rate limit                                  |
+| `WOM_VERIFICATION_CODE` | Of the competition below: whoever has it can edit that one       |
+
+| Variable                                |                                                                                          |
+| --------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `PHX_HOST`                              | The domain, also used in the links the bot posts                                         |
+| `PHX_SCHEME`, `PHX_PORT`                | `https` and `443` unless set                                                             |
+| `PHX_CHECK_ORIGIN`                      | Every address allowed for live updates, comma separated, if there is more than the domain |
+| `WOM_COMPETITION_ID`                    | The competition refreshed twice an hour and posted in the nightly summaries              |
+| `DEPLOY_HOST_KEY`                       | The server's public key: `cat /etc/ssh/ssh_host_ed25519_key.pub` on it                   |
+| `DEPLOY_USER`, `DEPLOY_PORT`            | `hyftar` and `22` unless set                                                             |
+| `APP_PORT`                              | Published on the server, `4001` unless set (Subcipher has 4000)                          |
+
+PostgreSQL keeps the password it was first started with, so to change `DB_PASSWORD` later,
+change it in the database as well (`ALTER USER`).
+
+The reverse proxy forwards the domain to `yabet_app:4000` over the `cia-overlay` network.
+With Caddy:
+
+```
+bingo.example.com {
+  reverse_proxy yabet_app:4000
+}
+```
+
+A new database is empty, so after the first deploy, from a machine with a Docker context for
+the server (`subcipher-server`, or set `DEPLOY_CONTEXT`):
+
+```sh
+make create-admin   # the first account; everybody after that is invited
+make import-items   # the item list, from the OSRS Wiki
+```
+
+The bot token belongs to one running copy. A development server started with the same
+`DISCORD_BOT_TOKEN` answers the same commands, out of its own database: give development
+a bot of its own, or no token.

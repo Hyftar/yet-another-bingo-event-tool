@@ -12,9 +12,8 @@ RUN apt-get update -y && apt-get install -y build-essential git curl \
     && apt-get clean && rm -f /var/lib/apt/lists/*_*
 
 # Node, for the Tailwind CLI. The standalone `tailwindcss` binary is compiled
-# with Bun, which requires AVX2; the deploy host is an older CPU without it and
-# the binary dies with SIGILL (`mix tailwind` exits 132). The npm CLI is plain
-# JS on Node and runs anywhere. Taken from the official image rather than
+# with Bun, which requires AVX2 and dies with SIGILL without it (`mix tailwind`
+# exits 132). The npm CLI is plain JS on Node and runs anywhere. Taken from the official image rather than
 # apt, because bookworm ships Node 18 and Tailwind v4 wants >= 20; both images
 # are bookworm, so the binary links against the same glibc.
 COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
@@ -83,7 +82,7 @@ FROM ${RUNNER_IMAGE}
 
 
 RUN apt-get update -y && \
-    apt-get install -y libstdc++6 openssl libncurses5 locales ca-certificates make curl \
+    apt-get install -y libstdc++6 openssl libncurses5 locales ca-certificates curl \
     && apt-get clean && rm -f /var/lib/apt/lists/*_*
 
 # Set the locale
@@ -105,8 +104,8 @@ ENV MIX_ENV="prod"
 # Only copy the final release from the build stage
 COPY --from=builder /app/_build/${MIX_ENV}/rel/yabet ./
 
-# So `make deploy-start` can be run by hand inside the container.
-COPY Makefile ./
+ENV PORT=4000
+EXPOSE 4000
 
 USER yabet
 
@@ -114,8 +113,6 @@ USER yabet
 # advised to add an init process such as tini via `apt-get install`
 # above and adding an entrypoint. See https://github.com/krallin/tini for details
 # ENTRYPOINT ["/tini", "--"]
-# Same two steps as `make deploy-start`, but without make in the process tree:
-# running the release through make leaves SIGTERM ignored, so the VM never shuts
-# down gracefully and docker has to SIGKILL it after the stop timeout. `exec`
-# makes beam.smp PID 1 so it receives the signal itself.
-CMD ["/bin/sh", "-c", "/app/bin/migrate && exec /app/bin/yabet start"]
+# Runs the pending migrations, then starts the server. `exec` makes beam.smp PID 1,
+# so that it receives SIGTERM itself and shuts down gracefully.
+CMD ["/bin/sh", "-c", "/app/bin/migrate && exec /app/bin/server"]

@@ -216,3 +216,20 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "That screenshot is too large. The limit is %{limit} MB."
 msgstr ""
+
+#: lib/yabet/discord/board_update.ex:58
+#, elixir-autogen, elixir-format
+msgid "%{done} of %{total} tiles, %{count} point"
+msgid_plural "%{done} of %{total} tiles, %{count} points"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/yabet/discord/board_update.ex:37
+#, elixir-autogen, elixir-format
+msgid "**%{event}** is over. This is how the boards ended up:"
+msgstr ""
+
+#: lib/yabet/discord/board_update.ex:43
+#, elixir-autogen, elixir-format, fuzzy
+msgid "**%{event}**, day %{day}:"
+msgstr ""

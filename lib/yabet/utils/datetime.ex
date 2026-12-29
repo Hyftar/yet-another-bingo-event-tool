@@ -37,6 +37,26 @@ defmodule Yabet.Utils.DateTime do
   end
 
   @doc """
+  Formats a `DateTime` like `format_datetime/2`, with the day of the week.
+
+  ## Examples
+
+      iex> Yabet.Utils.DateTime.format_weekday(~U[2026-08-18 02:00:00Z], "America/Toronto")
+      "Mon, Aug 17, 22:00 EDT"
+
+  """
+  def format_weekday(%DateTime{} = at, timezone) do
+    at = in_zone(at, timezone)
+
+    dgettext(
+      "datetime",
+      "%{datetime} %{zone}",
+      datetime: localized(at, :MMMEdHm),
+      zone: at.zone_abbr
+    )
+  end
+
+  @doc """
   Formats a `DateTime` as the day it falls on in `timezone`, as `Aug 18, 2026`.
 
   ## Examples

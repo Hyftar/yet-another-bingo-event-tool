@@ -101,6 +101,8 @@ config :yabet, Oban,
         # Metric goals. Ten minutes behind the competition update above, which
         # is roughly how long WOM takes to work through the players.
         {"25,45 * * * *", Yabet.Workers.SyncMetricGainsDispatchWorker},
+        # Each event has a schedule of its own, which can name any minute.
+        {"* * * * *", Yabet.Workers.BoardUpdateDispatchWorker},
         # Renames are rare, and this only looks at accounts WOM says have
         # changed, so daily is enough. Runs after the nightly summary.
         {"30 0 * * *", Yabet.Workers.SyncNameChangesWorker}

@@ -27,6 +27,9 @@ defmodule Yabet.Bingo.Event do
     :max_accounts_per_participant,
     :discord_guild_id,
     :discord_channel_id,
+    :board_updates,
+    :board_updates_cron,
+    :board_updates_timezone,
     :wom_competition_id
   ]
 
@@ -114,6 +117,44 @@ defmodule Yabet.Bingo.Event do
       """
 
       public? true
+    end
+
+    attribute :board_updates, :boolean do
+      allow_nil? false
+      default false
+
+      description """
+      Whether the boards are posted to `discord_channel_id` while the event is
+      played. See `Yabet.Bingo.BoardUpdateSchedule`.
+      """
+
+      public? true
+    end
+
+    attribute :board_updates_cron, :string do
+      constraints max_length: 100
+
+      description """
+      When the boards are posted, as `Yabet.Cron` reads it. `nil` means every 24
+      hours from `starts_at`.
+      """
+
+      public? true
+    end
+
+    attribute :board_updates_timezone, :string do
+      constraints max_length: 100
+
+      description """
+      The IANA zone `board_updates_cron` is written in. A name rather than an offset,
+      so that 20:00 stays 20:00 when the clocks change during an event.
+      """
+
+      public? true
+    end
+
+    attribute :board_updates_since, :utc_datetime_usec do
+      description "When the schedule last changed. Nothing due before that is posted."
     end
 
     attribute :wom_competition_id, :integer do
@@ -232,6 +273,18 @@ defmodule Yabet.Bingo.Event do
              )
     end
 
+    read :with_board_updates do
+      description """
+      Events that may have a board update due: those in play, and those that ran out
+      within the last two hours, which still get their last one.
+      """
+
+      filter expr(
+               board_updates and status in [:open, :running] and starts_at <= now() and
+                 (is_nil(ends_at) or ends_at > ago(2, :hour))
+             )
+    end
+
     read :for_discord_guild do
       description """
       The live events running in one Discord server, which is all the bot knows
@@ -259,9 +312,12 @@ defmodule Yabet.Bingo.Event do
       """
 
       accept @settings
+      require_atomic? false
 
       validate present(:starts_at), message: "is required"
       validate present(:ends_at), message: "is required"
+
+      change Yabet.Bingo.Changes.StampBoardUpdateSchedule
     end
 
     update :configure_balancing do
@@ -407,6 +463,12 @@ defmodule Yabet.Bingo.Event do
   validations do
     validate {Yabet.Bingo.Validations.Snowflake, attribute: :discord_guild_id}
     validate {Yabet.Bingo.Validations.Snowflake, attribute: :discord_channel_id}
+    validate Yabet.Bingo.Validations.BoardUpdateSchedule
+
+    validate present(:board_updates_timezone) do
+      where present(:board_updates_cron)
+      message "is required"
+    end
 
     validate compare(:ends_at, greater_than: :starts_at) do
       where [present(:starts_at), present(:ends_at)]

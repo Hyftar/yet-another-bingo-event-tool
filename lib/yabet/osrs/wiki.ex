@@ -62,6 +62,10 @@ defmodule Yabet.Osrs.Wiki do
     config(:base_url, "https://oldschool.runescape.wiki") <> "/images/" <> path
   end
 
+  @doc "Downloads an item's icon."
+  @spec image(String.t()) :: {:ok, binary()} | {:error, error()}
+  def image(file_name), do: get(image_url(file_name), [])
+
   @doc "The wiki page of the item with this game id, whatever its version is called."
   @spec item_url(integer()) :: String.t()
   def item_url(game_id) do
