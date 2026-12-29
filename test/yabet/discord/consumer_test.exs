@@ -30,8 +30,10 @@ defmodule Yabet.Discord.ConsumerTest do
       assert :ok = Consumer.handle_event({:INTERACTION_CREATE, gateway_interaction(), nil})
 
       # The three second deadline is why this has to come first, before any of
-      # the Wise Old Man work.
-      assert_received {:discord, :create_interaction_response, [_source, %{type: 5}]}
+      # the Wise Old Man work. The flag is what hides the answer from everybody else.
+      assert_received {:discord, :create_interaction_response,
+                       [_source, %{type: 5, data: %{flags: 64}}]}
+
       assert_received {:discord, :edit_interaction_response, [_source, %{content: content}]}
       assert content == "`Zezima` was registered for <@#{caller_id()}>"
     end
