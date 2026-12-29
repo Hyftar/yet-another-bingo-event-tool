@@ -10,13 +10,18 @@ defmodule YabetWeb.EventLive.Show do
   use YabetWeb, :live_view
 
   alias Yabet.Bingo
+  alias Yabet.Bingo.RosterNotifier
   alias Yabet.Bingo.Scoreboard
   alias Yabet.Bingo.SubmissionNotifier
   alias Yabet.Workers.AnnounceRegistrationWorker
 
   import Yabet.Utils.Form
 
+  alias YabetWeb.EventLive.Teams
   alias YabetWeb.EventParams
+
+  # Long enough for a whole event being balanced to come in as one change.
+  @roster_settles_after 200
 
   # `registration_open?` is what decides whether the bot still accepts `/register`,
   # so the page shows the same answer the bot would give rather than re-deriving
@@ -29,10 +34,13 @@ defmodule YabetWeb.EventLive.Show do
 
     case fetch_event(id, socket) do
       {:ok, event} ->
+        if connected?(socket), do: RosterNotifier.subscribe(event.id)
+
         socket
         |> assign(page_title: event.name)
-        |> assign(tab: :board, team_id: nil, refused_resizes: 0)
+        |> assign(tab: :board, team_id: nil, refused_resizes: 0, roster_timer: nil)
         |> assign_event(event)
+        |> Teams.attach()
         |> assign_scoreboard()
 
       {:error, :not_found} ->
@@ -53,10 +61,27 @@ defmodule YabetWeb.EventLive.Show do
     |> wrap(:noreply)
   end
 
+  def handle_info(:roster_changed, %{assigns: %{roster_timer: nil}} = socket) do
+    timer = Process.send_after(self(), :reload_roster, @roster_settles_after)
+    socket |> assign(:roster_timer, timer) |> wrap(:noreply)
+  end
+
+  def handle_info(:roster_changed, socket), do: wrap(socket, :noreply)
+
+  def handle_info(:reload_roster, socket) do
+    socket
+    |> assign(:roster_timer, nil)
+    |> assign(:event, reload(socket.assigns.event, socket))
+    |> assign_scoreboard()
+    |> Teams.load()
+    |> wrap(:noreply)
+  end
+
   @impl Phoenix.LiveView
   def handle_event("select-tab", %{"tab" => tab}, socket) do
     socket
     |> assign(tab: String.to_existing_atom(tab))
+    |> Teams.load()
     |> wrap(:noreply)
   end
 
@@ -405,25 +430,14 @@ defmodule YabetWeb.EventLive.Show do
           <.counts event={@event} scoreboard={@scoreboard} />
         </.board_panel>
 
-        <div :if={@tab == :teams} class="space-y-4">
-          <.not_built_yet
-            title={dgettext("events", "Teams and rosters")}
-            note={
-              dgettext(
-                "events",
-                "Teams exist as Ecto schemas already (Yabet.Schemas.Team and Yabet.Schemas.Player); this tab is where they get names, colours, a Discord webhook and their roster."
-              )
-            }
-          />
-
-          <%!--
-        TODO: build this out:
-          - create, rename and delete teams; each has a Discord webhook already
-          - move a player between teams without losing their submissions
-          - balance helper: show each team's combined WOM stats
-          - a per-team standings table, which doubles as the public leaderboard
-        --%>
-        </div>
+        <.teams_panel
+          :if={@tab == :teams}
+          event={@event}
+          roster={@roster}
+          balance={@balance}
+          renaming={@renaming}
+          undo={@teams_undo}
+        />
 
         <div :if={@tab == :submissions} class="space-y-4">
           <p class="text-sm text-base-content/70">

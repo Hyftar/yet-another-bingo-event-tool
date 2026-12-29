@@ -72,6 +72,38 @@ defmodule Yabet.Osrs.Sync do
   end
 
   @doc """
+  Has WOM read the account off the hiscores again, and records what it finds.
+
+  WOM only takes that request by name. If the name has changed hands, or is gone, the
+  answer is not about this account: then it is read by its id instead, which is not
+  fresher but is at least the right one.
+  """
+  @spec refresh_account(Ash.Resource.record(), keyword()) ::
+          {:ok, Ash.Resource.record()} | error()
+  def refresh_account(%{wom_player_id: wom_player_id} = account, opts \\ []) do
+    case Players.update(account.username) do
+      {:ok, %{"player" => %{"id" => ^wom_player_id}} = details} ->
+        record(details, opts)
+
+      {:ok, %{"id" => ^wom_player_id} = details} ->
+        record(details, opts)
+
+      {:ok, _somebody_else} ->
+        sync_account(account, opts)
+
+      {:error, {reason, _message}} when reason in [:not_found, :bad_request] ->
+        sync_account(account, opts)
+
+      # Flagged or archived: WOM will not update those, but still says what it has.
+      {:error, {:unexpected_status, 403, _body}} ->
+        sync_account(account, opts)
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
   Rebuilds an account's name history from `GET /players/:username/names`.
 
   Rebuilds rather than appends: WOM can revise the list (a pending change gets

@@ -22,7 +22,8 @@ defmodule Yabet.Bingo.Participant do
   use Ash.Resource,
     otp_app: :yabet,
     domain: Yabet.Bingo,
-    data_layer: AshPostgres.DataLayer
+    data_layer: AshPostgres.DataLayer,
+    notifiers: [Yabet.Bingo.RosterNotifier]
 
   postgres do
     table "participants"
@@ -138,6 +139,7 @@ defmodule Yabet.Bingo.Participant do
     update :update do
       primary? true
       accept [:discord_username, :status, :team_id]
+      require_atomic? false
     end
 
     update :assign_team do
@@ -147,6 +149,7 @@ defmodule Yabet.Bingo.Participant do
 
     update :withdraw do
       accept []
+      require_atomic? false
       change set_attribute(:status, :withdrawn)
     end
 
@@ -162,5 +165,9 @@ defmodule Yabet.Bingo.Participant do
 
       filter expr(event_id == ^arg(:event_id) and discord_user_id == ^arg(:discord_user_id))
     end
+  end
+
+  validations do
+    validate {Yabet.Bingo.Validations.TeamInEvent, []}, on: [:create, :update]
   end
 end

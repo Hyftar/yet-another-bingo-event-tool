@@ -112,6 +112,44 @@ defmodule Yabet.Fixtures do
   end
 
   @doc """
+  A participant with an account that has stats.
+
+  `stats` takes `:total_level`, `:overall_experience`, `:combat_level` and
+  `:kills`, a map of boss metrics.
+  """
+  def player_with_stats(event, stats \\ %{}, attrs \\ %{}) do
+    participant = participant(event, attrs)
+    account = account_with_stats(stats)
+    {:ok, _registration} = Bingo.register_account(participant.id, account.id)
+    participant
+  end
+
+  @doc "A participant whose account Wise Old Man has no snapshot of."
+  def player_without_stats(event, attrs \\ %{}) do
+    participant = participant(event, attrs)
+    {:ok, _registration} = Bingo.register_account(participant.id, account(%{combat_level: 3}).id)
+    participant
+  end
+
+  def account_with_stats(stats \\ %{}) do
+    account = account(%{combat_level: Map.get(stats, :combat_level, 100)})
+
+    Osrs.AccountSnapshot
+    |> Ash.Changeset.for_create(:create, %{
+      osrs_account_id: account.id,
+      captured_at: DateTime.utc_now(),
+      total_level: Map.get(stats, :total_level, 1500),
+      overall_experience: Map.get(stats, :overall_experience, 50_000_000),
+      data: %{
+        "bosses" => Map.new(Map.get(stats, :kills, %{}), fn {k, v} -> {k, %{"kills" => v}} end)
+      }
+    })
+    |> Ash.create!()
+
+    account
+  end
+
+  @doc """
   A WOM `PlayerDetails` payload, shaped like the real one.
 
   Trimmed to the fields the sync reads, plus a `latestSnapshot` with one skill

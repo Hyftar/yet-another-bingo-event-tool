@@ -1,6 +1,7 @@
 defmodule Yabet.Discord.Commands.RegisterTest do
   # The Req.Test stub for WOM is registered globally, so these run serially.
   use Yabet.DataCase, async: false
+  use Oban.Testing, repo: Yabet.Repo
 
   alias Yabet.Bingo
   alias Yabet.Discord.Api.Stub
@@ -69,6 +70,7 @@ defmodule Yabet.Discord.Commands.RegisterTest do
 
       assert participant.status == :active
       assert participant.discord_username == "player"
+      assert_enqueued(worker: Yabet.Workers.RefreshAccountWorker)
       assert Ash.load!(participant, :account_count).account_count == 1
     end
 
@@ -92,6 +94,7 @@ defmodule Yabet.Discord.Commands.RegisterTest do
 
       assert {:error, message} = register()
       assert message =~ "already playing for somebody else"
+      assert {:ok, nil} = Bingo.find_participant(event.id, caller_id())
     end
 
     test "refuses a second account when the event allows one" do

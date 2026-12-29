@@ -88,6 +88,7 @@ defmodule YabetWeb do
       import YabetWeb.CoreComponents
       import YabetWeb.DatetimeInput
       # Components specific to bingo events, a module each
+      import YabetWeb.BingoComponents.BalanceForm
       import YabetWeb.BingoComponents.BoardGrid
       import YabetWeb.BingoComponents.BoardPanel
       import YabetWeb.BingoComponents.EmptyState
@@ -96,10 +97,14 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.GpAmount
       import YabetWeb.BingoComponents.ItemName
       import YabetWeb.BingoComponents.ItemTags
+      import YabetWeb.BingoComponents.Measure
       import YabetWeb.BingoComponents.NotBuiltYet
+      import YabetWeb.BingoComponents.PlayerList
       import YabetWeb.BingoComponents.RequirementNode
       import YabetWeb.BingoComponents.StatusBadge
       import YabetWeb.BingoComponents.SummaryTile
+      import YabetWeb.BingoComponents.TeamComparison
+      import YabetWeb.BingoComponents.TeamsPanel
       # Display formatting for DateTimes
       import Yabet.Utils.DateTime
 

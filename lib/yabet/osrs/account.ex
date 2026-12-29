@@ -122,6 +122,12 @@ defmodule Yabet.Osrs.Account do
       sort captured_at: :desc
       public? true
     end
+
+    has_one :current_snapshot, Yabet.Osrs.AccountSnapshot do
+      destination_attribute :osrs_account_id
+      filter expr(is_nil(valid_to))
+      public? true
+    end
   end
 
   identities do

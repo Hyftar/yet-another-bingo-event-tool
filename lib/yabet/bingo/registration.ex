@@ -14,6 +14,10 @@ defmodule Yabet.Bingo.Registration do
   (`Yabet.Osrs.register_from_wom/2`) and only then writes. A player who names an
   account WOM has never heard of gets `:not_on_hiscores` and nothing is created.
 
+  What WOM answers with includes the stats it last saw, which are stored there and
+  then. They can be old, so a `Yabet.Workers.RefreshAccountWorker` is queued to get
+  current ones. The player does not wait for that.
+
   ## Why errors are classified after the fact
 
   `Yabet.Bingo.register_account/3` refuses for three different reasons -- the
@@ -29,6 +33,7 @@ defmodule Yabet.Bingo.Registration do
   alias Yabet.Bingo.Event
   alias Yabet.Bingo.Participant
   alias Yabet.Bingo.ParticipantAccount
+  alias Yabet.Workers.RefreshAccountWorker
 
   require Ash.Query
 
@@ -75,9 +80,8 @@ defmodule Yabet.Bingo.Registration do
     {force?, opts} = Keyword.pop(opts, :force, false)
 
     with :ok <- check_window(event, force?, opts),
-         {:ok, account} <- resolve_account(attrs.osrs_username, opts),
-         {:ok, participant} <- upsert_participant(event, attrs, opts) do
-      attach(event, participant, account, opts)
+         {:ok, account} <- resolve_account(attrs.osrs_username, opts) do
+      enter(event, account, attrs, opts)
     end
   end
 
@@ -128,7 +132,7 @@ defmodule Yabet.Bingo.Registration do
     case Yabet.Bingo.find_participant(event.id, attrs.discord_user_id, opts) do
       {:ok, nil} -> create_participant(event, attrs, opts)
       {:ok, participant} -> refresh_participant(participant, attrs, opts)
-      {:error, reason} -> {:error, {:invalid, reason}}
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -144,10 +148,6 @@ defmodule Yabet.Bingo.Registration do
       opts
     )
     |> Ash.create()
-    |> case do
-      {:ok, participant} -> {:ok, participant}
-      {:error, reason} -> {:error, {:invalid, reason}}
-    end
   end
 
   # Registering again is also how a withdrawn participant comes back, and how a
@@ -160,26 +160,40 @@ defmodule Yabet.Bingo.Registration do
       opts
     )
     |> Ash.update()
+  end
+
+  # Together or not at all: a player whose account is refused should not be left
+  # behind as a participant with nothing to play on.
+  defp enter(event, account, attrs, opts) do
+    [Participant, ParticipantAccount]
+    |> Ash.transact(fn ->
+      with {:ok, participant} <- upsert_participant(event, attrs, opts),
+           {:ok, _registration} <-
+             Yabet.Bingo.register_account(participant.id, account.id, opts) do
+        participant
+      end
+    end)
     |> case do
-      {:ok, participant} -> {:ok, participant}
-      {:error, reason} -> {:error, {:invalid, reason}}
+      {:ok, participant} ->
+        RefreshAccountWorker.enqueue(account)
+        {:ok, %{participant: participant, account: account}}
+
+      {:error, reason} ->
+        {:error, classify(event, account, attrs, reason, opts)}
     end
   end
 
-  defp attach(event, participant, account, opts) do
-    case Yabet.Bingo.register_account(participant.id, account.id, opts) do
-      {:ok, _registration} -> {:ok, %{participant: participant, account: account}}
-      {:error, reason} -> {:error, classify(event, participant, account, reason, opts)}
-    end
-  end
+  defp classify(event, account, attrs, reason, opts) do
+    participant = Yabet.Bingo.find_participant!(event.id, attrs.discord_user_id, opts)
 
-  defp classify(event, participant, account, reason, opts) do
     case existing_holder(event, account, opts) do
       nil -> cap_or_invalid(event, participant, reason, opts)
-      holder_id when holder_id == participant.id -> :already_registered
+      holder_id when participant != nil and holder_id == participant.id -> :already_registered
       _other -> :account_taken
     end
   end
+
+  defp cap_or_invalid(_event, nil, reason, _opts), do: {:invalid, reason}
 
   defp cap_or_invalid(event, participant, reason, opts) do
     cap = event.max_accounts_per_participant

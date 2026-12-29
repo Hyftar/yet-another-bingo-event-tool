@@ -15,7 +15,8 @@ defmodule Yabet.Bingo.Team do
   use Ash.Resource,
     otp_app: :yabet,
     domain: Yabet.Bingo,
-    data_layer: AshPostgres.DataLayer
+    data_layer: AshPostgres.DataLayer,
+    notifiers: [Yabet.Bingo.RosterNotifier]
 
   postgres do
     table "teams"
@@ -59,16 +60,48 @@ defmodule Yabet.Bingo.Team do
   end
 
   actions do
-    defaults [:read, :destroy]
+    defaults [:read]
     default_accept [:team_name, :webhook_url, :event_id]
 
     create :create, primary?: true
     update :update, primary?: true
 
+    update :rename do
+      accept [:team_name]
+    end
+
+    create :restore do
+      description "Puts back a deleted one. Only `Yabet.Bingo.RemovedTeam` should use this."
+      accept []
+
+      argument :fields, :map do
+        allow_nil? false
+        description "Its attributes as they were, the id included."
+      end
+
+      change fn changeset, _context ->
+        fields = Ash.Changeset.get_argument(changeset, :fields) || %{}
+        Ash.Changeset.force_change_attributes(changeset, fields)
+      end
+    end
+
+    destroy :remove do
+      description "Deletes it, leaving its players without a team. See `Yabet.Bingo.RemovedTeam`."
+      primary? true
+      require_atomic? false
+      validate {Yabet.Bingo.Validations.NoResults, []}
+    end
+
     read :for_event do
       argument :event_id, :uuid, allow_nil?: false
       filter expr(event_id == ^arg(:event_id))
       prepare build(sort: [team_name: :asc])
+    end
+  end
+
+  aggregates do
+    count :member_count, :participants do
+      description "Everybody on it, withdrawn ones included."
     end
   end
 

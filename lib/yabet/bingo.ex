@@ -25,6 +25,12 @@ defmodule Yabet.Bingo do
   things: approved `Submission`s, the `TeamMetricGain`s synced from Wise Old Man,
   and any `TileOverride` an admin has put in place.
 
+  ## Teams
+
+  `Yabet.Bingo.Roster` says who is on which team and how the teams compare, going
+  by the stats of the accounts registered. `Yabet.Bingo.BalanceTeams` fills the
+  teams from that, and `Yabet.Bingo.RemovedTeam` deletes one and puts it back.
+
   ## Skeleton
 
   Still to come:
@@ -57,6 +63,7 @@ defmodule Yabet.Bingo do
         action: :for_discord_guild,
         args: [:discord_guild_id]
 
+      define :configure_balancing, action: :configure_balancing
       define :open_registration, action: :open_registration
       define :finish_event, action: :finish
       define :reopen_event, action: :reopen
@@ -66,6 +73,9 @@ defmodule Yabet.Bingo do
     resource Yabet.Bingo.Team do
       define :create_team, action: :create
       define :update_team, action: :update
+      define :rename_team, action: :rename, args: [:team_name]
+      define :remove_team, action: :remove
+      define :restore_team, action: :restore
       define :get_team, action: :read, get_by: [:id]
       define :list_teams_for_event, action: :for_event, args: [:event_id]
     end

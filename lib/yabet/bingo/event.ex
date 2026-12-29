@@ -132,6 +132,42 @@ defmodule Yabet.Bingo.Event do
       public? true
     end
 
+    attribute :balance_level_weight, :integer do
+      allow_nil? false
+      default 5
+      constraints min: 0, max: 10
+
+      description """
+      How much total level and overall experience matter when balancing teams,
+      against the other two weights. Zero leaves them out.
+      """
+
+      public? true
+    end
+
+    attribute :balance_combat_weight, :integer do
+      allow_nil? false
+      default 5
+      constraints min: 0, max: 10
+      description "How much combat level matters when balancing teams."
+      public? true
+    end
+
+    attribute :balance_boss_weight, :integer do
+      allow_nil? false
+      default 5
+      constraints min: 0, max: 10
+      description "How much boss kills matter when balancing teams."
+      public? true
+    end
+
+    attribute :balance_board_bosses_only, :boolean do
+      allow_nil? false
+      default true
+      description "Whether only kills of the bosses on the board count, when it has any."
+      public? true
+    end
+
     timestamps()
   end
 
@@ -226,6 +262,17 @@ defmodule Yabet.Bingo.Event do
 
       validate present(:starts_at), message: "is required"
       validate present(:ends_at), message: "is required"
+    end
+
+    update :configure_balancing do
+      description "What `Yabet.Bingo.BalanceTeams` goes by."
+
+      accept [
+        :balance_level_weight,
+        :balance_combat_weight,
+        :balance_boss_weight,
+        :balance_board_bosses_only
+      ]
     end
 
     update :open_registration do

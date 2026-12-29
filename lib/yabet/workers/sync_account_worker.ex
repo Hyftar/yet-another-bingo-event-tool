@@ -36,7 +36,7 @@ defmodule Yabet.Workers.SyncAccountWorker do
   defp sync(account) do
     case Osrs.sync_account(account) do
       {:ok, _account} ->
-        :ok
+        Yabet.Bingo.RosterNotifier.broadcast_account(account.id)
 
       # WOM does not know this player id any more, or rejects the request outright.
       # Neither improves on retry.

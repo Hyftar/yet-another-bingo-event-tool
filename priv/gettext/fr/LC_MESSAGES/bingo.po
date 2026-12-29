@@ -57,8 +57,9 @@ msgstr ""
 msgid "Open for registration"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:530
-#: lib/yabet_web/live/event_live/show.ex:552
+#: lib/yabet_web/components/bingo_components/team_comparison.ex:26
+#: lib/yabet_web/live/event_live/show.ex:544
+#: lib/yabet_web/live/event_live/show.ex:566
 #, elixir-autogen, elixir-format
 msgid "Players"
 msgstr ""
@@ -69,12 +70,14 @@ msgid "Running"
 msgstr ""
 
 #: lib/yabet_web/components/bingo_components/board_panel.ex:89
+#: lib/yabet_web/components/bingo_components/player_list.ex:27
+#: lib/yabet_web/components/bingo_components/team_comparison.ex:25
 #: lib/yabet_web/live/submission_review_live.ex:363
 #, elixir-autogen, elixir-format
 msgid "Team"
 msgstr ""
 
-#: lib/yabet_web/live/event_live/show.ex:529
+#: lib/yabet_web/live/event_live/show.ex:543
 #, elixir-autogen, elixir-format
 msgid "Teams"
 msgstr ""
@@ -142,4 +145,9 @@ msgstr ""
 #: lib/yabet_web/components/bingo_components/gp_amount.ex:35
 #, elixir-autogen, elixir-format, fuzzy
 msgid "%{amount} gp"
+msgstr ""
+
+#: lib/yabet/bingo/balance_teams.ex:196
+#, elixir-autogen, elixir-format
+msgid "Team %{number}"
 msgstr ""
