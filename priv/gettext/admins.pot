@@ -32,10 +32,6 @@ msgid "Could not revoke that."
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "Create invitation"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "Delete my account"
 msgstr ""
 
@@ -84,10 +80,6 @@ msgid "Revoke"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "Send this link to the new admin. It is shown only once."
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "That did not work."
 msgstr ""
 
@@ -109,4 +101,20 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "you"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Create invite link"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Creates a link for you to send however you like. It lets one person choose a username and password within seven days. No email address is needed."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Invitation link"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Send this link to the new admin. It works once, and is shown only once."
 msgstr ""

@@ -95,6 +95,7 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.EventCard
       import YabetWeb.BingoComponents.BoardUpdateFields
       import YabetWeb.BingoComponents.CompetitionFields
+      import YabetWeb.BingoComponents.CopyLink
       import YabetWeb.BingoComponents.EventFields
       import YabetWeb.BingoComponents.GoalProgress
       import YabetWeb.BingoComponents.GpAmount

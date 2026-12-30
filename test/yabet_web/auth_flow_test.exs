@@ -221,7 +221,16 @@ defmodule YabetWeb.AuthFlowTest do
       html = live |> element("form[phx-submit=invite]") |> render_submit(%{"note" => "for Simon"})
 
       assert html =~ "shown only once"
-      assert html =~ "/invite/"
+      assert has_element?(live, "#invite-link-copy")
+
+      # The whole link, ready to be opened by somebody who is not signed in.
+      [url] =
+        html
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("#invite-link-url")
+        |> LazyHTML.attribute("value")
+
+      assert build_conn() |> get(URI.parse(url).path) |> html_response(200)
 
       # Dismissing it is the end of it: the token is stored hashed, so nothing can
       # display it again.

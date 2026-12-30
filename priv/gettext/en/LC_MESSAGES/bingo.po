@@ -126,3 +126,11 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Previous"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Copied"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Copy"
+msgstr ""

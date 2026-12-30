@@ -145,11 +145,16 @@ defmodule YabetWeb.AdminLive do
         <.icon name="hero-link" class="size-5" />
         <div class="min-w-0 flex-1 space-y-2">
           <p class="font-medium">
-            {dgettext("admins", "Send this link to the new admin. It is shown only once.")}
+            {dgettext(
+              "admins",
+              "Send this link to the new admin. It works once, and is shown only once."
+            )}
           </p>
-          <code class="block w-full break-all rounded bg-base-100/60 p-2 text-xs">
-            {@fresh_invite_url}
-          </code>
+          <.copy_link
+            id="invite-link"
+            url={@fresh_invite_url}
+            label={dgettext("admins", "Invitation link")}
+          />
         </div>
         <button type="button" phx-click="dismiss-invite" class="btn btn-ghost btn-sm">
           {dgettext("admins", "Done")}
@@ -160,6 +165,12 @@ defmodule YabetWeb.AdminLive do
         <h2 class="text-lg font-semibold tracking-tight">
           {dgettext("admins", "Invite an admin")}
         </h2>
+        <p class="text-sm text-base-content/70">
+          {dgettext(
+            "admins",
+            "Creates a link for you to send however you like. It lets one person choose a username and password within seven days. No email address is needed."
+          )}
+        </p>
 
         <form phx-submit="invite" class="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div class="flex-1">
@@ -176,8 +187,8 @@ defmodule YabetWeb.AdminLive do
             />
           </div>
           <.button variant="primary" class="btn btn-primary">
-            <.icon name="hero-envelope" class="size-4" />
-            {dgettext("admins", "Create invitation")}
+            <.icon name="hero-link" class="size-4" />
+            {dgettext("admins", "Create invite link")}
           </.button>
         </form>
       </section>
