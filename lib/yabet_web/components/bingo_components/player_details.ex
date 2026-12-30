@@ -64,7 +64,7 @@ defmodule YabetWeb.BingoComponents.PlayerDetails do
         <p :if={@player.matches == []} id="no-accounts" class="text-sm text-base-content/70">
           {dgettext(
             "players",
-            "No account on record. Accounts unregistered before this page existed were not kept."
+            "No account on record. One that somebody else has registered since is listed under them, and accounts unregistered before this page existed were not kept."
           )}
         </p>
       </div>

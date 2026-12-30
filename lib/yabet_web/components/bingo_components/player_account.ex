@@ -82,7 +82,7 @@ defmodule YabetWeb.BingoComponents.PlayerAccount do
       </div>
 
       <p :if={@match.others != []} class="account-others rounded-field bg-warning/15 px-3 py-2">
-        {dgettext("players", "Also registered by")}
+        {dgettext("players", "Has also been registered by")}
         <span :for={{other, index} <- Enum.with_index(@match.others)}>
           <span :if={index > 0} aria-hidden="true">&middot;</span>
           <.link patch={@path_to.(other.discord_user_id)} class="link">

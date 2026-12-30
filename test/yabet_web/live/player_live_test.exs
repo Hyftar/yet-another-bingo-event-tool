@@ -88,19 +88,22 @@ defmodule YabetWeb.PlayerLiveTest do
     refute has_element?(live, "#player-details")
   end
 
-  test "shows what was unregistered, and who else had the account", context do
+  test "shows what was unregistered, until somebody else registers it", context do
     {:ok, _} = Bingo.unregister_participant(context.event, "1", force: true)
+    account = "#account-#{context.account.id}"
+    live = open(context.conn)
+    assert has_element?(live, "#{account} .account-registrations", "Unregistered")
+
     other = participant(context.event, %{discord_user_id: "2", discord_username: "ben"})
     {:ok, _} = Bingo.register_account(other.id, context.account.id)
 
-    live = open(context.conn)
-    account = "#account-#{context.account.id}"
-    assert has_element?(live, "#{account} .account-registrations", "Unregistered")
-
-    live |> element("#{account} .account-others a", "ben") |> render_click()
-    assert_patch(live, ~p"/app/players?player=2")
-    render_async(live)
+    live = open(context.conn, ~p"/app/players?player=2")
     refute has_element?(live, "#{account} .account-registrations", "Unregistered")
+
+    live |> element("#{account} .account-others a", "ana") |> render_click()
+    assert_patch(live, ~p"/app/players?player=1")
+    refute has_element?(live, account)
+    assert has_element?(live, "#no-accounts")
   end
 
   test "copes with whatever is in the URL", %{conn: conn} do

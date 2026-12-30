@@ -6,6 +6,10 @@ defmodule Yabet.Bingo.PlayerDirectory do
   in one event. Put together from the registrations that stand and the ones that were
   taken back (`Yabet.Bingo.PastRegistration`). Participants from before registration
   went through Discord have nobody to be listed under, and are left out.
+
+  An account is listed under one player only: whoever registered it last. A registration
+  that stands goes before any that was taken back, so somebody who registers the account
+  of another by mistake, and undoes it, does not end up with it.
   """
 
   alias Yabet.Bingo.Event
@@ -30,7 +34,7 @@ defmodule Yabet.Bingo.PlayerDirectory do
 
   @type user :: %{discord_user_id: String.t(), discord_username: String.t() | nil}
 
-  @typedoc "An account, its registrations by this player and who else has registered it."
+  @typedoc "An account, its registrations by this player and who else once registered it."
   @type match :: %{
           account: Account.t(),
           registrations: [registration()],
@@ -46,7 +50,7 @@ defmodule Yabet.Bingo.PlayerDirectory do
   @doc """
   The players matching `query`, by name, and how many there are altogether.
 
-  Looks at Discord names and ids, and at every name their accounts have had. An empty
+  Looks at Discord names and ids, and at every name the accounts listed under them have had. An empty
   query matches everybody. Takes `:limit` and `:offset`.
   """
   @spec search(String.t(), keyword()) :: {[player()], non_neg_integer()}
@@ -86,24 +90,48 @@ defmodule Yabet.Bingo.PlayerDirectory do
         where: not is_nil(p.discord_user_id),
         select: p.discord_user_id
 
-    standing =
+    past =
+      from r in PastRegistration,
+        where: ilike(r.discord_username, ^pattern) or r.discord_user_id == ^query,
+        select: r.discord_user_id
+
+    owners = from o in subquery(owners(accounts)), select: o.discord_user_id
+
+    from p in subquery(latest()),
+      where:
+        p.discord_user_id in subquery(named) or p.discord_user_id in subquery(past) or
+          p.discord_user_id in subquery(owners)
+  end
+
+  # Who each of the accounts is listed under. In the order of `newest_first/1`.
+  defp owners(accounts) do
+    past =
+      from r in PastRegistration,
+        where: r.osrs_account_id in subquery(accounts),
+        select: %{
+          osrs_account_id: r.osrs_account_id,
+          discord_user_id: r.discord_user_id,
+          at: r.registered_at,
+          past: true
+        }
+
+    all =
       from r in ParticipantAccount,
         join: p in Participant,
         on: p.id == r.participant_id,
         where: r.osrs_account_id in subquery(accounts) and not is_nil(p.discord_user_id),
-        select: p.discord_user_id
+        select: %{
+          osrs_account_id: r.osrs_account_id,
+          discord_user_id: p.discord_user_id,
+          at: r.registered_at,
+          past: false
+        },
+        union_all: ^past
 
-    past =
-      from r in PastRegistration,
-        where:
-          r.osrs_account_id in subquery(accounts) or ilike(r.discord_username, ^pattern) or
-            r.discord_user_id == ^query,
-        select: r.discord_user_id
-
-    from p in subquery(latest()),
-      where:
-        p.discord_user_id in subquery(named) or p.discord_user_id in subquery(standing) or
-          p.discord_user_id in subquery(past)
+    from r in subquery(all),
+      distinct: r.osrs_account_id,
+      order_by: [r.osrs_account_id, r.past, desc: r.at, asc: r.discord_user_id],
+      select: %{discord_user_id: r.discord_user_id}
   end
 
   # Discord names change too, so the one to show is from the event joined last. A past
@@ -155,12 +183,19 @@ defmodule Yabet.Bingo.PlayerDirectory do
     account_ids = by_user |> Enum.map(& &1.osrs_account_id) |> Enum.uniq()
 
     accounts = accounts(account_ids)
-    by_user = Enum.group_by(by_user, & &1.discord_user_id)
 
     holders =
       dynamic([registration: r], r.osrs_account_id in ^account_ids)
       |> registrations()
       |> Enum.group_by(& &1.osrs_account_id)
+
+    owners =
+      Map.new(holders, fn {id, held} -> {id, hd(newest_first(held)).discord_user_id} end)
+
+    by_user =
+      by_user
+      |> Enum.filter(&(owners[&1.osrs_account_id] == &1.discord_user_id))
+      |> Enum.group_by(& &1.discord_user_id)
 
     names = holders |> Map.values() |> List.flatten() |> names()
 
@@ -250,6 +285,7 @@ defmodule Yabet.Bingo.PlayerDirectory do
   # One that stands goes before one taken back, whichever was made first.
   defp newest_first(registrations) do
     registrations
+    |> Enum.sort_by(& &1.discord_user_id)
     |> Enum.sort_by(& &1.registered_at, {:desc, DateTime})
     |> Enum.sort_by(&(&1.removed_at != nil))
   end

@@ -22,10 +22,6 @@ msgid "A name has 1 to 12 letters, digits, spaces, hyphens or underscores, with 
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "Also registered by"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "Approved"
 msgstr ""
 
@@ -71,10 +67,6 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "No account on record"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "No account on record. Accounts unregistered before this page existed were not kept."
 msgstr ""
 
 #, elixir-autogen, elixir-format
@@ -191,4 +183,12 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "Wise Old Man will review the new name of %{name}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Has also been registered by"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No account on record. One that somebody else has registered since is listed under them, and accounts unregistered before this page existed were not kept."
 msgstr ""
