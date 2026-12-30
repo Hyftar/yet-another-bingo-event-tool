@@ -6,6 +6,8 @@ defmodule Yabet.Bingo.RemovedTeam do
   that has anything to show for itself is refused instead (see
   `Yabet.Bingo.Validations.NoResults`). Nothing is stored, so it lasts as long as
   whoever is holding it.
+
+  A channel the team has on Discord is left there, and is the team's again afterwards.
   """
 
   alias Yabet.Bingo
@@ -14,6 +16,7 @@ defmodule Yabet.Bingo.RemovedTeam do
   alias Yabet.Bingo.RosterLock
   alias Yabet.Bingo.Submission
   alias Yabet.Bingo.Team
+  alias Yabet.Bingo.TeamChannel
   alias Yabet.Bingo.TeamMetricGain
   alias Yabet.Bingo.TileOverride
   alias Yabet.Schemas.Player
@@ -21,6 +24,21 @@ defmodule Yabet.Bingo.RemovedTeam do
   import Ecto.Query, only: [from: 2]
 
   require Ash.Query
+
+  @fields [
+    :id,
+    :team_name,
+    :webhook_url,
+    :event_id,
+    :inserted_at,
+    :discord_channel_id,
+    :discord_created_channel_id,
+    :discord_welcome_message_id,
+    :board_updates,
+    :board_updates_cron,
+    :board_updates_timezone,
+    :board_updates_since
+  ]
 
   @enforce_keys [:team, :member_ids]
   defstruct [:team, :member_ids]
@@ -41,7 +59,8 @@ defmodule Yabet.Bingo.RemovedTeam do
   def remove(team, opts \\ []) do
     Ash.transact([Event, Team, Participant], fn ->
       RosterLock.event(team.event_id, opts)
-      RosterLock.team(team.id, opts)
+      # The page asking for this may not know yet of a channel that was just created.
+      team = RosterLock.team(team.id, opts) || team
 
       member_ids =
         Participant
@@ -62,9 +81,15 @@ defmodule Yabet.Bingo.RemovedTeam do
     [Event, Team, Participant]
     |> Ash.transact(fn ->
       RosterLock.event(team.event_id, opts)
-      fields = Map.take(team, [:id, :team_name, :webhook_url, :event_id, :inserted_at])
+      fields = Map.take(team, @fields)
 
-      with {:ok, _team} <- Bingo.restore_team(%{fields: fields}, opts) do
+      with {:ok, team} <- Bingo.restore_team(%{fields: fields}, opts) do
+        # Whoever has another team by now was never let out of this one's channel.
+        Participant
+        |> Ash.Query.filter(id in ^removed.member_ids and not is_nil(team_id))
+        |> Ash.read!(opts)
+        |> Enum.each(&TeamChannel.sync_member([team], &1))
+
         Participant
         |> Ash.Query.filter(id in ^removed.member_ids and is_nil(team_id))
         |> Ash.Query.lock(:for_update)

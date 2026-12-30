@@ -167,6 +167,10 @@ defmodule Yabet.Bingo.Participant do
     end
   end
 
+  changes do
+    change Yabet.Bingo.Changes.SyncChannelAccess, on: [:create, :update]
+  end
+
   validations do
     validate {Yabet.Bingo.Validations.TeamInEvent, []}, on: [:create, :update]
   end

@@ -57,7 +57,9 @@ defmodule YabetWeb.NewEventLiveTest do
   test "shows what a schedule comes down to while it is typed", %{conn: conn} do
     conn = put_connect_params(conn, %{"timezone" => "America/Toronto"})
     {:ok, live, _html} = live(conn, ~p"/app/events/new")
-    refute has_element?(live, "#board-update-schedule")
+    # Shown before anything is turned on, as the teams' own channels go by it too.
+    assert has_element?(live, "#board-update-schedule")
+    refute has_element?(live, "#board-update-preview")
 
     params = %{
       name: "Scheduled",

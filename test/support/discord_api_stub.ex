@@ -14,6 +14,7 @@ defmodule Yabet.Discord.Api.Stub do
       assert_received {:discord, :edit_interaction_response, [_source, %{content: content}]}
 
   Defaults are deliberately unhelpful: no permissions, and every call succeeds.
+  `answer/2` replaces what one of the channel calls comes back with.
   A test that cares says so.
   """
 
@@ -36,11 +37,55 @@ defmodule Yabet.Discord.Api.Stub do
     :ok
   end
 
+  @doc "What `call` will answer for the rest of the test."
+  @spec answer(atom(), term()) :: :ok
+  def answer(call, result) do
+    Process.put({__MODULE__, call}, result)
+    :ok
+  end
+
   @impl Yabet.Discord.Api
   def create_message(channel_id, payload) do
     record(:create_message, [channel_id, payload])
-    {:ok, %{id: 1, channel_id: channel_id}}
+    answered(:create_message, {:ok, %{id: 1, channel_id: channel_id}})
   end
+
+  @impl Yabet.Discord.Api
+  def create_channel(guild_id, channel) do
+    record(:create_channel, [guild_id, channel])
+    answered(:create_channel, {:ok, %{id: 710_000_000_000_000_000}})
+  end
+
+  @impl Yabet.Discord.Api
+  def get_channel(channel_id) do
+    record(:get_channel, [channel_id])
+
+    answered(
+      :get_channel,
+      {:ok, %{id: channel_id, guild_id: 600_000_000_000_000_000, last_message_id: nil}}
+    )
+  end
+
+  @impl Yabet.Discord.Api
+  def delete_channel(channel_id) do
+    record(:delete_channel, [channel_id])
+    answered(:delete_channel, :ok)
+  end
+
+  @impl Yabet.Discord.Api
+  def put_channel_permission(channel_id, target_id, permission) do
+    record(:put_channel_permission, [channel_id, target_id, permission])
+    answered(:put_channel_permission, :ok)
+  end
+
+  @impl Yabet.Discord.Api
+  def delete_channel_permission(channel_id, target_id) do
+    record(:delete_channel_permission, [channel_id, target_id])
+    answered(:delete_channel_permission, :ok)
+  end
+
+  @impl Yabet.Discord.Api
+  def bot_user_id, do: answered(:bot_user_id, {:ok, 720_000_000_000_000_000})
 
   @impl Yabet.Discord.Api
   def create_interaction_response(source, response) do
@@ -66,10 +111,22 @@ defmodule Yabet.Discord.Api.Stub do
     {:ok, Process.get(@permissions, [])}
   end
 
+  defp answered(call, default), do: lookup({__MODULE__, call}, default)
+
   defp record(call, args) do
-    case Process.get(@owner) do
+    case lookup(@owner, nil) do
       nil -> :ok
       owner -> send(owner, {:discord, call, args})
     end
+  end
+
+  # A LiveView runs in a process of its own, started by the test that set this up.
+  defp lookup(key, default) do
+    [self() | Process.get(:"$callers", [])]
+    |> Enum.find_value(default, fn pid ->
+      with {:dictionary, dictionary} <- Process.info(pid, :dictionary) do
+        dictionary |> List.keyfind(key, 0, {nil, nil}) |> elem(1)
+      end
+    end)
   end
 end

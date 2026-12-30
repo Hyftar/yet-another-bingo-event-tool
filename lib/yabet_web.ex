@@ -109,10 +109,12 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.PlayerDetails
       import YabetWeb.BingoComponents.PlayerList
       import YabetWeb.BingoComponents.RequirementNode
+      import YabetWeb.BingoComponents.ScheduleFields
       import YabetWeb.BingoComponents.SlimBoard
       import YabetWeb.BingoComponents.StatusBadge
       import YabetWeb.BingoComponents.SummaryTile
       import YabetWeb.BingoComponents.TeamComparison
+      import YabetWeb.BingoComponents.TeamSettingsForm
       import YabetWeb.BingoComponents.TeamTabs
       import YabetWeb.BingoComponents.TeamsPanel
       import YabetWeb.BingoComponents.TilePanel

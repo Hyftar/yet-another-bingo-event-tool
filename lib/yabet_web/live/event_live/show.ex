@@ -458,6 +458,8 @@ defmodule YabetWeb.EventLive.Show do
           balance={@balance}
           renaming={@renaming}
           undo={@teams_undo}
+          settings_form={@team_form}
+          timezone={@timezone}
         />
 
         <div :if={@tab == :submissions} class="space-y-4">

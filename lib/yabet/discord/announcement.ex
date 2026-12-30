@@ -12,7 +12,13 @@ defmodule Yabet.Discord.Announcement do
 
   use Gettext, backend: YabetWeb.Gettext
 
+  use Phoenix.VerifiedRoutes,
+    endpoint: YabetWeb.Endpoint,
+    router: YabetWeb.Router,
+    statics: YabetWeb.static_paths()
+
   alias Yabet.Bingo.Event
+  alias Yabet.Bingo.Team
   alias Yabet.Discord.Timestamp
   alias Yabet.Utils.Gp
 
@@ -53,6 +59,47 @@ defmodule Yabet.Discord.Announcement do
       ]
     }
   end
+
+  @doc "The first message in a channel created for a team: how to play from there."
+  @spec team_welcome(Event.t(), Team.t()) :: map()
+  def team_welcome(%Event{} = event, %Team{} = team) do
+    %{
+      content:
+        dgettext("discord", "Welcome to the channel of **%{team}** for **%{event}**.",
+          team: team.team_name,
+          event: event.name
+        ),
+      allowed_mentions: :none,
+      embeds: [
+        %{
+          title: dgettext("discord", "How to play"),
+          color: @colour,
+          fields: [
+            section(
+              dgettext("discord", "Drops"),
+              dgettext(
+                "discord",
+                "Use `/submit` and attach a screenshot of the drop. It counts once an organiser has approved it. You do not have to say which tile it is for, but you can add a note."
+              )
+            ),
+            section(
+              dgettext("discord", "Experience, boss kills and other metrics"),
+              dgettext(
+                "discord",
+                "These tiles are tracked automatically through Wise Old Man. There is nothing to submit."
+              )
+            ),
+            section(
+              dgettext("discord", "Your board"),
+              url(~p"/boards/#{event.id}?#{[team: team.id]}")
+            )
+          ]
+        }
+      ]
+    }
+  end
+
+  defp section(name, value), do: %{name: name, value: value, inline: false}
 
   defp field(name, value), do: %{name: name, value: value, inline: true}
 

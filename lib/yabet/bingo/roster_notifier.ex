@@ -22,6 +22,20 @@ defmodule Yabet.Bingo.RosterNotifier do
     Phoenix.PubSub.broadcast(Yabet.PubSub, topic(event_id), :roster_changed)
   end
 
+  @doc """
+  Tells whoever is looking at the event that something about a team's Discord channel did
+  not work, as `{:team_channel_failed, team_name, reason}`. The jobs doing that work have
+  no page of their own to say it on.
+  """
+  @spec broadcast_channel_failure(Yabet.Bingo.Team.t(), atom()) :: :ok | {:error, term()}
+  def broadcast_channel_failure(team, reason) do
+    Phoenix.PubSub.broadcast(
+      Yabet.PubSub,
+      topic(team.event_id),
+      {:team_channel_failed, team.team_name, reason}
+    )
+  end
+
   @doc "Tells every event an OSRS account plays in that its stats are new."
   @spec broadcast_account(Ash.UUID.t()) :: :ok
   def broadcast_account(osrs_account_id) do

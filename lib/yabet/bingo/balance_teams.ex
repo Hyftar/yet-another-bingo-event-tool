@@ -251,7 +251,8 @@ defmodule Yabet.Bingo.BalanceTeams do
   end
 
   defp remove_if_empty(id, opts) do
-    with %{} = team <- RosterLock.team(id, opts),
+    # One with a channel stays, or that would be left on Discord with nothing to it.
+    with %{discord_channel_id: nil} = team <- RosterLock.team(id, opts),
          %{member_count: 0} <- Ash.load!(team, :member_count, opts),
          false <- RemovedTeam.has_results?(team, opts) do
       Bingo.remove_team(team, opts)

@@ -26,6 +26,15 @@ defmodule Yabet.Discord.Api do
   @type source :: term()
 
   @callback create_message(snowflake(), map()) :: {:ok, term()} | {:error, term()}
+  @callback create_channel(snowflake(), map()) ::
+              {:ok, %{:id => snowflake(), optional(any()) => any()}} | {:error, term()}
+  @callback get_channel(snowflake()) ::
+              {:ok, %{:last_message_id => snowflake() | nil, optional(any()) => any()}}
+              | {:error, term()}
+  @callback delete_channel(snowflake()) :: :ok | {:error, term()}
+  @callback put_channel_permission(snowflake(), snowflake(), map()) :: :ok | {:error, term()}
+  @callback delete_channel_permission(snowflake(), snowflake()) :: :ok | {:error, term()}
+  @callback bot_user_id() :: {:ok, snowflake()} | {:error, term()}
   @callback create_interaction_response(source(), map()) :: :ok | {:error, term()}
   @callback edit_interaction_response(source(), map()) :: {:ok, term()} | {:error, term()}
   @callback bulk_overwrite_guild_commands(snowflake(), [map()]) ::
@@ -34,6 +43,29 @@ defmodule Yabet.Discord.Api do
 
   @spec create_message(snowflake(), map()) :: {:ok, term()} | {:error, term()}
   def create_message(channel_id, payload), do: adapter().create_message(channel_id, payload)
+
+  @doc "Creates a channel in a server. Takes what Discord's own endpoint does."
+  @spec create_channel(snowflake(), map()) :: {:ok, map()} | {:error, term()}
+  def create_channel(guild_id, channel), do: adapter().create_channel(guild_id, channel)
+
+  @spec get_channel(snowflake()) :: {:ok, map()} | {:error, term()}
+  def get_channel(channel_id), do: adapter().get_channel(channel_id)
+
+  @spec delete_channel(snowflake()) :: :ok | {:error, term()}
+  def delete_channel(channel_id), do: adapter().delete_channel(channel_id)
+
+  @doc "Sets what one member or role may do in a channel, replacing what was set for them."
+  @spec put_channel_permission(snowflake(), snowflake(), map()) :: :ok | {:error, term()}
+  def put_channel_permission(channel_id, target_id, permission),
+    do: adapter().put_channel_permission(channel_id, target_id, permission)
+
+  @spec delete_channel_permission(snowflake(), snowflake()) :: :ok | {:error, term()}
+  def delete_channel_permission(channel_id, target_id),
+    do: adapter().delete_channel_permission(channel_id, target_id)
+
+  @doc "The bot's own user, which has to let itself into a private channel."
+  @spec bot_user_id() :: {:ok, snowflake()} | {:error, term()}
+  def bot_user_id, do: adapter().bot_user_id()
 
   @spec create_interaction_response(source(), map()) :: :ok | {:error, term()}
   def create_interaction_response(source, response),

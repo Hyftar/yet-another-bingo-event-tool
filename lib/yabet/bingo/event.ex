@@ -295,9 +295,17 @@ defmodule Yabet.Bingo.Event do
       within the last two hours, which still get their last one.
       """
 
+      filter expr(board_updates and update_window?)
+    end
+
+    read :with_team_board_updates do
+      description """
+      Like `:with_board_updates`, for the teams that have a channel of their own. The
+      event's own setting is only about the announcement channel.
+      """
+
       filter expr(
-               board_updates and status in [:open, :running] and starts_at <= now() and
-                 (is_nil(ends_at) or ends_at > ago(2, :hour))
+               update_window? and exists(teams, board_updates and not is_nil(discord_channel_id))
              )
     end
 
@@ -473,6 +481,14 @@ defmodule Yabet.Bingo.Event do
               Whether drops count yet. An event whose start date has passed is in
               play, though its status still says `:open`.
               """
+
+    calculate :update_window?,
+              :boolean,
+              expr(
+                status in [:open, :running] and starts_at <= now() and
+                  (is_nil(ends_at) or ends_at > ago(2, :hour))
+              ),
+              description: "Whether a board update can be due, the last one included."
 
     calculate :wom_verification_code_saved?,
               :boolean,

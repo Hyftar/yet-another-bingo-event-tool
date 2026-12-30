@@ -92,6 +92,20 @@ make create-admin   # the first account; everybody after that is invited
 make import-items   # the item list, from the OSRS Wiki
 ```
 
+## The Discord bot
+
+Its role in the server needs these permissions:
+
+| Permission                                                                          | For                                              |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------ |
+| View Channels, Send Messages, Embed Links, Attach Files, Read Message History        | Announcements and boards                         |
+| Manage Channels                                                                     | Creating a private channel for each team         |
+| Manage Roles                                                                        | Letting players into their team's channel, and out |
+
+The last two are only used for team channels, which are created from the teams tab of an
+event. The bot can only give players permissions that it has itself, so the channels need the
+first row as well.
+
 The bot token belongs to one running copy. A development server started with the same
 `DISCORD_BOT_TOKEN` answers the same commands, out of its own database: give development
 a bot of its own, or no token.

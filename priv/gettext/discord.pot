@@ -182,3 +182,35 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "**%{event}**, day %{day}:"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "**%{event}** is over. This is how your board ended up:"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Drops"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Experience, boss kills and other metrics"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "How to play"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "These tiles are tracked automatically through Wise Old Man. There is nothing to submit."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Use `/submit` and attach a screenshot of the drop. It counts once an organiser has approved it. You do not have to say which tile it is for, but you can add a note."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Welcome to the channel of **%{team}** for **%{event}**."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Your board"
+msgstr ""

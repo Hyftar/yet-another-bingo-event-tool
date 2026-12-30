@@ -15,9 +15,11 @@ defmodule Yabet.Discord.Api.Nostrum do
   @behaviour Yabet.Discord.Api
 
   alias Nostrum.Api.ApplicationCommand
+  alias Nostrum.Api.Channel
   alias Nostrum.Api.Interaction, as: InteractionApi
   alias Nostrum.Api.Message
   alias Nostrum.Cache.GuildCache
+  alias Nostrum.Cache.Me
   alias Nostrum.Struct.Guild.Member
   alias Nostrum.Struct.Interaction
 
@@ -27,16 +29,43 @@ defmodule Yabet.Discord.Api.Nostrum do
   end
 
   @impl Yabet.Discord.Api
-  def create_interaction_response(%Interaction{} = interaction, response) do
-    # Nostrum answers this one with a bare `{:ok}`, which is not a shape anything
-    # else in the codebase returns, so it is flattened here.
+  def create_channel(guild_id, channel) do
+    connected(fn -> Channel.create(guild_id, channel) end)
+  end
+
+  @impl Yabet.Discord.Api
+  def get_channel(channel_id) do
+    connected(fn -> Channel.get(channel_id) end)
+  end
+
+  @impl Yabet.Discord.Api
+  def delete_channel(channel_id) do
+    connected(fn -> done(Channel.delete(channel_id)) end)
+  end
+
+  @impl Yabet.Discord.Api
+  def put_channel_permission(channel_id, target_id, permission) do
+    connected(fn -> done(Channel.edit_permissions(channel_id, target_id, permission)) end)
+  end
+
+  @impl Yabet.Discord.Api
+  def delete_channel_permission(channel_id, target_id) do
+    connected(fn -> done(Channel.delete_permissions(channel_id, target_id)) end)
+  end
+
+  @impl Yabet.Discord.Api
+  def bot_user_id do
     connected(fn ->
-      case InteractionApi.create_response(interaction, response) do
-        {:ok} -> :ok
-        {:ok, _body} -> :ok
-        {:error, reason} -> {:error, reason}
+      case Me.get() do
+        %{id: id} -> {:ok, id}
+        nil -> {:error, :not_ready}
       end
     end)
+  end
+
+  @impl Yabet.Discord.Api
+  def create_interaction_response(%Interaction{} = interaction, response) do
+    connected(fn -> done(InteractionApi.create_response(interaction, response)) end)
   end
 
   @impl Yabet.Discord.Api
@@ -65,6 +94,12 @@ defmodule Yabet.Discord.Api.Nostrum do
   end
 
   def member_permissions(%Interaction{}), do: {:error, :no_member}
+
+  # Nostrum answers calls that return nothing with a bare `{:ok}`, which is not a shape
+  # anything else in the codebase returns.
+  defp done({:ok}), do: :ok
+  defp done({:ok, _body}), do: :ok
+  defp done({:error, reason}), do: {:error, reason}
 
   defp connected(call) do
     if Yabet.Discord.enabled?(), do: call.(), else: {:error, :discord_disabled}

@@ -30,6 +30,7 @@ defmodule Yabet.Bingo do
   `Yabet.Bingo.Roster` says who is on which team and how the teams compare, going
   by the stats of the accounts registered. `Yabet.Bingo.BalanceTeams` fills the
   teams from that, and `Yabet.Bingo.RemovedTeam` deletes one and puts it back.
+  `Yabet.Bingo.TeamChannel` gives a team a channel of its own on Discord.
 
   ## Skeleton
 
@@ -56,6 +57,7 @@ defmodule Yabet.Bingo do
       define :list_active_events, action: :active
       define :list_events_needing_gains, action: :needing_gains
       define :list_events_with_board_updates, action: :with_board_updates
+      define :list_events_with_team_board_updates, action: :with_team_board_updates
       define :list_events_awaiting_review, action: :awaiting_review
 
       # The bot only ever knows which Discord server a command came from, so this
@@ -75,6 +77,11 @@ defmodule Yabet.Bingo do
       define :create_team, action: :create
       define :update_team, action: :update
       define :rename_team, action: :rename, args: [:team_name]
+      define :configure_team, action: :configure
+      define :connect_team_channel, action: :connect_channel, args: [:channel_id]
+      define :reconnect_team_channel, action: :reconnect_channel, args: [:channel_id]
+      define :disconnect_team_channel, action: :disconnect_channel
+      define :note_team_welcome, action: :note_welcome, args: [:discord_welcome_message_id]
       define :remove_team, action: :remove
       define :restore_team, action: :restore
       define :get_team, action: :read, get_by: [:id]

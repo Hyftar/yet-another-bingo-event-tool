@@ -42,6 +42,61 @@ defmodule Yabet.Bingo.Team do
       public? true
     end
 
+    attribute :discord_channel_id, :string do
+      constraints max_length: 32
+
+      description """
+      The team's own channel, typed in by an admin or filled in when the app creates
+      one. A string, because snowflakes are 64-bit.
+      """
+
+      public? true
+    end
+
+    attribute :discord_created_channel_id, :string do
+      constraints max_length: 32
+
+      description """
+      The channel the app created, which stays here when the admin picks another one.
+      The app only ever changes the members of this one. See `Yabet.Bingo.TeamChannel`.
+      """
+    end
+
+    attribute :discord_welcome_message_id, :string do
+      constraints max_length: 32
+      description "The first message in the created channel, once it is posted."
+    end
+
+    attribute :board_updates, :boolean do
+      allow_nil? false
+      default true
+      description "Whether the team's board is posted to its channel while the event is played."
+      public? true
+    end
+
+    attribute :board_updates_cron, :string do
+      constraints max_length: 100
+
+      description """
+      When the team's board is posted, as `Yabet.Cron` reads it. `nil` follows the
+      schedule of the event.
+      """
+
+      public? true
+    end
+
+    attribute :board_updates_timezone, :string do
+      constraints max_length: 100
+      description "The IANA zone `board_updates_cron` is written in."
+      public? true
+    end
+
+    attribute :board_updates_since, :utc_datetime_usec do
+      description """
+      When the schedule or the channel last changed. Nothing due before that is posted.
+      """
+    end
+
     timestamps()
   end
 
@@ -61,13 +116,85 @@ defmodule Yabet.Bingo.Team do
 
   actions do
     defaults [:read]
-    default_accept [:team_name, :webhook_url, :event_id]
+
+    default_accept [
+      :team_name,
+      :webhook_url,
+      :event_id,
+      :discord_channel_id,
+      :board_updates,
+      :board_updates_cron,
+      :board_updates_timezone
+    ]
 
     create :create, primary?: true
     update :update, primary?: true
 
     update :rename do
       accept [:team_name]
+    end
+
+    update :configure do
+      description "What the admin sets on the teams tab. See `Yabet.Bingo.ConfiguredTeam`."
+
+      accept [
+        :discord_channel_id,
+        :board_updates,
+        :board_updates_cron,
+        :board_updates_timezone
+      ]
+
+      require_atomic? false
+
+      change {Yabet.Bingo.Changes.StampBoardUpdateSchedule, also: [:discord_channel_id]}
+    end
+
+    update :connect_channel do
+      description """
+      Notes the channel the app has just created. Stale when the team has been given
+      one in the meantime. Only `Yabet.Bingo.TeamChannel` should use this.
+      """
+
+      accept []
+      require_atomic? false
+      argument :channel_id, :string, allow_nil?: false
+
+      change filter(expr(is_nil(discord_channel_id)))
+      change set_attribute(:discord_channel_id, arg(:channel_id))
+      change set_attribute(:discord_created_channel_id, arg(:channel_id))
+      change set_attribute(:discord_welcome_message_id, nil)
+      change set_attribute(:board_updates_since, &DateTime.utc_now/0)
+    end
+
+    update :reconnect_channel do
+      description "Goes back to the channel created earlier, for a team that has none."
+      accept []
+      require_atomic? false
+      argument :channel_id, :string, allow_nil?: false
+
+      change filter(
+               expr(
+                 is_nil(discord_channel_id) and discord_created_channel_id == ^arg(:channel_id)
+               )
+             )
+
+      change set_attribute(:discord_channel_id, arg(:channel_id))
+      change set_attribute(:board_updates_since, &DateTime.utc_now/0)
+    end
+
+    update :disconnect_channel do
+      description "Forgets the created channel, once it is gone from Discord."
+      accept []
+      require_atomic? false
+
+      change filter(expr(discord_channel_id == discord_created_channel_id))
+      change set_attribute(:discord_channel_id, nil)
+      change set_attribute(:discord_created_channel_id, nil)
+      change set_attribute(:discord_welcome_message_id, nil)
+    end
+
+    update :note_welcome do
+      accept [:discord_welcome_message_id]
     end
 
     create :restore do
@@ -96,6 +223,16 @@ defmodule Yabet.Bingo.Team do
       argument :event_id, :uuid, allow_nil?: false
       filter expr(event_id == ^arg(:event_id))
       prepare build(sort: [team_name: :asc])
+    end
+  end
+
+  validations do
+    validate {Yabet.Bingo.Validations.Snowflake, attribute: :discord_channel_id}
+    validate Yabet.Bingo.Validations.BoardUpdateSchedule
+
+    validate present(:board_updates_timezone) do
+      where present(:board_updates_cron)
+      message "is required"
     end
   end
 

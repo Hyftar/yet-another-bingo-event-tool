@@ -3,7 +3,8 @@ defmodule YabetWeb.EventLive.Teams do
   The behaviour of the teams tab on `YabetWeb.EventLive.Show`.
 
   Part of that LiveView rather than one of its own: `attach/1` hooks into its events,
-  and `load/1` reads the teams again, which only happens while the tab is open.
+  and `load/1` reads the teams again, which only happens while the tab is open. The
+  settings of a single team are in `YabetWeb.EventLive.TeamSettings`.
   """
 
   use Gettext, backend: YabetWeb.Gettext
@@ -13,10 +14,12 @@ defmodule YabetWeb.EventLive.Teams do
 
   alias Yabet.Bingo
   alias Yabet.Bingo.BalanceTeams
+  alias Yabet.Bingo.ConfiguredTeam
   alias Yabet.Bingo.RemovedTeam
   alias Yabet.Bingo.Roster
   alias Yabet.Bingo.RosterNotifier
   alias Yabet.Workers.RefreshAccountWorker
+  alias YabetWeb.EventLive.TeamSettings
 
   @settings [
     :balance_level_weight,
@@ -35,11 +38,14 @@ defmodule YabetWeb.EventLive.Teams do
     |> assign(roster: nil, renaming: nil, teams_undo: [])
     |> assign(balance: %{team_count: nil, players: players})
     |> attach_hook(:teams, :handle_event, &handle_event/3)
+    |> TeamSettings.attach()
   end
 
   @doc "Reads the teams again, if they are on screen."
   def load(%{assigns: %{tab: :teams}} = socket) do
-    assign(socket, :roster, Roster.build(socket.assigns.event, opts(socket)))
+    socket
+    |> assign(:roster, Roster.build(socket.assigns.event, opts(socket)))
+    |> TeamSettings.refresh()
   end
 
   def load(socket), do: socket
@@ -196,6 +202,7 @@ defmodule YabetWeb.EventLive.Teams do
 
   defp undo(%RemovedTeam{} = removed, opts), do: RemovedTeam.restore(removed, opts)
   defp undo(%BalanceTeams{} = balanced, opts), do: BalanceTeams.undo(balanced, opts)
+  defp undo(%ConfiguredTeam{} = configured, opts), do: ConfiguredTeam.undo(configured, opts)
 
   defp balanced({:ok, %{moves: moves, created: []}}, socket) when moves == %{} do
     put_flash(socket, :info, dgettext("teams", "The teams are already as balanced as they get."))
@@ -272,8 +279,8 @@ defmodule YabetWeb.EventLive.Teams do
     socket |> load() |> put_flash(:error, error) |> halt()
   end
 
-  # Ids come from the browser, and only teams on screen are its to change.
-  defp find_team(socket, id) do
+  @doc "Ids come from the browser, and only teams on screen are its to change."
+  def find_team(socket, id) do
     Enum.find_value(socket.assigns.roster.teams, fn %{team: team} ->
       if to_string(team.id) == id, do: team
     end)

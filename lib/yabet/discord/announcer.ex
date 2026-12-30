@@ -1,6 +1,6 @@
 defmodule Yabet.Discord.Announcer do
   @moduledoc """
-  Posts an event's announcements into its Discord channel.
+  Posts an event's announcements into its Discord channel, and those of its teams.
 
   Every failure here is classified as either worth retrying or not, because the
   callers are Oban workers, and a job that keeps
@@ -9,10 +9,12 @@ defmodule Yabet.Discord.Announcer do
   """
 
   alias Yabet.Bingo.Event
+  alias Yabet.Bingo.Team
   alias Yabet.Discord.Announcement
   alias Yabet.Discord.Api
 
-  @type error :: :discord_disabled | {:missing_channel, Ash.UUID.t()} | {:discord, term()}
+  @type error ::
+          :discord_disabled | {:missing_channel, Ash.UUID.t() | integer()} | {:discord, term()}
 
   @doc """
   Announces that registration is open for `event`.
@@ -34,14 +36,20 @@ defmodule Yabet.Discord.Announcer do
     with {:ok, channel_id} <- channel_id(event), do: post(message, channel_id)
   end
 
-  defp channel_id(%Event{discord_channel_id: id}) when is_binary(id) and id != "" do
+  @doc "Posts to a team's own channel. Fails like `registration_open/1`."
+  @spec team_message(Team.t(), map()) :: {:ok, term()} | {:error, error()}
+  def team_message(%Team{} = team, message) do
+    with {:ok, channel_id} <- channel_id(team), do: post(message, channel_id)
+  end
+
+  defp channel_id(%{discord_channel_id: id}) when is_binary(id) and id != "" do
     case Integer.parse(id) do
       {channel_id, ""} -> {:ok, channel_id}
       _not_a_snowflake -> {:error, {:missing_channel, id}}
     end
   end
 
-  defp channel_id(%Event{id: id}), do: {:error, {:missing_channel, id}}
+  defp channel_id(%{id: id}), do: {:error, {:missing_channel, id}}
 
   # Named `post` rather than `send`, which would clash with the auto-imported
   # `Kernel.send/2`.

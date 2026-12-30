@@ -38,6 +38,7 @@ defmodule Yabet.Bingo.MergeParticipants do
   alias Yabet.Bingo.Participant
   alias Yabet.Bingo.ParticipantAccount
   alias Yabet.Bingo.Submission
+  alias Yabet.Bingo.TeamChannel
 
   require Ash.Query
 
@@ -154,7 +155,12 @@ defmodule Yabet.Bingo.MergeParticipants do
     |> Enum.flat_map(&submissions(&1.id, opts))
     |> Enum.each(&Yabet.Bingo.reattribute_submission!(&1, target.id, opts))
 
-    Enum.each(sources, &Ash.destroy!(&1, opts))
+    # The other Discord accounts have no business in a team's channel anymore.
+    for source <- sources do
+      teams = TeamChannel.lock([source.team_id])
+      Ash.destroy!(source, opts)
+      TeamChannel.sync_member(teams, source)
+    end
 
     target
     |> Ash.Changeset.for_update(:assign_team, %{team_id: team_id}, opts)

@@ -262,3 +262,113 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "average"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Add the players again"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Adding the players of %{team} to its channel."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Changed the settings of %{team}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Channel"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Create Discord channels"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Create a channel"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Creating a channel for %{count} team. Its ID is filled in once it is there."
+msgid_plural "Creating channels for %{count} teams. Their IDs are filled in as they are made."
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "Delete the channel"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Deleted %{team}. Its channel is still on Discord."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Deleted the channel of %{team}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Discord channel ID"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Discord does not know the server, channel or player it needed for %{team}. Is the server ID right, and the bot in that server?"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Discord refused to set up the channel of %{team}. The bot needs these permissions: Manage Channels, Manage Roles, View Channels, Send Messages, Embed Links, Attach Files and Read Message History."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Every team without a channel gets a private one, with its players in it and a message on how to play."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Leave the schedule blank to follow the one in the event's settings. The final board is always posted an hour after the end date."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Post this team's board to its channel"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Private to the team, with its players in it. Its ID is filled in above."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Set the Discord server ID under Settings to create a private channel for each team."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Settings"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Something has been posted in this channel, so it was not deleted. It can still be deleted on Discord."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "That channel could not be deleted."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The Discord bot is not connected, so the channel of %{team} was not set up."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The Discord bot is not connected."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The bot is not allowed to delete that channel."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The channel of %{team} could not be set up. Try again later."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "This channel was not created here, so who can see it is up to you. The bot has to be allowed to post in it."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Whoever joins or leaves the team is let into the channel or out of it. It can be deleted from here until somebody writes in it."
+msgstr ""

@@ -48,6 +48,30 @@ defmodule Yabet.Bingo.BoardUpdateSchedule do
   end
 
   @doc """
+  The event as `due/2` and `upcoming/3` should see it for one of its teams.
+
+  A team without a cron expression of its own follows the event.
+  """
+  @spec for_team(map(), map()) :: map()
+  def for_team(event, %{board_updates_cron: nil} = team) do
+    since =
+      [event.board_updates_since, team.board_updates_since]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.max(DateTime, fn -> nil end)
+
+    %{event | board_updates_since: since}
+  end
+
+  def for_team(event, team) do
+    %{
+      event
+      | board_updates_cron: team.board_updates_cron,
+        board_updates_timezone: team.board_updates_timezone,
+        board_updates_since: team.board_updates_since
+    }
+  end
+
+  @doc """
   The next few updates, for showing what a schedule comes down to.
 
   Leaves out the last one, which does not follow the schedule.

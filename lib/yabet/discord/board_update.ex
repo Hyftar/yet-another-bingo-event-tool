@@ -1,6 +1,7 @@
 defmodule Yabet.Discord.BoardUpdate do
   @moduledoc """
-  Builds a board update: an embed per team with a picture of its board.
+  Builds a board update: an embed per team with a picture of its board, or only that of
+  one team for its own channel.
 
   Pure, like `Yabet.Discord.Announcement`. `Yabet.Discord.Announcer` sends it.
   """
@@ -32,6 +33,28 @@ defmodule Yabet.Discord.BoardUpdate do
       files: Enum.map(entries, &%{name: file(&1), body: &1.image})
     }
   end
+
+  @doc "The update a team gets in its own channel, which shows its board alone."
+  @spec build_for_team(Yabet.Bingo.Event.t(), pos_integer() | :final, pos_integer(), entry()) ::
+          map()
+  def build_for_team(event, day, tile_count, entry) do
+    page = url(~p"/boards/#{event.id}?#{[team: entry.standing.team.id]}")
+
+    %{
+      content: team_headline(event, day),
+      allowed_mentions: :none,
+      embeds: [%{embed(entry, tile_count, page) | url: page}],
+      files: [%{name: file(entry), body: entry.image}]
+    }
+  end
+
+  defp team_headline(event, :final) do
+    dgettext("discord", "**%{event}** is over. This is how your board ended up:",
+      event: event.name
+    )
+  end
+
+  defp team_headline(event, day), do: headline(event, day)
 
   defp headline(event, :final) do
     dgettext("discord", "**%{event}** is over. This is how the boards ended up:",
