@@ -3,6 +3,7 @@ defmodule Yabet.WOM.ClientTest do
   use ExUnit.Case, async: false
 
   alias Yabet.WOM.Client
+  alias Yabet.WOM.Competitions
   alias Yabet.WOM.Players
 
   # Answers every request with `body` and forwards the path and query to the
@@ -34,6 +35,14 @@ defmodule Yabet.WOM.ClientTest do
 
       assert_received {:request, _path, query}
       refute query =~ "startDate"
+    end
+
+    test "repeats the key of a list" do
+      stub(%{})
+
+      Competitions.details(42, metrics: ["zulrah", :mining])
+
+      assert_received {:request, "/v2/competitions/42", "metrics=zulrah&metrics=mining"}
     end
 
     test "escapes spaces in usernames" do

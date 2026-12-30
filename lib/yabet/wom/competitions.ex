@@ -23,11 +23,13 @@ defmodule Yabet.WOM.Competitions do
   @doc """
   Fetches a competition's details, including every participant's progress.
 
-  Supports `:metric` to view a multi-metric competition through a single metric.
+  Supports `:metrics`, a list, to view it through those instead of its own. All of them
+  come in the one answer, so do not ask for one at a time. Read what somebody gained with
+  `Yabet.WOM.Participation.gained/2`.
   """
   @spec details(integer(), keyword()) :: Client.result()
   def details(id, opts \\ []) do
-    {params, opts} = Keyword.split(opts, [:metric])
+    {params, opts} = Keyword.split(opts, [:metrics])
     Client.get("/competitions/#{id}", params, opts)
   end
 

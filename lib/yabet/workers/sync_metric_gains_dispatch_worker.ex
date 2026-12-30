@@ -1,10 +1,10 @@
 defmodule Yabet.Workers.SyncMetricGainsDispatchWorker do
   @moduledoc """
-  Queues a sync for every metric that a goal of a live event depends on, and
+  Queues a sync of the metric gains of every live event with metric goals, and
   for a day after an event ends so its final gains are in.
 
-  One job per metric, so a Wise Old Man failure on one is retried without
-  repeating the others, and spaced out because WOM allows twenty requests a
+  One job per event, which reads all of its metrics in one request, so that a failure on
+  one event does not hold up the others. Spaced out because WOM allows twenty requests a
   minute and other workers need some of those.
   """
 
@@ -30,26 +30,29 @@ defmodule Yabet.Workers.SyncMetricGainsDispatchWorker do
 
   defp dispatch(events) do
     events
-    |> Enum.flat_map(&metrics/1)
+    |> Enum.filter(&readable?/1)
     |> Enum.with_index()
-    |> Enum.each(fn {{event_id, metric}, index} ->
-      %{event_id: event_id, metric: metric}
+    |> Enum.each(fn {event, index} ->
+      %{event_id: event.id}
       |> SyncMetricGainsWorker.new(schedule_in: index * @seconds_between_jobs)
       |> Oban.insert!()
     end)
   end
 
-  defp metrics(event) do
-    metrics = BoardMetrics.list(event.id)
+  defp readable?(event) do
+    cond do
+      BoardMetrics.list(event.id) == [] ->
+        false
 
-    if metrics != [] and is_nil(event.wom_competition_id) do
-      Logger.warning(
-        "event #{event.id} has metric goals but no WOM competition to read them from"
-      )
+      is_nil(event.wom_competition_id) ->
+        Logger.warning(
+          "event #{event.id} has metric goals but no WOM competition to read them from"
+        )
 
-      []
-    else
-      Enum.map(metrics, &{event.id, &1})
+        false
+
+      true ->
+        true
     end
   end
 end

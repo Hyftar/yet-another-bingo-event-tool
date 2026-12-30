@@ -2,9 +2,8 @@ defmodule Yabet.Bingo.TeamMetricGain do
   @moduledoc """
   What a team has gained in one metric over the event, as of the last sync.
 
-  Kept per metric rather than per goal, so several goals on the same metric cost
-  one Wise Old Man request between them and a goal's target can be edited
-  without fetching anything. Written by `Yabet.Workers.SyncMetricGainsWorker`.
+  Kept per metric rather than per goal, so several goals on the same metric share a row
+  and a goal's target can be edited without fetching anything. Written by `Yabet.Workers.SyncMetricGainsWorker`.
   """
 
   use Ash.Resource,

@@ -13,8 +13,7 @@ defmodule Yabet.BingoTools.MetricSummarizer do
   alias Yabet.Schemas.Team
   alias Yabet.WOM
   alias Yabet.WOM.Competitions
-
-  import Yabet.Utils.Wrap
+  alias Yabet.WOM.Participation
 
   @top_earners 5
 
@@ -30,46 +29,46 @@ defmodule Yabet.BingoTools.MetricSummarizer do
       {:ok, "Zulrah\\nProgress: 314 / 500 (62.8%)\\n..."}
 
   Returns `{:error, reason}` if `WOM_COMPETITION_ID` is unset or malformed, or
-  if the WOM request fails (see `t:Yabet.WOM.Client.error/0`).
+  if the WOM request fails (see `t:Yabet.WOM.Client.error/0`) or its answer lacks the gains.
   """
   @spec summarize(Team.t(), atom() | String.t(), integer()) ::
           {:ok, String.t()} | {:error, term()}
   def summarize(team, metric, target) do
-    details =
-      WOM.competition_id()
-      |> unwrap(:ok)
-      |> Competitions.details(metric: metric)
-      |> unwrap(:ok)
-
     team = Repo.preload(team, :players)
 
-    earners(team, details)
-    |> then(&render(metric, target, &1))
-    |> wrap(:ok)
+    with {:ok, competition_id} <- WOM.competition_id(),
+         {:ok, details} <- Competitions.details(competition_id, metrics: [metric]),
+         {:ok, earners} <- earners(team, details, metric) do
+      {:ok, render(metric, target, earners)}
+    end
   end
 
   # WOM stores usernames lowercased and space separated, so both sides go through
   # `Yabet.Osrs.Username.normalize/1` before matching rather than being compared
   # as typed.
-  @spec earners(Team.t(), map()) :: [earner()]
-  defp earners(team, details) do
+  @spec earners(Team.t(), map(), atom() | String.t()) :: {:ok, [earner()]} | {:error, term()}
+  defp earners(team, %{"participations" => participations}, metric) do
     participations =
-      details
-      |> Map.get("participations", [])
-      |> Map.new(fn data -> {Username.normalize(data["player"]["displayName"]), data} end)
+      Map.new(participations, fn data ->
+        {Username.normalize(data["player"]["displayName"]), data}
+      end)
 
-    Enum.map(team.players, fn player ->
-      case Map.fetch(participations, Username.normalize(player.username)) do
-        {:ok, participation} ->
-          %{
-            name: participation["player"]["displayName"],
-            gained: participation["progress"]["gained"] || 0
-          }
+    earners =
+      Enum.map(team.players, fn player ->
+        participation = participations[Username.normalize(player.username)]
+        earner(player, participation, metric)
+      end)
 
-        :error ->
-          %{name: player.username, gained: 0}
-      end
-    end)
+    with nil <- Enum.find(earners, &match?({:error, _reason}, &1)), do: {:ok, earners}
+  end
+
+  defp earners(_team, _unexpected, _metric), do: {:error, :unexpected_body}
+
+  defp earner(player, nil, _metric), do: %{name: player.username, gained: 0}
+
+  defp earner(_player, participation, metric) do
+    with {:ok, gained} <- Participation.gained(participation, metric),
+         do: %{name: participation["player"]["displayName"], gained: gained}
   end
 
   defp render(metric, target, earners) do

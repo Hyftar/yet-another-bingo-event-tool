@@ -36,14 +36,15 @@ defmodule Yabet.WOM.Client do
 
   `params` are given as snake_case atoms and converted to the camelCase the API
   expects, so `[start_date: ~U[2026-08-01 00:00:00Z]]` is sent as
-  `startDate=2026-08-01T00:00:00Z`. `nil` values are dropped.
+  `startDate=2026-08-01T00:00:00Z`. `nil` values are dropped, and a list is sent as one
+  parameter per value: `metrics=zulrah&metrics=mining`.
 
   `opts` is accepted for the endpoint modules to pass their leftover options
   through and is currently unused.
   """
   @spec get(String.t(), params(), opts()) :: result()
   def get(path, params \\ [], _opts \\ []) do
-    request(:get, path, params: encode_params(params))
+    request(:get, path <> query(params), [])
   end
 
   @doc """
@@ -141,10 +142,20 @@ defmodule Yabet.WOM.Client do
     |> Keyword.get(key, default)
   end
 
+  # Not through the `:params` of Req, which keeps only the last of a repeated key.
+  defp query(params) do
+    case encode_params(params) do
+      [] -> ""
+      params -> "?" <> URI.encode_query(params)
+    end
+  end
+
   defp encode_params(params) do
     params
     |> Enum.reject(fn {_key, value} -> is_nil(value) end)
-    |> Enum.map(fn {key, value} -> {camelize(key), encode_value(value)} end)
+    |> Enum.flat_map(fn {key, value} ->
+      for value <- List.wrap(value), do: {camelize(key), encode_value(value)}
+    end)
   end
 
   defp camelize(key) do

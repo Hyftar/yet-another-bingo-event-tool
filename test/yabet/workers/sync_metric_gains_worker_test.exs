@@ -22,13 +22,10 @@ defmodule Yabet.Workers.SyncMetricGainsWorkerTest do
 
     assert :ok = perform_job(SyncMetricGainsDispatchWorker, %{event_id: finished.id})
 
-    assert_enqueued(
-      worker: SyncMetricGainsWorker,
-      args: %{event_id: finished.id, metric: "vorkath"}
-    )
+    assert_enqueued(worker: SyncMetricGainsWorker, args: %{event_id: finished.id})
   end
 
-  test "queues one job per metric, for events that are in play" do
+  test "queues one job however many the metrics, for events that are in play" do
     event = event(%{wom_competition_id: 1})
     board(event)
     for metric <- ["zulrah", "zulrah", "mining"], do: metric_goal(event, metric)
@@ -39,8 +36,15 @@ defmodule Yabet.Workers.SyncMetricGainsWorkerTest do
 
     assert :ok = perform_job(SyncMetricGainsDispatchWorker, %{})
 
-    queued = for job <- all_enqueued(worker: SyncMetricGainsWorker), do: job.args["metric"]
-    assert Enum.sort(queued) == ["mining", "zulrah"]
+    assert [%{args: args}] = all_enqueued(worker: SyncMetricGainsWorker)
+    assert args == %{"event_id" => event.id}
+  end
+
+  test "queues nothing for a board without metric goals" do
+    board(event(%{wom_competition_id: 1}))
+
+    assert :ok = perform_job(SyncMetricGainsDispatchWorker, %{})
+    refute_enqueued(worker: SyncMetricGainsWorker)
   end
 
   @tag :capture_log
@@ -53,50 +57,103 @@ defmodule Yabet.Workers.SyncMetricGainsWorkerTest do
     refute_enqueued(worker: SyncMetricGainsWorker)
   end
 
-  test "adds up each team's players, matched on WOM id" do
-    event = event(%{wom_competition_id: 42, max_accounts_per_participant: 2})
-    team = team(event)
-    idle = team(event, %{team_name: "Idle"})
+  describe "with metric goals" do
+    setup do
+      event = event(%{wom_competition_id: 42, max_accounts_per_participant: 2})
+      board(event)
+      for metric <- ["zulrah", "mining"], do: metric_goal(event, metric)
 
-    player = participant(event, %{team_id: team.id})
-    accounts = for _n <- 1..2, do: account()
-    Enum.each(accounts, &Bingo.register_account(player.id, &1.id))
+      team = team(event)
+      player = participant(event, %{team_id: team.id})
+      accounts = for _n <- 1..2, do: account()
+      Enum.each(accounts, &Bingo.register_account(player.id, &1.id))
 
-    Req.Test.stub(Yabet.WOM.Client, fn conn ->
-      conn = Plug.Conn.fetch_query_params(conn)
-      assert conn.request_path =~ "/competitions/42"
-      assert conn.query_params["metric"] == "zulrah"
+      %{event: event, team: team, accounts: accounts}
+    end
 
-      players = [{hd(accounts), 30}, {List.last(accounts), 12}]
+    test "adds up each team's players in every metric, with one request", context do
+      %{event: event, team: team, accounts: [first, second]} = context
+      idle = team(event, %{team_name: "Idle"})
+      test_pid = self()
 
-      participations =
-        for {account, gained} <- players do
-          %{
-            "player" => %{"id" => account.wom_player_id, "displayName" => "Renamed since"},
-            "progress" => %{"gained" => gained}
-          }
-        end
+      Req.Test.stub(Yabet.WOM.Client, fn conn ->
+        send(test_pid, {:request, conn.request_path, conn.query_string})
 
-      stranger = %{"player" => %{"id" => -5}, "progress" => %{"gained" => 1_000}}
-      Req.Test.json(conn, %{"participations" => [stranger | participations]})
-    end)
+        Req.Test.json(conn, %{
+          "participations" => [
+            # Not on a team, so what is missing here does not matter.
+            %{"player" => %{"id" => -5}},
+            participation(first, %{"mining" => 1_000, "zulrah" => 30}),
+            participation(second, %{"mining" => 500, "zulrah" => 12})
+          ]
+        })
+      end)
 
-    args = %{event_id: event.id, metric: "zulrah"}
-    assert :ok = perform_job(SyncMetricGainsWorker, args)
-    assert :ok = perform_job(SyncMetricGainsWorker, args)
+      args = %{event_id: event.id}
+      assert :ok = perform_job(SyncMetricGainsWorker, args)
 
-    gains = TeamMetricGain |> Ash.read!() |> Map.new(&{&1.team_id, &1.gained})
-    assert gains == %{team.id => 42, idle.id => 0}
+      assert_received {:request, "/v2/competitions/42", "metrics=mining&metrics=zulrah"}
+      refute_received {:request, _path, _query}
+
+      # Again, to see that it replaces what is there.
+      assert :ok = perform_job(SyncMetricGainsWorker, args)
+
+      assert gains() == %{
+               {team.id, "mining"} => 1_500,
+               {team.id, "zulrah"} => 42,
+               {idle.id, "mining"} => 0,
+               {idle.id, "zulrah"} => 0
+             }
+    end
+
+    test "leaves what is recorded alone when WOM leaves out a metric", context do
+      %{event: event, team: team, accounts: [first, _second]} = context
+
+      for metric <- ["zulrah", "mining"] do
+        Bingo.record_metric_gain!(%{
+          event_id: event.id,
+          team_id: team.id,
+          metric: metric,
+          gained: 7
+        })
+      end
+
+      Req.Test.stub(Yabet.WOM.Client, fn conn ->
+        Req.Test.json(conn, %{"participations" => [participation(first, %{"mining" => 1_000})]})
+      end)
+
+      assert {:error, {:missing_gains, "zulrah"}} =
+               perform_job(SyncMetricGainsWorker, %{event_id: event.id})
+
+      assert gains() == %{{team.id, "mining"} => 7, {team.id, "zulrah"} => 7}
+    end
+
+    @tag :capture_log
+    test "gives up on a competition that does not exist, and retries an outage", context do
+      args = %{event_id: context.event.id}
+
+      Req.Test.stub(Yabet.WOM.Client, &Plug.Conn.send_resp(&1, 404, "gone"))
+      assert {:cancel, _reason} = perform_job(SyncMetricGainsWorker, args)
+
+      Req.Test.stub(Yabet.WOM.Client, &Plug.Conn.send_resp(&1, 502, "down"))
+      assert {:error, _reason} = perform_job(SyncMetricGainsWorker, args)
+    end
   end
 
-  test "gives up on a competition that does not exist, and retries an outage" do
-    event = event(%{wom_competition_id: 42})
-    args = %{event_id: event.id, metric: "zulrah"}
+  # With the total WOM puts first when it is asked for several metrics.
+  defp participation(account, gains) do
+    total = gains |> Map.values() |> Enum.sum()
 
-    Req.Test.stub(Yabet.WOM.Client, &Plug.Conn.send_resp(&1, 404, "gone"))
-    assert {:cancel, _reason} = perform_job(SyncMetricGainsWorker, args)
+    %{
+      "player" => %{"id" => account.wom_player_id, "displayName" => "Renamed since"},
+      "deltas" =>
+        for {metric, gained} <- [{"total", total} | Map.to_list(gains)] do
+          %{"metric" => metric, "values" => %{"gained" => gained, "start" => 0, "end" => gained}}
+        end
+    }
+  end
 
-    Req.Test.stub(Yabet.WOM.Client, &Plug.Conn.send_resp(&1, 502, "down"))
-    assert {:error, _reason} = perform_job(SyncMetricGainsWorker, args)
+  defp gains do
+    TeamMetricGain |> Ash.read!() |> Map.new(&{{&1.team_id, &1.metric}, &1.gained})
   end
 end

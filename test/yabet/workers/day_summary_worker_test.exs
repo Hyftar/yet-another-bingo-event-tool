@@ -27,19 +27,21 @@ defmodule Yabet.Workers.DaySummaryWorkerTest do
   # Answers the WOM competition details request, crediting `gained` to each
   # player named in `gains`.
   defp stub_wom(gains) do
-    participations =
-      Enum.map(gains, fn {display_name, gained} ->
-        %{
-          "player" => %{
-            "displayName" => display_name,
-            "username" => String.downcase(display_name)
-          },
-          "progress" => %{"gained" => gained}
-        }
-      end)
-
     Req.Test.stub(Yabet.WOM.Client, fn conn ->
-      Req.Test.json(conn, %{"metric" => "zulrah", "participations" => participations})
+      metric = Plug.Conn.fetch_query_params(conn).query_params["metrics"]
+
+      participations =
+        Enum.map(gains, fn {display_name, gained} ->
+          %{
+            "player" => %{
+              "displayName" => display_name,
+              "username" => String.downcase(display_name)
+            },
+            "deltas" => [%{"metric" => metric, "values" => %{"gained" => gained}}]
+          }
+        end)
+
+      Req.Test.json(conn, %{"participations" => participations})
     end)
   end
 
@@ -103,6 +105,20 @@ defmodule Yabet.Workers.DaySummaryWorkerTest do
       assert content =~ "1. Lynx Titan - 70"
       assert content =~ "2. Zezima - 30"
       refute content =~ "Someone Else"
+    end
+
+    test "posts nothing when WOM leaves out the gains", %{event: event} do
+      stub_discord()
+
+      team = insert_team(event, "Rum Runners", ["zezima"])
+      Repo.insert!(%Metric{metric_name: "zulrah", target: 200})
+
+      for body <- [%{"participations" => [%{"player" => %{"displayName" => "Zezima"}}]}, %{}] do
+        Req.Test.stub(Yabet.WOM.Client, &Req.Test.json(&1, body))
+        assert_raise MatchError, fn -> perform_job(DaySummaryWorker, %{team_id: team.id}) end
+      end
+
+      assert received_messages() == []
     end
 
     test "posts only the header when no metrics are configured", %{event: event} do
