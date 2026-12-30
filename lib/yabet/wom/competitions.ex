@@ -2,8 +2,9 @@ defmodule Yabet.WOM.Competitions do
   @moduledoc """
   [Competitions API](https://docs.wiseoldman.net/api/competitions/competition-endpoints) helpers.
 
-  Read endpoints only. Creating, editing and deleting competitions, and managing
-  their participants and teams, all require a verification code and are left out.
+  Changing a competition takes its verification code, a secret: see
+  `Yabet.Bingo.CompetitionCode`. For one that belongs to a group that is the code of the
+  group, not the one WOM answers its creation with.
   """
 
   alias Yabet.WOM.Client
@@ -55,11 +56,35 @@ defmodule Yabet.WOM.Competitions do
   @doc """
   Asks WOM to update every outdated participant of a competition.
 
-  Requires the competition's `verification_code`, which is a secret: see
-  `Yabet.Bingo.CompetitionCode`.
+  Requires the competition's `verification_code`.
   """
   @spec update_all(integer(), String.t()) :: Client.result()
   def update_all(id, verification_code) do
     Client.post("/competitions/#{id}/update-all", %{verificationCode: verification_code})
+  end
+
+  @doc """
+  Creates a competition. `attrs` are WOM's own fields, camelCase and all.
+
+  Answers with the `"competition"` and a `"verificationCode"`. Both dates have to be in
+  the future, which `edit/3` does not insist on.
+  """
+  @spec create(map()) :: Client.result()
+  def create(attrs), do: Client.post("/competitions", attrs)
+
+  @doc """
+  Changes the given fields of a competition. `:teams` replaces every team there is.
+
+  Answers with the details of the competition.
+  """
+  @spec edit(integer(), map(), String.t()) :: Client.result()
+  def edit(id, attrs, verification_code) do
+    Client.put("/competitions/#{id}", Map.put(attrs, :verificationCode, verification_code))
+  end
+
+  @doc "Deletes a competition, for good."
+  @spec delete(integer(), String.t()) :: Client.result()
+  def delete(id, verification_code) do
+    Client.delete("/competitions/#{id}", %{verificationCode: verification_code})
   end
 end

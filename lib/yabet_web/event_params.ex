@@ -13,7 +13,7 @@ defmodule YabetWeb.EventParams do
 
   alias YabetWeb.DatetimeInput
 
-  @code "wom_verification_code"
+  @codes ["wom_verification_code", "wom_group_verification_code"]
 
   @doc """
   ## Examples
@@ -27,7 +27,7 @@ defmodule YabetWeb.EventParams do
   """
   def clean(params, timezone) do
     params
-    |> drop_blank_code()
+    |> Map.reject(&blank_code?/1)
     |> DatetimeInput.to_utc(timezone)
     |> Map.new(fn
       {key, ""} -> {key, nil}
@@ -35,9 +35,8 @@ defmodule YabetWeb.EventParams do
     end)
   end
 
-  defp drop_blank_code(%{@code => code} = params) when is_binary(code) do
-    if String.trim(code) == "", do: Map.delete(params, @code), else: params
-  end
+  defp blank_code?({key, code}) when key in @codes and is_binary(code),
+    do: String.trim(code) == ""
 
-  defp drop_blank_code(params), do: params
+  defp blank_code?(_other), do: false
 end

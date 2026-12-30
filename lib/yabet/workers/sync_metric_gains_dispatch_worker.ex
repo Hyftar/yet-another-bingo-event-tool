@@ -10,10 +10,9 @@ defmodule Yabet.Workers.SyncMetricGainsDispatchWorker do
 
   use Oban.Worker, queue: :default, max_attempts: 3
 
-  alias Yabet.Bingo.Requirement
+  alias Yabet.Bingo.BoardMetrics
   alias Yabet.Workers.SyncMetricGainsWorker
 
-  require Ash.Query
   require Logger
 
   @seconds_between_jobs 6
@@ -41,12 +40,7 @@ defmodule Yabet.Workers.SyncMetricGainsDispatchWorker do
   end
 
   defp metrics(event) do
-    metrics =
-      Requirement
-      |> Ash.Query.filter(kind == :metric and tile.board.event_id == ^event.id)
-      |> Ash.read!()
-      |> Enum.map(& &1.metric)
-      |> Enum.uniq()
+    metrics = BoardMetrics.list(event.id)
 
     if metrics != [] and is_nil(event.wom_competition_id) do
       Logger.warning(

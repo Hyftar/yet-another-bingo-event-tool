@@ -21,6 +21,10 @@ defmodule YabetWeb.BingoComponents.EventFields do
     default: false,
     doc: "whether the event has a Wise Old Man verification code already"
 
+  attr :group_code_saved?, :boolean,
+    default: false,
+    doc: "whether it has the code of a clan already"
+
   def event_fields(assigns) do
     ~H"""
     <div class="grid gap-x-4 gap-y-2 sm:grid-cols-2">
@@ -69,7 +73,11 @@ defmodule YabetWeb.BingoComponents.EventFields do
       </div>
     </div>
 
-    <.competition_fields form={@form} code_saved?={@code_saved?} />
+    <.competition_fields
+      form={@form}
+      code_saved?={@code_saved?}
+      group_code_saved?={@group_code_saved?}
+    />
 
     <p class="mt-4 mb-2 text-sm text-base-content/70">
       {dgettext(

@@ -128,10 +128,6 @@ msgid "General settings"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "Metric tiles resolve from a WOM competition created for the event. A worker keeps the participant list in sync."
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "Across all teams"
 msgstr ""
 
@@ -276,13 +272,145 @@ msgid "Saved. Type a new one to replace it"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "The Wise Old Man competition that metric goals are read from. With its verification code, its players are refreshed twice an hour while the event is played."
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "Verification code"
 msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "Minute, hour, day of the month, month and day of the week: 0 20 * * * is every day at 20:00, and 0 9,21 * * 1-5 is 9:00 and 21:00 on weekdays. Leave it blank for every 24 hours from the start of the event. Teams with a channel of their own get their board there at the same times, unless they have another schedule. The final boards are always posted an hour after the end date."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Clan verification code"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Create the competition"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Creating it under clan %{id} takes the verification code of that clan. Add it below."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Creating the competition. Its ID is filled in once it is there."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Delete the competition"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Delete this competition from Wise Old Man? Metric goals stop counting until there is another one. It can be created again until the event ends."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Deleted the competition from Wise Old Man."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "It is public, and will be created under clan %{id}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "It is public, and will not belong to a clan. Fill in the clan ID and its verification code below to create it under one."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Its name, dates and teams are kept the same as here. Players without a team are not in it, and the metrics on the board are only added once the event starts."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Metric goals are read from a Wise Old Man competition. One created here has the teams of the event in it, and follows the changes made to them."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Somebody on a team asked Wise Old Man to be left out of competitions."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The Wise Old Man competition is not up to date."
+msgstr ""
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "The Wise Old Man competition that metric goals are read from. Both are filled in when it is created from the event's settings. With its verification code, its players are refreshed twice an hour while the event is played."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The Wise Old Man competition was not created."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The clan on Wise Old Man that the event's competition is created under. Optional: without one, the competition belongs to nobody."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The competition is no longer on Wise Old Man. Delete it here as well to create another."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The competition was not deleted."
+msgstr ""
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "The event is over."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The event needs a start and an end date first."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The event was given another competition in the meantime."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The saved verification code cannot be read anymore. Enter it again under Settings."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The verification code of the clan is missing. Add it under Settings."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The verification code of the competition is missing. Add it under Settings."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "These players asked Wise Old Man to be left out of competitions: %{names}. They have to undo that, or be taken off their team."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "This competition was not created here, so its teams are up to you."
+msgstr ""
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Wise Old Man clan ID"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wise Old Man did not answer, so the competition may or may not have been created. Look for it there before trying again."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wise Old Man did not answer. Try again later."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wise Old Man does not take teams without players. Put at least one player on a team first."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wise Old Man has no clan with that ID."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wise Old Man refused: %{message}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wise Old Man says the verification code is not the right one. For a competition of a clan, it is the code of the clan."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wise Old Man knows these players by another name or profile now, so their gains are not counted: %{names}. This can solve itself within the hour. If not, have them use /unregister and /register again."
 msgstr ""

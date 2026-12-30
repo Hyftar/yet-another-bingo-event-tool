@@ -30,7 +30,8 @@ defmodule Yabet.Bingo do
   `Yabet.Bingo.Roster` says who is on which team and how the teams compare, going
   by the stats of the accounts registered. `Yabet.Bingo.BalanceTeams` fills the
   teams from that, and `Yabet.Bingo.RemovedTeam` deletes one and puts it back.
-  `Yabet.Bingo.TeamChannel` gives a team a channel of its own on Discord.
+  `Yabet.Bingo.TeamChannel` gives a team a channel of its own on Discord, and
+  `Yabet.Bingo.EventCompetition` has the teams compete on Wise Old Man.
 
   ## Skeleton
 
@@ -65,6 +66,19 @@ defmodule Yabet.Bingo do
       define :list_events_for_discord_guild,
         action: :for_discord_guild,
         args: [:discord_guild_id]
+
+      define :list_events_with_own_competition, action: :with_own_competition
+
+      define :connect_competition,
+        action: :connect_competition,
+        args: [:competition_id, :group_id]
+
+      define :reconnect_competition, action: :reconnect_competition
+      define :disconnect_competition, action: :disconnect_competition
+
+      define :note_competition_problem,
+        action: :note_competition_problem,
+        args: [:wom_competition_problem]
 
       define :configure_balancing, action: :configure_balancing
       define :open_registration, action: :open_registration

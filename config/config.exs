@@ -103,6 +103,9 @@ config :yabet, Oban,
         {"25,45 * * * *", Yabet.Workers.SyncMetricGainsDispatchWorker},
         # Each event has a schedule of its own, which can name any minute.
         {"* * * * *", Yabet.Workers.BoardUpdateDispatchWorker},
+        # Moves the competitions on Wise Old Man along with their events. Changes to the
+        # teams do not wait for it, but an event starting does.
+        {"10,40 * * * *", Yabet.Workers.SyncCompetitionsDispatchWorker},
         # Renames are rare, and this only looks at accounts WOM says have
         # changed, so daily is enough. Runs after the nightly summary.
         {"30 0 * * *", Yabet.Workers.SyncNameChangesWorker}

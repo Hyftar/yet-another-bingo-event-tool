@@ -71,9 +71,9 @@ PostgreSQL keeps the password it was first started with, so to change `DB_PASSWO
 change it in the database as well (`ALTER USER`).
 
 Generate `CLOAK_KEY` with `head -c 32 /dev/urandom | base64`, and keep a copy apart from the
-database backups. The verification codes of the Wise Old Man
-competitions, which are settings of each event, are encrypted with it: with another key they
-cannot be read and have to be entered again.
+database backups. The verification codes of the Wise Old Man competitions and clans, which
+are settings of each event, are encrypted with it: with another key they cannot be read and
+have to be entered again.
 
 The reverse proxy forwards the domain to `yabet_app:4000` over the `cia-overlay` network.
 With Caddy:
@@ -109,3 +109,16 @@ first row as well.
 The bot token belongs to one running copy. A development server started with the same
 `DISCORD_BOT_TOKEN` answers the same commands, out of its own database: give development
 a bot of its own, or no token.
+
+## Wise Old Man competitions
+
+Metric goals are read from a [Wise Old Man](https://wiseoldman.net) competition. The
+settings of an event have a button that creates it, with the teams and their players in it.
+It then follows the event: its name and dates, the teams, and who is on them.
+
+To create it under a clan, fill in the clan's ID (the number in the address of its page on
+Wise Old Man) and its verification code first. That code can change anything about the clan,
+so it is encrypted like the others, and never shown again.
+
+A competition that was made elsewhere can be used by filling in its own ID instead. The app
+then only reads it, and has its players refreshed if it has the verification code.

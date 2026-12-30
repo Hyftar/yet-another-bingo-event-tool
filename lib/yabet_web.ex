@@ -95,6 +95,8 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.EventCard
       import YabetWeb.BingoComponents.BoardUpdateFields
       import YabetWeb.BingoComponents.CompetitionFields
+      import YabetWeb.BingoComponents.CompetitionPanel
+      import YabetWeb.BingoComponents.CompetitionProblem
       import YabetWeb.BingoComponents.CopyLink
       import YabetWeb.BingoComponents.EventFields
       import YabetWeb.BingoComponents.GoalProgress
@@ -110,6 +112,7 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.PlayerList
       import YabetWeb.BingoComponents.RequirementNode
       import YabetWeb.BingoComponents.ScheduleFields
+      import YabetWeb.BingoComponents.SecretCodeInput
       import YabetWeb.BingoComponents.SlimBoard
       import YabetWeb.BingoComponents.StatusBadge
       import YabetWeb.BingoComponents.SummaryTile

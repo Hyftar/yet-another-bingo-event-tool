@@ -16,7 +16,11 @@ defmodule Yabet.Bingo.Team do
     otp_app: :yabet,
     domain: Yabet.Bingo,
     data_layer: AshPostgres.DataLayer,
-    notifiers: [Yabet.Bingo.RosterNotifier, Yabet.Bingo.BoardNotifier]
+    notifiers: [
+      Yabet.Bingo.RosterNotifier,
+      Yabet.Bingo.BoardNotifier,
+      Yabet.Bingo.CompetitionNotifier
+    ]
 
   postgres do
     table "teams"

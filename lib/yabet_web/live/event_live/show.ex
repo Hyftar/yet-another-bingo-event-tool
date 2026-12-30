@@ -18,6 +18,7 @@ defmodule YabetWeb.EventLive.Show do
   import Yabet.Utils.Form
 
   alias YabetWeb.EventLive.BoardLayout
+  alias YabetWeb.EventLive.Competition
   alias YabetWeb.EventLive.Teams
   alias YabetWeb.EventParams
 
@@ -33,7 +34,8 @@ defmodule YabetWeb.EventLive.Show do
     :participant_count,
     :pending_submissions,
     :registration_open?,
-    :wom_verification_code_saved?
+    :wom_verification_code_saved?,
+    :wom_group_verification_code_saved?
   ]
 
   @impl Phoenix.LiveView
@@ -50,6 +52,7 @@ defmodule YabetWeb.EventLive.Show do
         |> assign_event(event)
         |> BoardLayout.attach()
         |> Teams.attach()
+        |> Competition.attach()
         |> assign_scoreboard()
 
       {:error, :not_found} ->
@@ -80,7 +83,7 @@ defmodule YabetWeb.EventLive.Show do
   def handle_info(:reload_roster, socket) do
     socket
     |> assign(:roster_timer, nil)
-    |> assign(:event, reload(socket.assigns.event, socket))
+    |> follow_event(reload(socket.assigns.event, socket))
     |> assign_scoreboard()
     |> Teams.load()
     |> wrap(:noreply)
@@ -321,6 +324,17 @@ defmodule YabetWeb.EventLive.Show do
     end)
   end
 
+  # Has the settings show what was saved elsewhere, such as the ID of a competition just
+  # created, unless something is being typed there. The form can do without: it only
+  # saves what is changed in it.
+  defp follow_event(socket, event) do
+    if socket.assigns.event_form.source.params == %{} do
+      assign_event(socket, event)
+    else
+      assign(socket, :event, event)
+    end
+  end
+
   # Read from scratch: `Ash.load!/2` would only add the calculations to the record
   # at hand, and leave its name, dates and ids as they were when it was read.
   defp reload(event, socket) do
@@ -418,6 +432,7 @@ defmodule YabetWeb.EventLive.Show do
         </div>
 
         <.no_channel_warning :if={not board_shown?(assigns)} event={@event} />
+        <.competition_problem :if={not board_shown?(assigns)} event={@event} />
 
         <.summary
           :if={not board_shown?(assigns)}
@@ -448,6 +463,7 @@ defmodule YabetWeb.EventLive.Show do
           layout_undoable?={@layout_undo != []}
         >
           <.no_channel_warning event={@event} />
+          <.competition_problem event={@event} />
           <.counts event={@event} scoreboard={@scoreboard} />
         </.board_panel>
 
@@ -476,34 +492,7 @@ defmodule YabetWeb.EventLive.Show do
         </div>
 
         <div :if={@tab == :settings} class="space-y-4">
-          <div class="card border border-base-300 bg-base-100">
-            <div class="card-body gap-4">
-              <h3 class="card-title text-base">{dgettext("events", "Wise Old Man")}</h3>
-              <p class="text-sm text-base-content/70">
-                {dgettext(
-                  "events",
-                  "Metric tiles resolve from a WOM competition created for the event. A worker keeps the participant list in sync."
-                )}
-              </p>
-              <.list>
-                <:item title={dgettext("events", "Competition")}>
-                  {@event.wom_competition_id || dgettext("events", "Not created yet")}
-                </:item>
-                <:item title={dgettext("events", "Verification code")}>
-                  <span id="wom-code-status">
-                    <%= if @event.wom_verification_code_saved? do %>
-                      {dgettext("events", "Saved, encrypted")}
-                    <% else %>
-                      {dgettext("events", "Not set, so the players are not refreshed")}
-                    <% end %>
-                  </span>
-                </:item>
-              </.list>
-              <%!-- TODO: a button that creates the WOM competition through
-            `Yabet.WOM.Competitions` and stores the returned id and verification
-            code on the event. --%>
-            </div>
-          </div>
+          <.competition_panel event={@event} />
 
           <div class="card border border-base-300 bg-base-100">
             <div class="card-body gap-4">
@@ -518,6 +507,7 @@ defmodule YabetWeb.EventLive.Show do
                   form={@event_form}
                   timezone={@timezone}
                   code_saved?={@event.wom_verification_code_saved?}
+                  group_code_saved?={@event.wom_group_verification_code_saved?}
                 />
 
                 <div class="mt-4 flex items-center gap-3">

@@ -57,6 +57,22 @@ defmodule Yabet.WOM.Client do
     request(:post, path, json: body)
   end
 
+  @doc """
+  Performs a `PUT` against `path`, sending `body` as JSON.
+  """
+  @spec put(String.t(), map(), opts()) :: result()
+  def put(path, body, _opts \\ []) do
+    request(:put, path, json: body)
+  end
+
+  @doc """
+  Performs a `DELETE` against `path`. WOM reads the verification code from its body.
+  """
+  @spec delete(String.t(), map(), opts()) :: result()
+  def delete(path, body, _opts \\ []) do
+    request(:delete, path, json: body)
+  end
+
   defp request(method, path, req_opts) do
     opts = Keyword.merge([method: method, url: path], req_opts)
 
@@ -93,7 +109,8 @@ defmodule Yabet.WOM.Client do
       base_url: config(:base_url, "https://api.wiseoldman.net/v2"),
       headers: headers(),
       receive_timeout: config(:receive_timeout, :timer.seconds(15)),
-      # Req honours the Retry-After header WOM sends on 429s.
+      # Req honours the Retry-After header WOM sends on 429s. Only reads are repeated:
+      # a creation that timed out may still have gone through.
       retry: :safe_transient,
       max_retries: config(:max_retries, 3)
     ]

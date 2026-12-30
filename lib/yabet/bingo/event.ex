@@ -10,14 +10,20 @@ defmodule Yabet.Bingo.Event do
     otp_app: :yabet,
     domain: Yabet.Bingo,
     data_layer: AshPostgres.DataLayer,
-    notifiers: [Yabet.Bingo.BoardNotifier],
+    notifiers: [Yabet.Bingo.BoardNotifier, Yabet.Bingo.CompetitionNotifier],
     extensions: [AshCloak]
 
-  # Turns the attribute into `encrypted_wom_verification_code`, plus a calculation under
+  # Turns each attribute into one with `encrypted_` in front, plus a calculation under
   # its own name that decrypts it when it is loaded.
   cloak do
     vault(Yabet.Vault)
-    attributes([:wom_verification_code])
+
+    attributes([
+      :wom_verification_code,
+      :wom_group_verification_code,
+      :wom_created_verification_code
+    ])
+
     encrypt_nil?(false)
   end
 
@@ -40,6 +46,8 @@ defmodule Yabet.Bingo.Event do
     :board_updates,
     :board_updates_cron,
     :board_updates_timezone,
+    :wom_group_id,
+    :wom_group_verification_code,
     :wom_competition_id,
     :wom_verification_code
   ]
@@ -184,8 +192,52 @@ defmodule Yabet.Bingo.Event do
       constraints max_length: 100
 
       description """
-      What WOM asks for before it refreshes the competition's players. Encrypted, and
-      only to be read through `Yabet.Bingo.CompetitionCode`.
+      What WOM asks for before it changes the competition or refreshes its players.
+      Encrypted, and only to be read through `Yabet.Bingo.CompetitionCode`. For a
+      competition of a group this is the group's code.
+      """
+    end
+
+    attribute :wom_group_id, :integer do
+      constraints min: 1, max: 2_147_483_647
+
+      description """
+      The WOM group, or clan, to create the competition under. `nil` creates one that
+      belongs to no group. See `Yabet.Bingo.EventCompetition`.
+      """
+
+      public? true
+    end
+
+    attribute :wom_group_verification_code, :string do
+      constraints max_length: 100
+
+      description """
+      What WOM asks for before it creates something under the group. Encrypted, like
+      `wom_verification_code`.
+      """
+    end
+
+    attribute :wom_created_competition_id, :integer do
+      description """
+      The competition the app created, which stays here when an admin fills in another
+      one. The app only ever changes or deletes this one.
+      """
+    end
+
+    attribute :wom_created_group_id, :integer do
+      description "The group that competition belongs to."
+    end
+
+    attribute :wom_created_verification_code, :string do
+      constraints max_length: 100
+      description "The code of that competition, out of reach of the settings form."
+    end
+
+    attribute :wom_competition_problem, :map do
+      description """
+      Why the competition could not be created or kept up to date the last time, as
+      `Yabet.Bingo.CompetitionProblem` puts it. `nil` when it could.
       """
     end
 
@@ -309,6 +361,11 @@ defmodule Yabet.Bingo.Event do
              )
     end
 
+    read :with_own_competition do
+      description "Events whose WOM competition the app keeps up to date."
+      filter expr(own_competition? and not ended?)
+    end
+
     read :for_discord_guild do
       description """
       The live events running in one Discord server, which is all the bot knows
@@ -343,12 +400,71 @@ defmodule Yabet.Bingo.Event do
         description "Forgets the saved code. One given along with this is saved instead."
       end
 
+      argument :remove_wom_group_verification_code, :boolean do
+        default false
+        description "The same for the code of the group."
+      end
+
       validate present(:starts_at), message: "is required"
       validate present(:ends_at), message: "is required"
 
       change Yabet.Bingo.Changes.StampBoardUpdateSchedule
 
-      change Yabet.Bingo.Changes.RemoveWomVerificationCode
+      change {Yabet.Bingo.Changes.RemoveCode, attribute: :wom_verification_code}
+      change {Yabet.Bingo.Changes.RemoveCode, attribute: :wom_group_verification_code}
+      change Yabet.Bingo.Changes.FollowGroupCode
+
+      # It was about the one before.
+      change atomic_update(:wom_competition_problem, nil) do
+        where changing(:wom_competition_id)
+      end
+    end
+
+    update :connect_competition do
+      description """
+      Notes the competition the app has just created. Stale when the event has been given
+      one in the meantime. Only `Yabet.Bingo.EventCompetition` should use this.
+      """
+
+      accept [:wom_verification_code, :wom_created_verification_code]
+      require_atomic? false
+      argument :competition_id, :integer, allow_nil?: false
+      argument :group_id, :integer
+
+      change filter(expr(is_nil(wom_competition_id)))
+      change set_attribute(:wom_competition_id, arg(:competition_id))
+      change set_attribute(:wom_created_competition_id, arg(:competition_id))
+      change set_attribute(:wom_created_group_id, arg(:group_id))
+      change set_attribute(:wom_competition_problem, nil)
+    end
+
+    update :reconnect_competition do
+      description "Goes back to the competition created earlier, for an event that has none."
+      accept [:wom_verification_code, :wom_created_verification_code]
+      require_atomic? false
+
+      change filter(expr(is_nil(wom_competition_id) and not is_nil(wom_created_competition_id)))
+
+      change atomic_update(:wom_competition_id, expr(wom_created_competition_id))
+      change set_attribute(:wom_competition_problem, nil)
+    end
+
+    update :disconnect_competition do
+      description "Forgets the created competition, once it is gone from WOM."
+      accept []
+      require_atomic? false
+
+      change filter(expr(own_competition?))
+      change set_attribute(:wom_competition_id, nil)
+      change set_attribute(:wom_created_competition_id, nil)
+      change set_attribute(:wom_created_group_id, nil)
+      change set_attribute(:wom_competition_problem, nil)
+      change atomic_update(:encrypted_wom_verification_code, nil)
+      change atomic_update(:encrypted_wom_created_verification_code, nil)
+    end
+
+    update :note_competition_problem do
+      accept [:wom_competition_problem]
     end
 
     update :configure_balancing do
@@ -494,6 +610,19 @@ defmodule Yabet.Bingo.Event do
               :boolean,
               expr(not is_nil(encrypted_wom_verification_code)),
               description: "All that the admin pages say about the code."
+
+    calculate :wom_group_verification_code_saved?,
+              :boolean,
+              expr(not is_nil(encrypted_wom_group_verification_code)),
+              description: "All that the admin pages say about the code of the group."
+
+    calculate :own_competition?,
+              :boolean,
+              expr(
+                not is_nil(wom_competition_id) and
+                  wom_competition_id == wom_created_competition_id
+              ),
+              description: "Whether the competition it uses is one the app created."
 
     calculate :registration_open?,
               :boolean,

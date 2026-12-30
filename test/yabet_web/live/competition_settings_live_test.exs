@@ -8,7 +8,8 @@ defmodule YabetWeb.CompetitionSettingsLiveTest do
   alias Yabet.Bingo
   alias Yabet.Bingo.CompetitionCode
 
-  @code "123-456-789"
+  # Not the example that the empty fields show.
+  @code "135-246-357"
   @remove ~s(input[type="checkbox"][name="form[remove_wom_verification_code]"])
 
   setup %{conn: conn} do
