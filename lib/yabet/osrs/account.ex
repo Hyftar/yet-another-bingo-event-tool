@@ -107,6 +107,19 @@ defmodule Yabet.Osrs.Account do
       public? true
     end
 
+    attribute :active_days, {:array, :date} do
+      description "The recent days it gained experience on. See `Yabet.Osrs.Activity`."
+    end
+
+    attribute :known_days, {:array, :date} do
+      description "The recent days we can tell about either way. The others are not idle days."
+    end
+
+    attribute :activity_synced_at, :utc_datetime_usec do
+      description "When we last looked up the two above. Null if never."
+      public? true
+    end
+
     timestamps()
   end
 
@@ -188,6 +201,12 @@ defmodule Yabet.Osrs.Account do
       description "Records that the name history was just rebuilt from WOM."
       accept []
       change set_attribute(:names_synced_at, &DateTime.utc_now/0)
+    end
+
+    update :record_activity do
+      description "Saves what `Yabet.Osrs.Activity` made of the last days."
+      accept [:active_days, :known_days]
+      change set_attribute(:activity_synced_at, &DateTime.utc_now/0)
     end
   end
 end

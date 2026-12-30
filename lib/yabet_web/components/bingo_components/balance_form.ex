@@ -10,6 +10,7 @@ defmodule YabetWeb.BingoComponents.BalanceForm do
   import YabetWeb.CoreComponents, only: [button: 1, input: 1]
 
   alias Yabet.Bingo.Roster
+  alias Yabet.Osrs.Activity
   alias Yabet.Osrs.Metric
 
   @listed_bosses 6
@@ -41,7 +42,7 @@ defmodule YabetWeb.BingoComponents.BalanceForm do
           </p>
         </div>
 
-        <div class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+        <div class="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
           <label :for={{field, label, value} <- weights(@event)} class="block space-y-2">
             <span class="flex justify-between text-sm">
               <span>{label}</span>
@@ -59,6 +60,14 @@ defmodule YabetWeb.BingoComponents.BalanceForm do
             />
           </label>
         </div>
+
+        <p id="activity-hint" class="text-xs text-base-content/60">
+          {dgettext(
+            "teams",
+            "Activity is on how many of the last %{days} days somebody gained experience, according to Wise Old Man. It is only a guess at how much they will play.",
+            days: Activity.window()
+          )}
+        </p>
 
         <div>
           <.input
@@ -123,7 +132,8 @@ defmodule YabetWeb.BingoComponents.BalanceForm do
       {:balance_level_weight, dgettext("teams", "Total level and exp"),
        event.balance_level_weight},
       {:balance_combat_weight, dgettext("teams", "Combat level"), event.balance_combat_weight},
-      {:balance_boss_weight, dgettext("teams", "Boss KC"), event.balance_boss_weight}
+      {:balance_boss_weight, dgettext("teams", "Boss KC"), event.balance_boss_weight},
+      {:balance_activity_weight, dgettext("teams", "Activity"), event.balance_activity_weight}
     ]
   end
 

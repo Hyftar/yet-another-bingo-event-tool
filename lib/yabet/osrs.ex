@@ -103,6 +103,9 @@ defmodule Yabet.Osrs do
   @doc "Has WOM read an account's stats off the hiscores again, and records them."
   defdelegate refresh_account(account, opts \\ []), to: Yabet.Osrs.Sync
 
+  @doc "Looks up on which of the last days an account was played."
+  defdelegate sync_activity(account, opts \\ []), to: Yabet.Osrs.Sync
+
   @doc "Rebuilds an account's name history from WOM."
   defdelegate sync_name_history(account, opts \\ []), to: Yabet.Osrs.Sync
 

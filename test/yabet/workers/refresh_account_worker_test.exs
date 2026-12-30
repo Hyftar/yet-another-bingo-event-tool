@@ -7,6 +7,7 @@ defmodule Yabet.Workers.RefreshAccountWorkerTest do
   alias Yabet.Osrs
   alias Yabet.WOM.Client
   alias Yabet.Workers.RefreshAccountWorker
+  alias Yabet.Workers.SyncActivityWorker
 
   import Yabet.Fixtures
 
@@ -31,6 +32,7 @@ defmodule Yabet.Workers.RefreshAccountWorkerTest do
 
     assert :ok = run(account)
     assert Osrs.current_snapshot!(account.id).total_level == 1466
+    assert_enqueued(worker: SyncActivityWorker, args: %{osrs_account_id: account.id})
     assert_received :roster_changed
   end
 

@@ -20,6 +20,7 @@ defmodule Yabet.Osrs.Sync do
   alias Yabet.Osrs.Account
   alias Yabet.Osrs.AccountName
   alias Yabet.Osrs.AccountSnapshot
+  alias Yabet.Osrs.Activity
   alias Yabet.Osrs.NameHistory
   alias Yabet.WOM.Players
 
@@ -117,6 +118,39 @@ defmodule Yabet.Osrs.Sync do
     case Players.name_changes(account.username) do
       {:ok, name_changes} when is_list(name_changes) ->
         {:ok, replace_name_history(account, name_changes, opts)}
+
+      {:ok, unexpected} ->
+        {:error, {:unexpected_body, unexpected}}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Looks up on which of the last days the account was played.
+
+  By name, as WOM offers nothing else, so the account should have been refreshed just
+  before. See `Yabet.Workers.SyncActivityWorker`.
+  """
+  @spec sync_activity(Ash.Resource.record(), keyword()) :: {:ok, Ash.Resource.record()} | error()
+  def sync_activity(account, opts \\ []) do
+    now = DateTime.utc_now()
+    today = DateTime.to_date(now)
+    # A day early, for something to compare the first day with.
+    from = today |> Activity.first_day() |> Date.add(-1) |> DateTime.new!(~T[00:00:00])
+
+    case Players.snapshots_timeline(account.username, :overall, start_date: from, end_date: now) do
+      {:ok, timeline} when is_list(timeline) ->
+        days = Activity.days(timeline, today)
+
+        account
+        |> Ash.Changeset.for_update(
+          :record_activity,
+          %{active_days: days.active, known_days: days.known},
+          opts
+        )
+        |> Ash.update()
 
       {:ok, unexpected} ->
         {:error, {:unexpected_body, unexpected}}

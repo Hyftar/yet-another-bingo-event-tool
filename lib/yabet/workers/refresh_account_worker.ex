@@ -8,6 +8,8 @@ defmodule Yabet.Workers.RefreshAccountWorker do
 
   Unlike `Yabet.Workers.SyncAccountWorker`, which reads what WOM has, this makes WOM
   go and look. It is skipped for an account WOM updated within the hour.
+
+  Once the stats are in, a `Yabet.Workers.SyncActivityWorker` follows.
   """
 
   use Oban.Worker,
@@ -18,12 +20,14 @@ defmodule Yabet.Workers.RefreshAccountWorker do
   alias Yabet.Bingo.ParticipantAccount
   alias Yabet.Bingo.RosterNotifier
   alias Yabet.Osrs
+  alias Yabet.Workers.SyncActivityWorker
 
   require Ash.Query
   require Logger
 
-  # WOM allows 20 requests a minute without an API key, and other workers need some.
-  @seconds_between_jobs 4
+  # Two requests each, with the activity that follows. WOM allows 20 a minute without an
+  # API key, and other workers need some.
+  @seconds_between_jobs 8
   @fresh_seconds 3600
 
   @doc "Queues a refresh of one account."
@@ -32,12 +36,18 @@ defmodule Yabet.Workers.RefreshAccountWorker do
 
   @doc "Queues a refresh of every account playing in an event, spaced out. Returns how many."
   @spec enqueue_event(Ash.UUID.t(), keyword()) :: non_neg_integer()
-  def enqueue_event(event_id, opts \\ []) do
+  def enqueue_event(event_id, opts \\ []), do: enqueue_events([event_id], opts)
+
+  @doc "The same for several events, with an account that plays in more than one queued once."
+  @spec enqueue_events([Ash.UUID.t()], keyword()) :: non_neg_integer()
+  def enqueue_events(event_ids, opts \\ []) do
     ParticipantAccount
-    |> Ash.Query.filter(event_id == ^event_id and participant.status == :active)
+    |> Ash.Query.filter(event_id in ^event_ids and participant.status == :active)
     |> Ash.read!(opts)
-    |> Enum.with_index(fn registration, index ->
-      %{osrs_account_id: registration.osrs_account_id}
+    |> Enum.map(& &1.osrs_account_id)
+    |> Enum.uniq()
+    |> Enum.with_index(fn account_id, index ->
+      %{osrs_account_id: account_id}
       |> new(schedule_in: index * @seconds_between_jobs)
       |> Oban.insert!()
     end)
@@ -54,7 +64,12 @@ defmodule Yabet.Workers.RefreshAccountWorker do
 
   # Told either way: what made it fresh may not have been on anybody's screen.
   defp refresh_unless_fresh(account) do
-    if fresh?(account), do: RosterNotifier.broadcast_account(account.id), else: refresh(account)
+    if fresh?(account), do: done(account), else: refresh(account)
+  end
+
+  defp done(account) do
+    SyncActivityWorker.enqueue(account)
+    RosterNotifier.broadcast_account(account.id)
   end
 
   defp fresh?(%{current_snapshot: nil}), do: false
@@ -66,8 +81,8 @@ defmodule Yabet.Workers.RefreshAccountWorker do
 
   defp refresh(account) do
     case Osrs.refresh_account(account) do
-      {:ok, _account} ->
-        RosterNotifier.broadcast_account(account.id)
+      {:ok, account} ->
+        done(account)
 
       # Somebody else is using up the allowance, which is no fault of this job.
       {:error, {:rate_limited, _message}} ->

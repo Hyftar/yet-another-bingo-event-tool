@@ -135,6 +135,26 @@ defmodule YabetWeb.EventTeamsLiveTest do
     assert Bingo.get_event!(event.id).balance_boss_weight == 0
   end
 
+  test "shows how active players are, and who that is unknown of", %{conn: conn, event: event} do
+    [known, unknown] = for _ <- 1..2, do: player_with_stats(event)
+    [account] = Ash.load!(known, :accounts).accounts
+    activity(account, 17)
+
+    live = open_teams(conn, event)
+    assert has_element?(live, "#player-#{known.id} td", "17 of 30")
+    assert has_element?(live, "#player-#{unknown.id} td", "Unknown")
+    refute has_element?(live, "#activity-unknown")
+
+    # Off, so nobody has been keeping it up to date.
+    live |> form("#balance-form", balance: %{balance_boss_weight: 4}) |> render_change()
+    refute_enqueued(worker: RefreshAccountWorker)
+
+    live |> form("#balance-form", balance: %{balance_activity_weight: 4}) |> render_change()
+    assert length(all_enqueued(worker: RefreshAccountWorker)) == 2
+    assert Bingo.get_event!(event.id).balance_activity_weight == 4
+    assert has_element?(live, "#activity-unknown", "1 player ")
+  end
+
   test "says which bosses count, and follows the switch", %{conn: conn, event: event} do
     [tile | _rest] = board(event).tiles
     Bingo.add_metric_goal!(%{parent_id: root(tile).id, metric: "zulrah", target: 10})

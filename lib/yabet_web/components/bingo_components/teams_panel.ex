@@ -37,7 +37,8 @@ defmodule YabetWeb.BingoComponents.TeamsPanel do
         teams: Enum.map(assigns.roster.teams, & &1.team),
         player_count: length(players),
         channels_missing?: Enum.any?(assigns.roster.teams, &is_nil(&1.team.discord_channel_id)),
-        without_stats: Enum.count(players, &is_nil(&1.stats.captured_at))
+        without_stats: Enum.count(players, &is_nil(&1.stats.captured_at)),
+        activity_unknown: activity_unknown(assigns.event, players)
       )
 
     ~H"""
@@ -127,6 +128,15 @@ defmodule YabetWeb.BingoComponents.TeamsPanel do
         )}
       </p>
 
+      <p :if={@activity_unknown > 0} id="activity-unknown" class="text-sm text-base-content/70">
+        {dngettext(
+          "teams",
+          "There is no telling yet how active %{count} player is, who counts as average. Refresh stats asks Wise Old Man again.",
+          "There is no telling yet how active %{count} players are, who count as average. Refresh stats asks Wise Old Man again.",
+          @activity_unknown
+        )}
+      </p>
+
       <.team_comparison :if={@teams != [] and @player_count > 0} roster={@roster} />
 
       <.empty_state
@@ -183,6 +193,13 @@ defmodule YabetWeb.BingoComponents.TeamsPanel do
       </div>
     </div>
     """
+  end
+
+  # Only worth mentioning while it makes a difference.
+  defp activity_unknown(%{balance_activity_weight: 0}, _players), do: 0
+
+  defp activity_unknown(_event, players) do
+    Enum.count(players, &is_nil(&1.measures.active_days))
   end
 
   attr :team, :map, required: true

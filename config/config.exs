@@ -108,7 +108,9 @@ config :yabet, Oban,
         {"10,40 * * * *", Yabet.Workers.SyncCompetitionsDispatchWorker},
         # Renames are rare, and this only looks at accounts WOM says have
         # changed, so daily is enough. Runs after the nightly summary.
-        {"30 0 * * *", Yabet.Workers.SyncNameChangesWorker}
+        {"30 0 * * *", Yabet.Workers.SyncNameChangesWorker},
+        # For balancing teams, in the quiet hours after the above.
+        {"0 2 * * *", Yabet.Workers.RefreshUpcomingPlayersWorker}
       ]
     }
   ]

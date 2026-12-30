@@ -2,13 +2,14 @@ defmodule Yabet.Bingo.BalanceTeams do
   @moduledoc """
   Fills an event's teams so that they are about equally strong.
 
-  What counts is on the event: a weight for levels, one for combat and one for boss
-  kills, and whether only the bosses on the board matter. Total level and overall
-  experience share the first weight between them.
+  What counts is on the event: a weight for levels, one for combat, one for boss
+  kills and one for how many of the last days they played, and whether only the bosses on
+  the board matter. Total level and overall experience share the first weight between them.
 
   Each is measured in how far a player is from the average, relative to how much
   players differ, or the billions of experience would drown out the hundred or so
-  combat levels. A player without stats counts as average.
+  combat levels. A player without stats counts as average, and so does one whose activity
+  is unknown.
 
   `run/2` returns what it did, which is what `undo/2` needs to take it back.
   Nothing is stored, so that lasts as long as whoever is holding it.
@@ -202,7 +203,7 @@ defmodule Yabet.Bingo.BalanceTeams do
   # One number per measure for every player. The square root is because the balancer
   # squares them, and the weight is meant to apply to the result.
   defp vectors(roster, event) do
-    [levels, combat, bosses] = weights(event)
+    [levels, combat, bosses, activity] = weights(event)
     players = roster |> Roster.players() |> Enum.sort_by(& &1.participant.id)
 
     columns =
@@ -210,7 +211,8 @@ defmodule Yabet.Bingo.BalanceTeams do
             total_level: levels / 2,
             overall_experience: levels / 2,
             combat_level: combat,
-            boss_score: bosses
+            boss_score: bosses,
+            active_days: activity
           ] do
         players
         |> Enum.map(& &1.measures[measure])
@@ -225,7 +227,12 @@ defmodule Yabet.Bingo.BalanceTeams do
   end
 
   defp weights(event) do
-    [event.balance_level_weight, event.balance_combat_weight, event.balance_boss_weight]
+    [
+      event.balance_level_weight,
+      event.balance_combat_weight,
+      event.balance_boss_weight,
+      event.balance_activity_weight
+    ]
   end
 
   defp standardise(values) do

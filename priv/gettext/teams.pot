@@ -372,3 +372,29 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Whoever joins or leaves the team is let into the channel or out of it. It can be deleted from here until somebody writes in it."
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "%{count} of %{days}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Active days"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Activity"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Activity is on how many of the last %{days} days somebody gained experience, according to Wise Old Man. It is only a guess at how much they will play."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Unknown"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wise Old Man has not looked at %{count} player often enough to tell how active they are. They count as average."
+msgid_plural "Wise Old Man has not looked at %{count} players often enough to tell how active they are. They count as average."
+msgstr[0] ""
+msgstr[1] ""

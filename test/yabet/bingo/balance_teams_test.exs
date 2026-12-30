@@ -61,6 +61,35 @@ defmodule Yabet.Bingo.BalanceTeamsTest do
     assert averages(event, :total_level) == [1500.0, 1500.0]
   end
 
+  test "goes by activity when asked to, and takes the unknown for average" do
+    event = event()
+    for name <- ["A", "B"], do: team(event, %{team_name: name})
+
+    # Alike in everything else.
+    players =
+      for days <- [30, 20, 10, 0, nil, nil] do
+        player = player_with_stats(event)
+        [account] = Ash.load!(player, :accounts).accounts
+        if days, do: activity(account, days)
+        player
+      end
+
+    Bingo.configure_balancing!(event, %{
+      balance_level_weight: 0,
+      balance_combat_weight: 0,
+      balance_boss_weight: 0
+    })
+
+    assert {:error, :no_weights} = BalanceTeams.run(event)
+
+    event = Bingo.configure_balancing!(event, %{balance_activity_weight: 3})
+    {:ok, _} = BalanceTeams.run(event)
+    assert averages(event, :active_days) == [15.0, 15.0]
+
+    teams = team_ids(event)
+    assert Enum.count(players, &teams[&1.id]) == 6
+  end
+
   test "boss kills only matter on the bosses that count" do
     event = event()
     for name <- ["A", "B"], do: team(event, %{team_name: name})

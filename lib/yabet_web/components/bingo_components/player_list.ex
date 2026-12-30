@@ -24,6 +24,7 @@ defmodule YabetWeb.BingoComponents.PlayerList do
             <th class="text-right">{dgettext("teams", "Exp")}</th>
             <th class="text-right">{dgettext("teams", "Combat")}</th>
             <th class="text-right">{dgettext("teams", "Boss KC")}</th>
+            <th class="text-right">{dgettext("teams", "Active days")}</th>
             <th>{dgettext("bingo", "Team")}</th>
           </tr>
         </thead>
@@ -36,7 +37,15 @@ defmodule YabetWeb.BingoComponents.PlayerList do
               </span>
             </td>
             <td
-              :for={measure <- [:total_level, :overall_experience, :combat_level, :boss_kills]}
+              :for={
+                measure <- [
+                  :total_level,
+                  :overall_experience,
+                  :combat_level,
+                  :boss_kills,
+                  :active_days
+                ]
+              }
               class="text-right"
             >
               <.measure of={measure} measures={player.measures} />

@@ -57,6 +57,7 @@ defmodule Yabet.Bingo do
       define :list_running_events, action: :running
       define :list_active_events, action: :active
       define :list_events_needing_gains, action: :needing_gains
+      define :list_events_balancing_on_activity, action: :balancing_on_activity
       define :list_events_with_board_updates, action: :with_board_updates
       define :list_events_with_team_board_updates, action: :with_team_board_updates
       define :list_events_awaiting_review, action: :awaiting_review

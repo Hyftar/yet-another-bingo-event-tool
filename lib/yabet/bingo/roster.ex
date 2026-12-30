@@ -16,12 +16,20 @@ defmodule Yabet.Bingo.Roster do
 
   alias Yabet.Bingo.BoardBosses
   alias Yabet.Bingo.Participant
+  alias Yabet.Bingo.PlayerActivity
   alias Yabet.Bingo.PlayerStats
   alias Yabet.Osrs.Metric
 
   require Ash.Query
 
-  @measures [:total_level, :overall_experience, :combat_level, :boss_kills, :boss_score]
+  @measures [
+    :total_level,
+    :overall_experience,
+    :combat_level,
+    :boss_kills,
+    :boss_score,
+    :active_days
+  ]
 
   @enforce_keys [:teams, :unplaced, :averages, :bosses, :board_bosses]
   defstruct [:teams, :unplaced, :averages, :bosses, :board_bosses]
@@ -92,18 +100,26 @@ defmodule Yabet.Bingo.Roster do
       Enum.map(participants, fn participant ->
         stats = PlayerStats.from_accounts(participant.accounts)
         accounts = Enum.map(participant.accounts, &%{&1 | current_snapshot: nil})
-        %{participant: %{participant | accounts: accounts}, stats: stats}
+
+        %{
+          participant: %{participant | accounts: accounts},
+          stats: stats,
+          active_days: PlayerActivity.active_days(accounts)
+        }
       end)
 
     typical = typical_kills(players, bosses)
 
-    Enum.map(players, fn %{stats: stats} = player ->
-      Map.put(player, :measures, %{
+    Enum.map(players, fn %{stats: stats, active_days: active_days} = player ->
+      player
+      |> Map.delete(:active_days)
+      |> Map.put(:measures, %{
         total_level: stats.total_level,
         overall_experience: stats.overall_experience,
         combat_level: stats.combat_level,
         boss_kills: PlayerStats.total_kills(stats, bosses),
-        boss_score: boss_score(stats.kills, typical)
+        boss_score: boss_score(stats.kills, typical),
+        active_days: active_days
       })
     end)
   end

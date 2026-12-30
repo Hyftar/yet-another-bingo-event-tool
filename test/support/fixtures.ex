@@ -124,6 +124,18 @@ defmodule Yabet.Fixtures do
     participant
   end
 
+  @doc "Records that an account was played on the last `active` days, out of `known` ones."
+  def activity(account, active, known \\ 30) do
+    days = fn count -> Enum.map(0..(count - 1)//1, &Date.add(Date.utc_today(), -&1)) end
+
+    account
+    |> Ash.Changeset.for_update(:record_activity, %{
+      active_days: days.(active),
+      known_days: days.(known)
+    })
+    |> Ash.update!()
+  end
+
   @doc "A participant whose account Wise Old Man has no snapshot of."
   def player_without_stats(event, attrs \\ %{}) do
     participant = participant(event, attrs)

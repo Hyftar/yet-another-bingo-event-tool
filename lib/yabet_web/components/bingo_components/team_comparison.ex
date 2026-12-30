@@ -28,6 +28,7 @@ defmodule YabetWeb.BingoComponents.TeamComparison do
               <th class="text-right">{dgettext("teams", "Overall exp")}</th>
               <th class="text-right">{dgettext("teams", "Combat")}</th>
               <th class="text-right">{dgettext("teams", "Boss KC")}</th>
+              <th class="text-right">{dgettext("teams", "Active days")}</th>
             </tr>
           </thead>
           <tbody>
@@ -54,5 +55,5 @@ defmodule YabetWeb.BingoComponents.TeamComparison do
     """
   end
 
-  defp measures, do: [:total_level, :overall_experience, :combat_level, :boss_kills]
+  defp measures, do: [:total_level, :overall_experience, :combat_level, :boss_kills, :active_days]
 end

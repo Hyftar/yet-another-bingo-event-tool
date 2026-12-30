@@ -248,7 +248,7 @@ defmodule Yabet.Bingo.Event do
 
       description """
       How much total level and overall experience matter when balancing teams,
-      against the other two weights. Zero leaves them out.
+      against the other weights. Zero leaves them out.
       """
 
       public? true
@@ -267,6 +267,19 @@ defmodule Yabet.Bingo.Event do
       default 5
       constraints min: 0, max: 10
       description "How much boss kills matter when balancing teams."
+      public? true
+    end
+
+    attribute :balance_activity_weight, :integer do
+      allow_nil? false
+      default 0
+      constraints min: 0, max: 10
+
+      description """
+      How much it matters on how many of the last days somebody played. Off unless asked
+      for: it is a guess at how much they will play during the event.
+      """
+
       public? true
     end
 
@@ -321,6 +334,11 @@ defmodule Yabet.Bingo.Event do
       description "Events that can still accept registrations or submissions."
       filter expr(phase in [:open, :running])
       prepare build(sort: [starts_at: :asc])
+    end
+
+    read :balancing_on_activity do
+      description "Events yet to be played whose teams go by how active players are."
+      filter expr(phase == :open and balance_activity_weight > 0)
     end
 
     read :awaiting_review do
@@ -474,6 +492,7 @@ defmodule Yabet.Bingo.Event do
         :balance_level_weight,
         :balance_combat_weight,
         :balance_boss_weight,
+        :balance_activity_weight,
         :balance_board_bosses_only
       ]
     end

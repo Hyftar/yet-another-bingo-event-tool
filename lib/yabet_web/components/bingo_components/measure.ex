@@ -6,6 +6,7 @@ defmodule YabetWeb.BingoComponents.Measure do
   use Phoenix.Component
   use Gettext, backend: YabetWeb.Gettext
 
+  alias Yabet.Osrs.Activity
   alias Yabet.Utils.Gp
 
   @doc """
@@ -17,7 +18,7 @@ defmodule YabetWeb.BingoComponents.Measure do
   """
   attr :of, :atom,
     required: true,
-    values: [:total_level, :overall_experience, :combat_level, :boss_kills]
+    values: [:total_level, :overall_experience, :combat_level, :boss_kills, :active_days]
 
   attr :measures, :map, required: true
   attr :typical, :map, default: nil, doc: "measures to compare with, for a percentage"
@@ -27,14 +28,20 @@ defmodule YabetWeb.BingoComponents.Measure do
 
     ~H"""
     <span class="inline-flex flex-col items-end tabular-nums">
-      <span>{format(@of, @measures[@of])}</span>
+      <span class="whitespace-nowrap">{format(@of, @measures[@of])}</span>
       <span :if={@difference} class="text-xs text-base-content/60">{@difference}</span>
     </span>
     """
   end
 
   # In full where that is short enough, or "1.6K" would hide what sets teams apart.
+  defp format(:active_days, nil), do: dgettext("teams", "Unknown")
   defp format(_measure, nil), do: "--"
+
+  defp format(:active_days, value) do
+    dgettext("teams", "%{count} of %{days}", count: round(value), days: Activity.window())
+  end
+
   defp format(:overall_experience, value), do: value |> round() |> Gp.format()
   defp format(_measure, value) when value >= 100_000, do: value |> round() |> Gp.format()
   defp format(_measure, value), do: value |> round() |> Integer.to_string()

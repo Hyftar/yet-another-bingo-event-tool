@@ -25,6 +25,7 @@ defmodule YabetWeb.EventLive.Teams do
     :balance_level_weight,
     :balance_combat_weight,
     :balance_boss_weight,
+    :balance_activity_weight,
     :balance_board_bosses_only
   ]
   @setting_params Enum.map(@settings, &to_string/1)
@@ -264,6 +265,7 @@ defmodule YabetWeb.EventLive.Teams do
         end
 
         socket = assign(socket, :event, Map.merge(event, Map.take(updated, @settings)))
+        socket = look_up_activity(socket, event, updated)
         recount? = updated.balance_board_bosses_only != event.balance_board_bosses_only
         {:ok, if(recount?, do: load(socket), else: socket)}
 
@@ -272,6 +274,23 @@ defmodule YabetWeb.EventLive.Teams do
          put_flash(socket, :error, dgettext("teams", "Those settings could not be saved."))}
     end
   end
+
+  # Nobody has kept it up to date while it did not matter.
+  defp look_up_activity(socket, %{balance_activity_weight: 0}, %{balance_activity_weight: weight})
+       when weight > 0 do
+    RefreshAccountWorker.enqueue_event(socket.assigns.event.id, opts(socket))
+
+    put_flash(
+      socket,
+      :info,
+      dgettext(
+        "teams",
+        "Asking Wise Old Man how active the players are. Wait for the numbers here before balancing."
+      )
+    )
+  end
+
+  defp look_up_activity(socket, _before, _updated), do: socket
 
   defp changed({:ok, _record}, socket, _error), do: socket |> load() |> halt()
 
