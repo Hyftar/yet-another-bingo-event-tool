@@ -26,7 +26,7 @@ defmodule YabetWeb.BingoComponents.StatusBadge do
       )
 
     ~H"""
-    <span class={["badge badge-sm", @badge_class]}>{@label}</span>
+    <span class={["badge badge-sm shrink-0 whitespace-nowrap", @badge_class]}>{@label}</span>
     """
   end
 

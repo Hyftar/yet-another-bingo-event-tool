@@ -375,7 +375,7 @@ defmodule YabetWeb.EventLive.Show do
           </.link>
 
           <.header>
-            <span class="flex items-center gap-3">
+            <span class="flex flex-wrap items-center gap-x-3">
               {@event.name}
               <.status_badge status={@event.phase} />
             </span>
