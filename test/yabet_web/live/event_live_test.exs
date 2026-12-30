@@ -44,7 +44,41 @@ defmodule YabetWeb.EventLiveTest do
 
       {:ok, live, _html} = live(conn, ~p"/app/events/#{running.id}")
 
-      assert live |> element("button", "Settings") |> render_click() =~ "Wise Old Man"
+      assert live |> element("#tab-settings") |> render_click() =~ "Wise Old Man"
+    end
+
+    test "the open tab is in the URL", %{conn: conn} do
+      running = event(%{status: :running})
+      {:ok, live, _html} = live(conn, ~p"/app/events/#{running.id}")
+
+      live |> element("#tab-teams") |> render_click()
+      assert_patch(live, ~p"/app/events/#{running.id}?tab=teams")
+      assert has_element?(live, "#tab-teams[aria-selected=true]")
+
+      live |> element("#tab-board") |> render_click()
+      assert_patch(live, ~p"/app/events/#{running.id}")
+      assert has_element?(live, "#tab-board[aria-selected=true]")
+    end
+
+    test "a link opens the tab it names, with what is on it", %{conn: conn} do
+      running = event(%{status: :running})
+      team = team(running)
+
+      {:ok, live, _html} = live(conn, ~p"/app/events/#{running.id}?tab=teams")
+      assert has_element?(live, "#tab-teams[aria-selected=true]")
+      assert render(live) =~ team.team_name
+
+      {:ok, live, _html} = live(conn, ~p"/app/events/#{running.id}?tab=settings")
+      assert has_element?(live, "#event-settings")
+    end
+
+    test "a tab there is none of shows the board", %{conn: conn} do
+      running = event(%{status: :running})
+
+      for query <- [[tab: "nope"], [tab: %{"a" => "b"}]] do
+        {:ok, live, _html} = live(conn, ~p"/app/events/#{running.id}?#{query}")
+        assert has_element?(live, "#tab-board[aria-selected=true]")
+      end
     end
 
     test "an unknown event sends you back to the dashboard", %{conn: conn} do
@@ -162,7 +196,7 @@ defmodule YabetWeb.EventLiveTest do
       open = event(%{status: :open})
       {:ok, live, _html} = live(conn, ~p"/app/events/#{open.id}")
 
-      live |> element("button", "Settings") |> render_click()
+      live |> element("#tab-settings") |> render_click()
 
       %{live: live, event: open}
     end
@@ -240,7 +274,7 @@ defmodule YabetWeb.EventLiveTest do
       open = event(%{status: :open, prize_pool: 50_000_000})
 
       {:ok, live, _html} = live(conn, ~p"/app/events/#{open.id}")
-      live |> element("button", "Settings") |> render_click()
+      live |> element("#tab-settings") |> render_click()
 
       live |> form("#event-settings", form: %{prize_pool: ""}) |> render_submit()
 
@@ -275,7 +309,7 @@ defmodule YabetWeb.EventLiveTest do
     refute has_element?(live, "button", "Finish event")
     refute has_element?(live, "button", "Post announcement")
 
-    live |> element("button", "Settings") |> render_click()
+    live |> element("#tab-settings") |> render_click()
     live |> form("#event-settings", form: %{ends_at: "2040-01-01T12:00"}) |> render_submit()
 
     assert has_element?(live, "button", "Finish event")
@@ -286,7 +320,7 @@ defmodule YabetWeb.EventLiveTest do
     event = event()
     {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
 
-    live |> element("button", "Settings") |> render_click()
+    live |> element("#tab-settings") |> render_click()
 
     assert live |> form("#event-settings", form: %{ends_at: ""}) |> render_submit() =~
              "is required"
@@ -298,7 +332,7 @@ defmodule YabetWeb.EventLiveTest do
     draft = event(%{status: :draft})
     {:ok, live, _html} = live(conn, ~p"/app/events/#{draft.id}")
 
-    live |> element("button", "Settings") |> render_click()
+    live |> element("#tab-settings") |> render_click()
     live |> form("#event-settings", form: %{name: "Half typed"}) |> render_change()
     live |> element("button", "Open registration") |> render_click()
 

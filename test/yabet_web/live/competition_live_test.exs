@@ -23,7 +23,7 @@ defmodule YabetWeb.CompetitionLiveTest do
 
   defp settings(conn, event) do
     {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
-    live |> element("button[phx-value-tab=settings]") |> render_click()
+    live |> element("#tab-settings") |> render_click()
     live
   end
 
@@ -97,11 +97,11 @@ defmodule YabetWeb.CompetitionLiveTest do
     assert {:cancel, _reason} = create(live, event)
     assert has_element?(live, "#competition-problem", "Zezima")
 
-    live |> element("button[phx-value-tab=board]") |> render_click()
+    live |> element("#tab-board") |> render_click()
     assert has_element?(live, "#competition-problem", "Zezima")
 
     # Filling in another competition is an answer to it, also once that is taken out again.
-    live |> element("button[phx-value-tab=settings]") |> render_click()
+    live |> element("#tab-settings") |> render_click()
     save(live, %{wom_competition_id: 77})
     refute has_element?(live, "#competition-problem")
     save(live, %{wom_competition_id: ""})

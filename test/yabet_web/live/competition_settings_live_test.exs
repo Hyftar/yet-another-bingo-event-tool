@@ -18,7 +18,7 @@ defmodule YabetWeb.CompetitionSettingsLiveTest do
 
   defp settings(conn, event) do
     {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
-    live |> element("button[phx-value-tab=settings]") |> render_click()
+    live |> element("#tab-settings") |> render_click()
     live
   end
 

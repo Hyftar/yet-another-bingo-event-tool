@@ -314,7 +314,7 @@ defmodule YabetWeb.PublicBoardLiveTest do
     {:ok, live, _html} = live(conn, ~p"/app/events/#{running.id}")
     assert has_element?(live, "#public-board[href='/boards/#{running.id}']")
 
-    live |> element("button[phx-value-tab=settings]") |> render_click()
+    live |> element("#tab-settings") |> render_click()
     live |> form("#event-settings", form: %{board_updates: true}) |> render_submit()
     assert Bingo.get_event!(running.id).board_updates
   end

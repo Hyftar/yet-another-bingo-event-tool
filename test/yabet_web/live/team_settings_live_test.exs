@@ -29,7 +29,7 @@ defmodule YabetWeb.TeamSettingsLiveTest do
 
   defp open_teams(conn, event) do
     {:ok, live, _html} = live(conn, ~p"/app/events/#{event.id}")
-    live |> element("button[phx-value-tab=teams]") |> render_click()
+    live |> element("#tab-teams") |> render_click()
     live
   end
 

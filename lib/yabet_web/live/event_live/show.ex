@@ -4,7 +4,8 @@ defmodule YabetWeb.EventLive.Show do
 
   This is where an event is built and then run from. It is deliberately one page
   with tabs rather than several routes, because managing an event means moving
-  between the board and the teams constantly.
+  between the board and the teams constantly. The open tab is in the URL, as
+  `?tab=`, so that it survives a reload and can be linked to.
   """
 
   use YabetWeb, :live_view
@@ -38,6 +39,14 @@ defmodule YabetWeb.EventLive.Show do
     :wom_group_verification_code_saved?
   ]
 
+  # What `?tab=` may say. Anything else shows the board.
+  @tabs %{
+    "board" => :board,
+    "teams" => :teams,
+    "submissions" => :submissions,
+    "settings" => :settings
+  }
+
   @impl Phoenix.LiveView
   def mount(%{"id" => id}, _session, socket) do
     if connected?(socket), do: SubmissionNotifier.subscribe()
@@ -61,6 +70,14 @@ defmodule YabetWeb.EventLive.Show do
         |> push_navigate(to: ~p"/app")
     end
     |> wrap(:ok)
+  end
+
+  @impl Phoenix.LiveView
+  def handle_params(params, _uri, socket) do
+    socket
+    |> assign(:tab, Map.get(@tabs, params["tab"], :board))
+    |> Teams.load()
+    |> wrap(:noreply)
   end
 
   # Only the counts and the board. `assign_event/2` would rebuild the settings
@@ -90,13 +107,6 @@ defmodule YabetWeb.EventLive.Show do
   end
 
   @impl Phoenix.LiveView
-  def handle_event("select-tab", %{"tab" => tab}, socket) do
-    socket
-    |> assign(tab: String.to_existing_atom(tab))
-    |> Teams.load()
-    |> wrap(:noreply)
-  end
-
   def handle_event("create-board", %{"size" => size}, socket) do
     %{event_id: socket.assigns.event.id, size: size}
     |> Bingo.create_board(actor: socket.assigns.current_user)
@@ -228,7 +238,9 @@ defmodule YabetWeb.EventLive.Show do
   end
 
   defp reopened({:error, _reason}, %{assigns: %{event: %{phase: :finished} = event}} = socket) do
-    socket |> assign(:tab, :settings) |> put_flash(:info, needs_time_message(event))
+    socket
+    |> put_flash(:info, needs_time_message(event))
+    |> push_patch(to: tab_path(event, :settings))
   end
 
   # Somebody else brought it back in the meantime, which the page now shows.
@@ -441,17 +453,17 @@ defmodule YabetWeb.EventLive.Show do
         />
 
         <div role="tablist" class="tabs tabs-border">
-          <button
+          <.link
             :for={{tab, label, icon} <- tabs()}
-            type="button"
+            id={"tab-#{tab}"}
             role="tab"
-            phx-click="select-tab"
-            phx-value-tab={tab}
+            aria-selected={to_string(@tab == tab)}
+            patch={tab_path(@event, tab)}
             class={["tab gap-2", @tab == tab && "tab-active"]}
           >
             <.icon name={icon} class="size-4" />
             {label}
-          </button>
+          </.link>
         </div>
 
         <.board_panel
@@ -610,6 +622,9 @@ defmodule YabetWeb.EventLive.Show do
   defp tiles_done(scoreboard) do
     scoreboard |> Scoreboard.standings() |> Enum.map(& &1.tiles) |> Enum.sum()
   end
+
+  defp tab_path(event, :board), do: ~p"/app/events/#{event.id}"
+  defp tab_path(event, tab), do: ~p"/app/events/#{event.id}?#{[tab: tab]}"
 
   # Built per render rather than held in a module attribute so the labels follow
   # the current locale.
