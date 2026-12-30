@@ -15,10 +15,11 @@ defmodule YabetWeb.BingoComponents.SlimBoard do
   use Phoenix.Component
   use Gettext, backend: YabetWeb.Gettext
 
+  import YabetWeb.BingoComponents.ItemImage, only: [item_image: 1]
+
   alias Phoenix.LiveView.JS
   alias Yabet.Bingo.Scoreboard
   alias Yabet.Bingo.TileImage
-  alias Yabet.Osrs.Wiki
 
   attr :scoreboard, Scoreboard, required: true
   attr :team_id, :integer, default: nil, doc: "without one, nothing is done yet"
@@ -47,10 +48,9 @@ defmodule YabetWeb.BingoComponents.SlimBoard do
           phx-click={open(tile.id)}
           class="block size-full cursor-pointer p-1 sm:p-2"
         >
-          <img
+          <.item_image
             :if={file = TileImage.file(tile)}
-            src={Wiki.image_url(file)}
-            alt=""
+            file={file}
             class="size-full object-contain [image-rendering:pixelated]"
           />
           <span class="sr-only">{describe(tile, progress(@scoreboard, @team_id, tile))}</span>

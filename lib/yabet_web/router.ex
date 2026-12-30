@@ -28,6 +28,12 @@ defmodule YabetWeb.Router do
     get "/health", HealthController, :show, log: false
   end
 
+  # Item icons, for the public board as much as for admins. No pipeline: without a
+  # session there is no cookie, and anything in between may cache them.
+  scope "/", YabetWeb do
+    get "/item-images/:file_name", ItemImageController, :show
+  end
+
   # Public side: the landing page and the boards.
   scope "/", YabetWeb do
     pipe_through :browser

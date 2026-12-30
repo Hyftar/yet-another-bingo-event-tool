@@ -10,12 +10,12 @@ defmodule YabetWeb.BingoComponents.TilePanel do
   use Gettext, backend: YabetWeb.Gettext
 
   import YabetWeb.BingoComponents.GoalProgress, only: [goal_progress: 1]
+  import YabetWeb.BingoComponents.ItemImage, only: [item_image: 1]
   import YabetWeb.CoreComponents, only: [icon: 1]
 
   alias Phoenix.LiveView.JS
   alias Yabet.Bingo.Scoreboard
   alias Yabet.Bingo.TileImage
-  alias Yabet.Osrs.Wiki
 
   attr :scoreboard, Scoreboard, required: true
   attr :tile, :map, required: true
@@ -41,10 +41,9 @@ defmodule YabetWeb.BingoComponents.TilePanel do
       class="fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-base-300 bg-base-100 shadow-xl transition-transform duration-200 ease-out motion-reduce:transition-none sm:max-w-md starting:translate-x-full"
     >
       <header class="flex items-start gap-3 border-b border-base-300 p-4">
-        <img
+        <.item_image
           :if={file = TileImage.file(@tile)}
-          src={Wiki.image_url(file)}
-          alt=""
+          file={file}
           class="size-12 shrink-0 object-contain [image-rendering:pixelated]"
         />
         <div class="min-w-0 flex-1">

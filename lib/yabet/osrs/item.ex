@@ -42,7 +42,7 @@ defmodule Yabet.Osrs.Item do
     attribute :examine, :string, public?: true
 
     attribute :image, :string do
-      description "File name on the wiki. `Yabet.Osrs.Wiki.image_url/1` makes it a URL."
+      description "File name on the wiki. `Yabet.Osrs.ImageStore` has the picture."
       public? true
     end
 

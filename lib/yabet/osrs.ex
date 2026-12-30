@@ -8,7 +8,8 @@ defmodule Yabet.Osrs do
   the seam between this domain and `Yabet.Bingo`.
 
   `Yabet.Osrs.Item` is the odd one out: it mirrors the OSRS Wiki rather than WOM,
-  and is only ever refreshed by hand. See `Yabet.Osrs.Items.Import`.
+  and is only ever refreshed by hand. See `Yabet.Osrs.Items.Import`. Its icons are in
+  `Yabet.Osrs.ItemImage`, saved as they are needed. See `Yabet.Osrs.ImageStore`.
 
   Two of these resources are temporal tables:
 
@@ -35,6 +36,13 @@ defmodule Yabet.Osrs do
       define :search_items, action: :search, args: [:query]
       define :browse_items, action: :browse
       define :list_items_named, action: :named, args: [:name]
+    end
+
+    resource Yabet.Osrs.ItemImage do
+      # `nil` for one nobody has asked for yet. See `Yabet.Osrs.ImageStore`.
+      define :get_item_image, action: :read, get_by: [:file_name], not_found_error?: false
+      define :save_item_image, action: :save
+      define :save_item_image_failure, action: :save_failure
     end
 
     resource Yabet.Osrs.Account do

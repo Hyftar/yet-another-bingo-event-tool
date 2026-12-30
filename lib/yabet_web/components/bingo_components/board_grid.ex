@@ -21,11 +21,11 @@ defmodule YabetWeb.BingoComponents.BoardGrid do
     router: YabetWeb.Router,
     statics: YabetWeb.static_paths()
 
+  import YabetWeb.BingoComponents.ItemImage, only: [item_image: 1]
   import YabetWeb.BingoComponents.LayoutToolbar, only: [layout_toolbar: 1]
   import YabetWeb.CoreComponents, only: [icon: 1]
 
   alias Yabet.Bingo.Scoreboard
-  alias Yabet.Osrs.Wiki
 
   attr :scoreboard, Scoreboard, required: true
   attr :team_id, :integer, default: nil
@@ -119,10 +119,9 @@ defmodule YabetWeb.BingoComponents.BoardGrid do
   defp face(assigns) do
     ~H"""
     <span class="flex h-full flex-col gap-0.5">
-      <img
+      <.item_image
         :if={@tile.image_item && @tile.image_item.image}
-        src={Wiki.image_url(@tile.image_item.image)}
-        alt=""
+        file={@tile.image_item.image}
         draggable="false"
         class="min-h-0 w-full flex-1 object-contain [image-rendering:pixelated]"
       />

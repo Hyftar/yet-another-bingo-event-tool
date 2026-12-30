@@ -44,6 +44,9 @@ defmodule Yabet.Bingo.BoardImageTest do
       ExUnit.CaptureLog.with_log(fn -> BoardImage.squares(scoreboard) end)
 
     assert log =~ "Gone.png"
+    # The next update draws from our copy.
+    assert {:ok, _icon} = Yabet.Osrs.ImageStore.fetch("Coins 5.png")
+    assert %{data: _data} = Yabet.Osrs.get_item_image!("Coins 5.png")
     assert {:ok, image} = scoreboard |> BoardImage.render(team.id, squares) |> Png.decode()
 
     # Three tiles of 88 and the two gaps of 8 between them.

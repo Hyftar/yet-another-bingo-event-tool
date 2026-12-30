@@ -101,6 +101,7 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.EventFields
       import YabetWeb.BingoComponents.GoalProgress
       import YabetWeb.BingoComponents.GpAmount
+      import YabetWeb.BingoComponents.ItemImage
       import YabetWeb.BingoComponents.ItemName
       import YabetWeb.BingoComponents.ItemTags
       import YabetWeb.BingoComponents.LayoutToolbar

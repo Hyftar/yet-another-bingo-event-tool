@@ -28,6 +28,9 @@ defmodule Yabet.Osrs.Wiki do
 
   @collection_log_page "Module:Collection log/data.json"
 
+  @images_at_once 4
+  @image_patience :timer.seconds(5)
+
   @type error ::
           {:wiki_error, String.t()}
           | {:unexpected_status, pos_integer()}
@@ -62,9 +65,30 @@ defmodule Yabet.Osrs.Wiki do
     config(:base_url, "https://oldschool.runescape.wiki") <> "/images/" <> path
   end
 
-  @doc "Downloads an item's icon."
-  @spec image(String.t()) :: {:ok, binary()} | {:error, error()}
-  def image(file_name), do: get(image_url(file_name), [])
+  @doc """
+  Downloads an item's icon.
+
+  Gives up much sooner than the rest of this module: somebody is waiting for it. No more
+  than a few are downloaded at once, whoever is asking, and `:busy` means that the turn of
+  this one never came.
+  """
+  @spec image(String.t()) :: {:ok, binary()} | {:error, error() | :busy}
+  def image(file_name) do
+    get(image_url(file_name), [],
+      receive_timeout: @image_patience,
+      finch: [
+        size: @images_at_once,
+        count: 1,
+        pool_timeout: @image_patience,
+        conn_opts: [transport_opts: [timeout: @image_patience]]
+      ],
+      max_retries: min(config(:max_retries, 3), 1),
+      retry_delay: fn _attempt -> 500 end
+    )
+  rescue
+    # How Finch says that no connection came free in time.
+    RuntimeError -> {:error, :busy}
+  end
 
   @doc "The wiki page of the item with this game id, whatever its version is called."
   @spec item_url(integer()) :: String.t()
@@ -112,8 +136,8 @@ defmodule Yabet.Osrs.Wiki do
 
   defp decode(body), do: {:ok, body}
 
-  defp get(path, params) do
-    case Req.get(req(), url: path, params: params) do
+  defp get(path, params, opts \\ []) do
+    case Req.get(req(), [url: path, params: params] ++ opts) do
       {:ok, %Req.Response{status: 200, body: body}} -> {:ok, body}
       {:ok, %Req.Response{status: status}} -> {:error, {:unexpected_status, status}}
       {:error, exception} -> {:error, {:transport, exception}}

@@ -260,10 +260,9 @@ defmodule YabetWeb.ItemLive do
       >
         <div class="flex items-start gap-3">
           <span class="flex size-16 shrink-0 items-center justify-center rounded-field bg-base-200 p-2 dark:bg-base-content/12">
-            <img
+            <.item_image
               :if={@item.image}
-              src={Wiki.image_url(@item.image)}
-              alt=""
+              file={@item.image}
               class="size-full object-contain [image-rendering:pixelated]"
             />
           </span>

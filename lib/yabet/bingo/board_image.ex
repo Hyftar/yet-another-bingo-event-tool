@@ -9,7 +9,7 @@ defmodule Yabet.Bingo.BoardImage do
 
   alias Yabet.Bingo.Scoreboard
   alias Yabet.Bingo.TileImage
-  alias Yabet.Osrs.Wiki
+  alias Yabet.Osrs.ImageStore
   alias Yabet.Png
 
   require Logger
@@ -34,7 +34,7 @@ defmodule Yabet.Bingo.BoardImage do
   @type squares :: %{Ash.UUID.t() => [binary()]}
 
   @doc """
-  Fetches the pictures and draws the inside of every tile.
+  Gets the pictures and draws the inside of every tile.
 
   One that cannot be fetched or read leaves its tile empty: a board with a hole in it
   still says how the team is doing.
@@ -87,7 +87,7 @@ defmodule Yabet.Bingo.BoardImage do
   end
 
   defp icon(file) do
-    with {:ok, data} <- Wiki.image(file),
+    with {:ok, data} <- ImageStore.fetch(file),
          {:ok, icon} <- Png.decode(data) do
       {file, icon}
     else
