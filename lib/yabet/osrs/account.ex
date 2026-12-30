@@ -137,6 +137,11 @@ defmodule Yabet.Osrs.Account do
   actions do
     defaults [:read, :destroy]
 
+    read :with_ids do
+      argument :ids, {:array, :uuid}, allow_nil?: false
+      filter expr(id in ^arg(:ids))
+    end
+
     read :by_username do
       description """
       Looks an account up by its *current* name. For a name it used to hold, go

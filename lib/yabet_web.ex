@@ -103,6 +103,9 @@ defmodule YabetWeb do
       import YabetWeb.BingoComponents.LayoutToolbar
       import YabetWeb.BingoComponents.Measure
       import YabetWeb.BingoComponents.NotBuiltYet
+      import YabetWeb.BingoComponents.Pager
+      import YabetWeb.BingoComponents.PlayerAccount
+      import YabetWeb.BingoComponents.PlayerDetails
       import YabetWeb.BingoComponents.PlayerList
       import YabetWeb.BingoComponents.RequirementNode
       import YabetWeb.BingoComponents.SlimBoard

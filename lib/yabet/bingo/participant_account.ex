@@ -101,7 +101,13 @@ defmodule Yabet.Bingo.ParticipantAccount do
   end
 
   actions do
-    defaults [:read, :destroy]
+    defaults [:read]
+
+    destroy :destroy do
+      primary? true
+      require_atomic? false
+      change {Yabet.Bingo.Changes.RememberRegistration, []}
+    end
 
     create :register do
       # Ash's default-create flag, unrelated to the account-primacy notion that

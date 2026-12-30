@@ -78,10 +78,6 @@ msgid "Name or game ID"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "Next"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "No"
 msgstr ""
 
@@ -114,15 +110,7 @@ msgid "Open on the OSRS Wiki"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "Page %{page} of %{pages}"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "Pages"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "Previous"
 msgstr ""
 
 #, elixir-autogen, elixir-format

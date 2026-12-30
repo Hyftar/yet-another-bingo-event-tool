@@ -74,3 +74,7 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Items"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Players"
+msgstr ""

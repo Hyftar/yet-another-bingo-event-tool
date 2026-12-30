@@ -323,6 +323,12 @@ defmodule Yabet.Osrs.Sync do
     Ash.transaction(
       [AccountName],
       fn ->
+        # Two rebuilds at once would each delete the rows of the other.
+        Account
+        |> Ash.Query.filter(id == ^account.id)
+        |> Ash.Query.lock(:for_update)
+        |> Ash.read_one!(opts)
+
         AccountName
         |> Ash.Query.filter(osrs_account_id == ^account.id and source != :manual)
         |> Ash.read!(opts)

@@ -28,7 +28,7 @@ defmodule YabetWeb.Layouts.Admin do
 
   attr :active, :atom,
     default: nil,
-    values: [nil, :dashboard, :submissions, :events, :items, :admins],
+    values: [nil, :dashboard, :submissions, :events, :players, :items, :admins],
     doc: "which top-level nav entry to highlight"
 
   slot :inner_block, required: true
@@ -67,6 +67,12 @@ defmodule YabetWeb.Layouts.Admin do
                 >
                   <.icon name="hero-inbox-stack" class="size-4" />
                   {dgettext("layout", "Submissions")}
+                </.link>
+              </li>
+              <li>
+                <.link navigate={~p"/app/players"} class={[@active == :players && "menu-active"]}>
+                  <.icon name="hero-users" class="size-4" />
+                  {dgettext("layout", "Players")}
                 </.link>
               </li>
               <li>

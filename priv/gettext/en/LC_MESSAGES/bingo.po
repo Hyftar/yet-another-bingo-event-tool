@@ -110,3 +110,19 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Team %{number}"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Next"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Page %{page} of %{pages}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Pages"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Previous"
+msgstr ""

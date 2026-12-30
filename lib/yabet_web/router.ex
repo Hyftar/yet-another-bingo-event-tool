@@ -67,6 +67,7 @@ defmodule YabetWeb.Router do
       live "/events/new", EventLive.New, :new
       live "/events/:id", EventLive.Show, :show
       live "/events/:event_id/tiles/:id", TileLive, :show
+      live "/players", PlayerLive, :index
       live "/items", ItemLive, :index
       live "/admins", AdminLive, :index
     end

@@ -1,0 +1,194 @@
+## This file is a PO Template file.
+##
+## "msgid"s here are often extracted from source code.
+## Add new messages manually only if they're dynamic
+## messages that can't be statically extracted.
+##
+## Run "mix gettext.extract" to bring this file up to
+## date. Leave "msgstr"s empty as changing them here has no
+## effect: edit them in PO (.po) files instead.
+#
+msgid ""
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "%{count} player"
+msgid_plural "%{count} players"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "A name has 1 to 12 letters, digits, spaces, hyphens or underscores, with a letter or digit at both ends."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Also registered by"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Approved"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Asking Wise Old Man"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Cancel"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Check again"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Close"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Denied"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Discord ID %{id}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Discord name or ID, or any OSRS name past or present"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "It has no stats under the old name"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Name changes on Wise Old Man"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "New name of %{name}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No account on record"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No account on record. Accounts unregistered before this page existed were not kept."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No player matches"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No players yet"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "None have been reported."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Pending"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Players"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Registered for"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Report a name change"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Send to Wise Old Man"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "That is the name it already has."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The new name has gained a lot, so a moderator has to look"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The new name has lower stats"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The new name is not on the hiscores"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The total level is low, so a moderator has to look"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "They appear here once they use /register in Discord."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "This goes to Wise Old Man, where everybody can see it, and cannot be taken back. Only report a name the player already has in the game."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Too long since the old name was updated, so a moderator has to look"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Try part of a name."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Turned down by a moderator"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Unknown Discord name"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Unregistered %{date}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Used to be called"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Which OSRS accounts each Discord user has played on."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wise Old Man could not be asked. Try again in a minute."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wise Old Man could not be told. Try again in a minute."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wise Old Man refused it: %{reason}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "to"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "until %{date}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Nothing was sent: Wise Old Man has this account under another name by now, shown above."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wise Old Man will review the new name of %{name}."
+msgstr ""

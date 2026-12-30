@@ -101,6 +101,8 @@ defmodule Yabet.Bingo do
       define :list_accounts_for_event, action: :for_event, args: [:event_id]
     end
 
+    resource Yabet.Bingo.PastRegistration
+
     resource Yabet.Bingo.Board do
       define :create_board, action: :create
       define :resize_board, action: :resize, args: [:size]

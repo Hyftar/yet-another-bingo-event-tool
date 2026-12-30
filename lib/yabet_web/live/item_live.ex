@@ -221,56 +221,16 @@ defmodule YabetWeb.ItemLive do
             {dgettext("items", "Run mix yabet.import_items to fetch them from the OSRS Wiki.")}
           </.empty_state>
 
-          <nav
-            :if={@pages > 1}
+          <.pager
             id="item-pages"
-            aria-label={dgettext("items", "Pages")}
-            class="flex items-center justify-center gap-3 text-sm"
-          >
-            <.page_link
-              id="previous-page"
-              enabled?={@page > 1}
-              to={items_path(@filters, @page - 1, @selected)}
-            >
-              {dgettext("items", "Previous")}
-            </.page_link>
-            <span class="tabular-nums">
-              {dgettext("items", "Page %{page} of %{pages}", page: @page, pages: @pages)}
-            </span>
-            <.page_link
-              id="next-page"
-              enabled?={@page < @pages}
-              to={items_path(@filters, @page + 1, @selected)}
-            >
-              {dgettext("items", "Next")}
-            </.page_link>
-          </nav>
+            page={@page}
+            pages={@pages}
+            path_to={&items_path(@filters, &1, @selected)}
+            top="#item-count"
+          />
         </section>
       </div>
     </Layouts.Admin.shell>
-    """
-  end
-
-  attr :id, :string, required: true
-  attr :enabled?, :boolean, required: true
-  attr :to, :string, required: true
-  slot :inner_block, required: true
-
-  # A patch leaves the scroll position alone, which would be the end of the new page.
-  defp page_link(assigns) do
-    ~H"""
-    <.link
-      :if={@enabled?}
-      id={@id}
-      patch={@to}
-      phx-click={JS.focus(to: "#item-count")}
-      class="btn btn-sm"
-    >
-      {render_slot(@inner_block)}
-    </.link>
-    <span :if={not @enabled?} class="btn btn-sm btn-disabled" aria-disabled="true">
-      {render_slot(@inner_block)}
-    </span>
     """
   end
 
