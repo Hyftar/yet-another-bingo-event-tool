@@ -394,7 +394,11 @@ msgid "Unknown"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "Wise Old Man has not looked at %{count} player often enough to tell how active they are. They count as average."
-msgid_plural "Wise Old Man has not looked at %{count} players often enough to tell how active they are. They count as average."
+msgid "Asking Wise Old Man how active the players are. Wait for the numbers here before balancing."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "There is no telling yet how active %{count} player is, who counts as average. Refresh stats asks Wise Old Man again."
+msgid_plural "There is no telling yet how active %{count} players are, who count as average. Refresh stats asks Wise Old Man again."
 msgstr[0] ""
 msgstr[1] ""

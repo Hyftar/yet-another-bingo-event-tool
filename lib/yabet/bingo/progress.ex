@@ -19,14 +19,18 @@ defmodule Yabet.Bingo.Progress do
   @doc """
   The status of every requirement in the tree, by id.
 
-  A group's `current` is how many of its children are done. An empty group is
-  never done: "all of nothing" is true in logic, and on a board it is a tile
-  somebody has not finished writing.
+  A group's `current` is how many of its children are done. Under `:total` a goal
+  counts once for every time it was reached, so three of an item asked for once
+  are three, and four of one asked for in twos are two. A group nested in it is
+  done or not, and counts once.
+
+  An empty group is never done: "all of nothing" is true in logic, and on a board
+  it is a tile somebody has not finished writing.
   """
   @spec evaluate(RequirementTree.t(), standing()) :: %{Ash.UUID.t() => status()}
   def evaluate(%{requirement: %{kind: :group} = group, children: children}, standing) do
     below = Enum.reduce(children, %{}, &Map.merge(&2, evaluate(&1, standing)))
-    current = Enum.count(children, &below[&1.requirement.id].done?)
+    current = children |> Enum.map(&worth(group, &1, below[&1.requirement.id])) |> Enum.sum()
     target = needed(group, length(children))
 
     Map.put(below, group.id, %{
@@ -46,7 +50,17 @@ defmodule Yabet.Bingo.Progress do
 
   defp needed(%{operator: :and}, child_count), do: child_count
   defp needed(%{operator: :or}, _child_count), do: 1
-  defp needed(%{operator: :count, required_count: count}, _child_count), do: count || 1
+
+  defp needed(%{operator: operator, required_count: count}, _child_count)
+       when operator in [:count, :total],
+       do: count || 1
+
+  # What a child adds to the `current` of the group it sits in.
+  defp worth(%{operator: :total}, %{requirement: %{kind: kind}}, status) when kind != :group,
+    do: div(status.current, status.target)
+
+  defp worth(_group, _child, %{done?: true}), do: 1
+  defp worth(_group, _child, _status), do: 0
 
   defp goal_status(goal, current, target) do
     %{goal.id => %{done?: current >= target, current: current, target: target}}

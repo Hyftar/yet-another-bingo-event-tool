@@ -44,8 +44,31 @@ defmodule Yabet.Bingo.ProgressTest do
     refute done?(group("g", :count, [item("a")], 2), %{"a" => 9})
   end
 
+  test "a TOTAL group counts the same goal again each time it is reached" do
+    tree = group("g", :total, [item("a"), item("b")], 3)
+
+    refute done?(tree, %{"a" => 2})
+    assert done?(tree, %{"a" => 3})
+    assert done?(tree, %{"a" => 2, "b" => 1})
+  end
+
+  test "a TOTAL group only counts a goal reached in full" do
+    tree = group("g", :total, [item("a", 2), metric("m", "zulrah", 500)], 3)
+    statuses = Progress.evaluate(tree, %{approved: %{"a" => 3}, gains: %{"zulrah" => 999}})
+
+    assert statuses["g"] == %{done?: false, current: 2, target: 3}
+    assert done?(tree, %{"a" => 3}, %{"zulrah" => 1000})
+  end
+
+  test "a TOTAL group counts a group in it once" do
+    tree = group("g", :total, [item("a"), group("inner", :or, [item("b")])], 2)
+
+    refute done?(tree, %{"b" => 5})
+    assert done?(tree, %{"a" => 1, "b" => 5})
+  end
+
   test "an empty group is never done, whatever its operator" do
-    for operator <- [:and, :or, :count] do
+    for operator <- [:and, :or, :count, :total] do
       refute done?(group("g", operator, []), %{})
     end
 

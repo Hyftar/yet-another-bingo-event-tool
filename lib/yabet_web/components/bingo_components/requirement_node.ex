@@ -53,7 +53,7 @@ defmodule YabetWeb.BingoComponents.RequirementNode do
           <.icon name="hero-bars-3" class="size-5" />
         </button>
 
-        <.settings requirement={@requirement} child_count={length(@children)} />
+        <.settings requirement={@requirement} children={@children} />
 
         <div class="ml-auto flex items-center gap-2">
           <span
@@ -143,7 +143,7 @@ defmodule YabetWeb.BingoComponents.RequirementNode do
   end
 
   attr :requirement, :map, required: true
-  attr :child_count, :integer, required: true
+  attr :children, :list, required: true
 
   defp settings(%{requirement: %{kind: :group}} = assigns) do
     ~H"""
@@ -156,7 +156,7 @@ defmodule YabetWeb.BingoComponents.RequirementNode do
         {Phoenix.HTML.Form.options_for_select(operators(), @requirement.operator)}
       </select>
       <input
-        :if={@requirement.operator == :count}
+        :if={@requirement.operator in [:count, :total]}
         type="number"
         name="required_count"
         value={@requirement.required_count}
@@ -167,7 +167,7 @@ defmodule YabetWeb.BingoComponents.RequirementNode do
       />
     </.settings_form>
     <span
-      :if={@requirement.operator == :count and @requirement.required_count > @child_count}
+      :if={out_of_reach?(@requirement, @children)}
       class="text-xs text-warning"
     >
       {dgettext("board", "Needs more than the group contains, so it cannot be completed.")}
@@ -238,9 +238,21 @@ defmodule YabetWeb.BingoComponents.RequirementNode do
     [
       {dgettext("board", "All of these"), :and},
       {dgettext("board", "Any one of these"), :or},
-      {dgettext("board", "At least this many"), :count}
+      {dgettext("board", "At least this many different ones"), :count},
+      {dgettext("board", "At least this many, duplicates included"), :total}
     ]
   end
+
+  defp out_of_reach?(%{operator: :count} = group, children),
+    do: group.required_count > length(children)
+
+  # Under `:total` a goal can be reached any number of times, but a group only once.
+  defp out_of_reach?(%{operator: :total} = group, children) do
+    group.required_count > length(children) and
+      Enum.all?(children, &(&1.requirement.kind == :group))
+  end
+
+  defp out_of_reach?(_group, _children), do: false
 
   defp unit(:skill), do: dgettext("board", "experience, as a team")
   defp unit(:boss), do: dgettext("board", "kills, as a team")

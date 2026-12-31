@@ -52,10 +52,6 @@ msgid "Approved submissions count towards this. Un-approve them or move them to 
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "At least this many"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "Bosses (kills)"
 msgstr ""
 
@@ -317,4 +313,12 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "Those tiles could not be moved."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "At least this many different ones"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "At least this many, duplicates included"
 msgstr ""

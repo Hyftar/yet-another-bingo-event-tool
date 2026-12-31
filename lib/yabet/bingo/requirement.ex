@@ -4,7 +4,8 @@ defmodule Yabet.Bingo.Requirement do
 
     * `:group` holds other requirements and is met according to its `operator`:
       `:and` needs all of them, `:or` any one, `:count` at least
-      `required_count`.
+      `required_count` different ones, and `:total` at least `required_count`
+      with duplicates counted.
     * `:item` is met by approved submissions adding up to `quantity`.
     * `:metric` is met by the team's combined gains in a Wise Old Man metric
       reaching `target`.
@@ -71,11 +72,13 @@ defmodule Yabet.Bingo.Requirement do
       public? true
     end
 
-    attribute :operator, :atom, constraints: [one_of: [:and, :or, :count]], public?: true
+    attribute :operator, :atom, constraints: [one_of: [:and, :or, :count, :total]], public?: true
 
     attribute :required_count, :integer do
       constraints min: 1
-      description "How many children a `:count` group needs. Kept, unused, under other operators."
+
+      description "How many a `:count` or `:total` group needs. Kept, unused, under other operators."
+
       public? true
     end
 

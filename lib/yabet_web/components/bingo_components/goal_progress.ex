@@ -100,7 +100,21 @@ defmodule YabetWeb.BingoComponents.GoalProgress do
   defp rule(%{operator: :or}), do: dgettext("boards", "Any one of these")
 
   defp rule(%{operator: :count, required_count: count}) do
-    dngettext("boards", "At least %{count} of these", "At least %{count} of these", count || 1)
+    dngettext(
+      "boards",
+      "At least %{count} of these",
+      "At least %{count} different ones",
+      count || 1
+    )
+  end
+
+  defp rule(%{operator: :total, required_count: count}) do
+    dngettext(
+      "boards",
+      "At least %{count} of these, duplicates included",
+      "At least %{count} of these, duplicates included",
+      count || 1
+    )
   end
 
   defp unit(:skill), do: dgettext("boards", "experience, as a team")

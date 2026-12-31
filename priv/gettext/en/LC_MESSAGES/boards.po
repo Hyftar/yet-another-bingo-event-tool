@@ -49,7 +49,7 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "At least %{count} of these"
-msgid_plural "At least %{count} of these"
+msgid_plural "At least %{count} different ones"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -92,3 +92,9 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "score, as a team"
 msgstr ""
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "At least %{count} of these, duplicates included"
+msgid_plural "At least %{count} of these, duplicates included"
+msgstr[0] ""
+msgstr[1] ""

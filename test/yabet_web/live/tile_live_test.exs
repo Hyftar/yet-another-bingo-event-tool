@@ -89,6 +89,23 @@ defmodule YabetWeb.TileLiveTest do
     assert render(live) =~ "cannot be completed"
   end
 
+  test "a group that counts duplicates can ask for more than it holds", context do
+    group = Bingo.add_group!(%{parent_id: context.root.id, operator: :count, required_count: 3})
+    Bingo.add_group!(%{parent_id: group.id})
+    live = open(context)
+
+    live |> form("#configure-#{group.id}", operator: "total") |> render_change()
+
+    assert %{operator: :total, required_count: 3} = Bingo.get_requirement!(group.id)
+    assert has_element?(live, "#configure-#{group.id} input[name=required_count]")
+    # A nested group only ever counts once, so that alone is not enough.
+    assert has_element?(live, "#configure-#{group.id} + span.text-warning")
+
+    item_goal(group)
+    live = open(context)
+    refute has_element?(live, "#configure-#{group.id} + span.text-warning")
+  end
+
   test "moves what is dragged", context do
     [a, b] = for _n <- 1..2, do: item_goal(context.root)
     group = Bingo.add_group!(%{parent_id: context.root.id})
